@@ -60,3 +60,14 @@ Antes de avanzar con el motor genérico de importaciones:
 7. verificar que el backend local resuelve el paquete mediante `sdk-link.ps1`.
 
 La adopción del SDK y el desarrollo del motor de importaciones se mantienen separados para poder diagnosticar fallos de integración sin mezclarlos con la nueva funcionalidad.
+
+## Deploy único pedidosweb2026 (CC #24)
+
+| Tema | Documento |
+|------|-----------|
+| SPEC | [SPEC-101-26](../05-open-spec/101-PedidosWeb/SPEC-101-26-deploy-unico-pedidosweb2026.md) |
+| Infra DNS/Forge/Vercel | [infra-pedidosweb2026.md](../06-operacion/infra-pedidosweb2026.md) |
+| Ritual GEN-34 unificado | [runbook-deploy-pedidosweb-2026.md](../06-operacion/runbook-deploy-pedidosweb-2026.md) |
+| Rollout tenants | [tenant-rollout-pedidosweb2026.md](../06-operacion/tenant-rollout-pedidosweb2026.md) |
+
+Host: `PAQSUITE_DEPLOY_MODE`, `PaqTenantStackMiddleware`, `bootstrapPedidosWebCliente`, conexión `paqsuite_central`.

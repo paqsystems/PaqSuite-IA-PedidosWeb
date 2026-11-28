@@ -42,6 +42,7 @@
 | 23 | [SPEC-101-23-importacion-transacciones-erp.md](SPEC-101-23-importacion-transacciones-erp.md) | **Must** — APIs ERP → transacciones — **C1 apto con observaciones**; autoriza D1 |
 | 24 | [SPEC-101-24-importacion-medidas-erp.md](SPEC-101-24-importacion-medidas-erp.md) | **Must** — recurso `medidas` + consulta asíncrona; pendiente A1 |
 | 25 | [SPEC-101-25-exportacion-comprobantes-erp.md](SPEC-101-25-exportacion-comprobantes-erp.md) | **Must** — **D1 listo** · Parte **D** |
+| 26 | [SPEC-101-26-deploy-unico-pedidosweb2026.md](SPEC-101-26-deploy-unico-pedidosweb2026.md) | **Must** — CC #24 deploy único · **Implementado** host (2026-11-27) |
 
 ## Épica Exportación comprobantes ERP (101-25)
 

@@ -6,8 +6,8 @@ Jira: PIAPEDWEB-13
 | Campo | Valor |
 |-------|--------|
 | **SPEC madre** | [PedidosWeb_SPEC_MVP.md](PedidosWeb_SPEC_MVP.md) |
-| **Estado** | **Etapa posterior** (decisión AMB-C07, 2026-06-01) |
-| **Prioridad épica** | Diferida — no bloquea primeros slices de dominio con stub actual |
+| **Estado** | **En convergencia** — implementación tenancy en [SPEC-101-26](SPEC-101-26-deploy-unico-pedidosweb2026.md) (2026-11-27) |
+| **Prioridad épica** | Must para stack `pedidosweb2026`; stub legacy hasta cutover por tenant |
 
 ## Objetivo
 

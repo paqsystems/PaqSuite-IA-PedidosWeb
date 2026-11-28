@@ -8,6 +8,7 @@ import './init-devextreme-license';
 import { defaultThemeKey } from './features/theme/model/supportedThemes';
 import { syncDevExtremeTheme } from './features/theme/syncDevExtremeTheme';
 import { bootstrapMobileRuntime } from './shared/mobile/mobileRuntime';
+import { bootstrapPedidosWebCliente } from './shared/tenancy/pedidosWebClienteBootstrap';
 import {
   bootstrapPedidosWebApiBase,
   installApiAuthFetch,
@@ -18,6 +19,7 @@ syncDevExtremeTheme(defaultThemeKey);
 
 async function bootstrapApp() {
   await bootstrapMobileRuntime();
+  bootstrapPedidosWebCliente();
   await bootstrapPedidosWebApiBase();
   installApiAuthFetch();
 

@@ -392,6 +392,7 @@ Estos **no** se “arreglan” en PedidosWeb inventando contratos. Se documentan
 - **Modo:** oleadas A→D; merge interno por fase; no big-bang.
 - **OpenSpec:** `SPEC-101-22` + updates; no reescritura del histórico GEN.
 - **Lookup instalación:** `PAQSUITE_INSTALACION_RESOLVER=sql` contra `PAQSYSTEMS.EMPRESAS_CONEXION` + fila `DEMO|pedidosweb`. Arranque **opción A** (middleware valida fila; la app sigue en `DB_*` / Ankas). PHPUnit: `resolver=config`. Tests/E2E pasan de `X-Paq-Cliente: desarrollo` a `DEMO` (normalizador uppercase).
+- **Deploy único 2026 (implementado host):** [SPEC-101-26](../05-open-spec/101-PedidosWeb/SPEC-101-26-deploy-unico-pedidosweb2026.md) · `PAQSUITE_DEPLOY_MODE=multi_instalacion` · pilotos preview **DESARROLLO** / prod **DEMO**.
 - **Envelope:** adoptar `ApiResponse` / `PaqSuiteEnvelopeCatalog` del SDK en rutas GEN; códigos PedidosWeb que colisionan se remapean en el host.
 - **GEN-10:** no adoptar ABM; mantener consulta read-only (página host o `ParametrosGeneralesPage` sin PATCH).
 - **GEN-03 / 13 / 17:** sí entran (están *listo*), pero **después** de 04/01/07/11/16; son capacidades **nuevas** en PedidosWeb, no un reemplazo 1:1.

@@ -41,6 +41,17 @@ return [
     'clienteCodigo' => env('PAQSUITE_CLIENTE', ''),
 
     /*
+    | Deploy único 2026 — legacy_single_db | multi_instalacion
+    */
+    'deploy' => [
+        'mode' => strtolower(trim((string) env('PAQSUITE_DEPLOY_MODE', 'legacy_single_db'))),
+        'legacyAllowlistEnabled' => filter_var(
+            env('PAQSUITE_LEGACY_TENANT_ALLOWLIST', true),
+            FILTER_VALIDATE_BOOLEAN
+        ),
+    ],
+
+    /*
     | GEN-34 — lookup instalación en CLI (installation:update / pedidosweb:tasks-run-due)
     */
     'instalacion' => [
@@ -67,6 +78,21 @@ return [
         ],
         'DEMO|pedidosweb' => [
             'activo' => true,
+            'connection' => env('DB_CONNECTION', 'sqlsrv'),
+            'singleCompanyId' => (int) env('PAQSUITE_MONO_EMPRESA_ID', 8),
+        ],
+        'ANKAS|pedidosweb' => [
+            'activo' => filter_var(env('PAQSUITE_INST_ANKAS_ACTIVE', false), FILTER_VALIDATE_BOOLEAN),
+            'connection' => env('DB_CONNECTION', 'sqlsrv'),
+            'singleCompanyId' => (int) env('PAQSUITE_MONO_EMPRESA_ID', 8),
+        ],
+        'EXPCOLOR|pedidosweb' => [
+            'activo' => filter_var(env('PAQSUITE_INST_EXPCOLOR_ACTIVE', false), FILTER_VALIDATE_BOOLEAN),
+            'connection' => env('DB_CONNECTION', 'sqlsrv'),
+            'singleCompanyId' => (int) env('PAQSUITE_MONO_EMPRESA_ID', 8),
+        ],
+        'LACAPOL|pedidosweb' => [
+            'activo' => filter_var(env('PAQSUITE_INST_LACAPOL_ACTIVE', false), FILTER_VALIDATE_BOOLEAN),
             'connection' => env('DB_CONNECTION', 'sqlsrv'),
             'singleCompanyId' => (int) env('PAQSUITE_MONO_EMPRESA_ID', 8),
         ],
