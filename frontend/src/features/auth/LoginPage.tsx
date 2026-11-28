@@ -1,8 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import {
+  AuthLoginLayout,
+  readPersistedClienteCode,
+  resolveClienteLogoUrl,
+} from '@paqsuite/react-core';
 import Button from 'devextreme-react/button';
 import TextBox from 'devextreme-react/text-box';
+import {
+  pedidosWebClientePersistence,
+} from '../../shared/tenancy/pedidosWebClienteBootstrap';
 import { ApiClientError } from '../../shared/http/client';
 import { isNativeApp } from '../../shared/platform/isNativeApp';
 import { getLastTenantForLogin, setActiveTenant } from '../../shared/mobile/mobileRuntime';
@@ -35,6 +43,15 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [noticeKey, setNoticeKey] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const heroLogoUrl = useMemo(() => {
+    const persistedCliente = readPersistedClienteCode(pedidosWebClientePersistence);
+    const fallbackCliente = normalizeTenant(
+      String(import.meta.env.VITE_TENANT_DEFAULT_CLIENT ?? 'desarrollo'),
+    );
+    const cliente = persistedCliente || fallbackCliente || 'desarrollo';
+    return resolveClienteLogoUrl(cliente);
+  }, []);
 
   useEffect(() => {
     if (!nativeApp) {
@@ -116,138 +133,132 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
   }
 
   return (
-    <main className="loginPage">
-      <section className="loginPage__hero">
-        <div className="loginPage__heroContent">
-          <span className="loginPage__badge">{t('shell.footer.brand')}</span>
-          <h1 className="loginPage__title">{t('login.title')}</h1>
-          <p className="loginPage__subtitle">{t('login.subtitle')}</p>
-        </div>
-      </section>
+    <AuthLoginLayout
+      hero={{
+        productTitle: t('login.title'),
+        productTagline: t('login.subtitle'),
+        companyLogoUrl: heroLogoUrl,
+      }}
+      badge={t('shell.footer.brand')}
+      cardTitle={t('login.welcome')}
+      cardHint={t('login.hint')}
+      toolbar={
+        <>
+          <LocaleSelector
+            testId="localeSelectorLogin"
+            value={currentLocale}
+            onChange={(locale) => {
+              void changeLocale(locale);
+            }}
+          />
+          {nativeApp ? <MobileConfigButton tenantForHealthCheck={tenant} /> : null}
+        </>
+      }
+      footer={
+        !nativeApp ? (
+          <Link className="loginCard__link" to="/forgot-password" data-testid="login-forgot-password">
+            {t('login.forgotPasswordLink')}
+          </Link>
+        ) : null
+      }
+    >
+      <div className="loginCard">
+        {noticeKey === 'auth.passwordResetSuccess' && (
+          <p className="loginMessage loginMessage--success" data-testid="auth-notice-password-reset-success">
+            {t('auth.passwordResetSuccess')}
+          </p>
+        )}
+        {errorKey === 'auth.invalidCredentials' && (
+          <p className="loginMessage loginMessage--error" data-testid="auth-error-generic">
+            {t('auth.invalidCredentials')}
+          </p>
+        )}
+        {errorKey === 'auth.unauthenticated' && (
+          <p className="loginMessage loginMessage--error" data-testid="auth-error-session-expired">
+            {t('auth.unauthenticated')}
+          </p>
+        )}
+        {errorKey === 'auth.noCommercialProfile' && (
+          <p className="loginMessage loginMessage--error" data-testid="auth-error-no-commercial-profile">
+            {t('auth.noCommercialProfile')}
+          </p>
+        )}
+        {errorKey === 'auth.noPermission' && (
+          <p className="loginMessage loginMessage--error" data-testid="auth-error-no-permission">
+            {t('auth.noPermission')}
+          </p>
+        )}
+        {errorKey === 'tenant.invalid' && (
+          <p className="loginMessage loginMessage--error" data-testid="auth-error-tenant">
+            {t('tenant.invalid')}
+          </p>
+        )}
 
-      <section className="loginPage__panel">
-        <div className="loginCard">
-          <div className="loginCard__toolbar">
-            <div className="loginCard__locale">
-              <LocaleSelector
-                testId="localeSelectorLogin"
-                value={currentLocale}
-                onChange={(locale) => {
-                  void changeLocale(locale);
-                }}
-              />
-            </div>
-            {nativeApp && <MobileConfigButton tenantForHealthCheck={tenant} />}
-          </div>
-
-          <div className="loginCard__header">
-            <h2 className="loginCard__heading">{t('login.welcome')}</h2>
-            <p className="loginCard__description">{t('login.hint')}</p>
-          </div>
-
-          {noticeKey === 'auth.passwordResetSuccess' && (
-            <p className="loginMessage loginMessage--success" data-testid="auth-notice-password-reset-success">
-              {t('auth.passwordResetSuccess')}
-            </p>
-          )}
-          {errorKey === 'auth.invalidCredentials' && (
-            <p className="loginMessage loginMessage--error" data-testid="auth-error-generic">
-              {t('auth.invalidCredentials')}
-            </p>
-          )}
-          {errorKey === 'auth.unauthenticated' && (
-            <p className="loginMessage loginMessage--error" data-testid="auth-error-session-expired">
-              {t('auth.unauthenticated')}
-            </p>
-          )}
-          {errorKey === 'auth.noCommercialProfile' && (
-            <p className="loginMessage loginMessage--error" data-testid="auth-error-no-commercial-profile">
-              {t('auth.noCommercialProfile')}
-            </p>
-          )}
-          {errorKey === 'auth.noPermission' && (
-            <p className="loginMessage loginMessage--error" data-testid="auth-error-no-permission">
-              {t('auth.noPermission')}
-            </p>
-          )}
-          {errorKey === 'tenant.invalid' && (
-            <p className="loginMessage loginMessage--error" data-testid="auth-error-tenant">
-              {t('tenant.invalid')}
-            </p>
-          )}
-
-          <form className="loginForm" data-testid="login-form" onSubmit={handleSubmit}>
-            {nativeApp && (
-              <label className="loginField">
-                <span className="loginField__label">{t('login.tenant')}</span>
-                <TextBox
-                  className="loginField__input"
-                  value={tenant}
-                  stylingMode="outlined"
-                  inputAttr={{
-                    name: 'tenant',
-                    autoComplete: 'organization',
-                    placeholder: t('login.tenantPlaceholder'),
-                    'data-testid': 'loginTenant',
-                  }}
-                  onValueChanged={(event) => {
-                    setTenant(String(event.value ?? ''));
-                  }}
-                />
-              </label>
-            )}
+        <form className="loginForm" data-testid="login-form" onSubmit={handleSubmit}>
+          {nativeApp && (
             <label className="loginField">
-              <span className="loginField__label">{t('login.username')}</span>
+              <span className="loginField__label">{t('login.tenant')}</span>
               <TextBox
                 className="loginField__input"
-                value={codigo}
+                value={tenant}
                 stylingMode="outlined"
                 inputAttr={{
-                  name: 'codigo',
-                  autoComplete: 'username',
-                  placeholder: t('login.username'),
-                  'data-testid': 'loginUsername',
+                  name: 'tenant',
+                  autoComplete: 'organization',
+                  placeholder: t('login.tenantPlaceholder'),
+                  'data-testid': 'loginTenant',
                 }}
                 onValueChanged={(event) => {
-                  setCodigo(String(event.value ?? ''));
+                  setTenant(String(event.value ?? ''));
                 }}
               />
             </label>
-            <label className="loginField">
-              <span className="loginField__label">{t('login.password')}</span>
-              <TextBox
-                className="loginField__input"
-                value={password}
-                mode="password"
-                stylingMode="outlined"
-                inputAttr={{
-                  name: 'password',
-                  autoComplete: 'current-password',
-                  placeholder: t('login.password'),
-                  'data-testid': 'loginPassword',
-                }}
-                onValueChanged={(event) => {
-                  setPassword(String(event.value ?? ''));
-                }}
-              />
-            </label>
-            <Button
-              className="loginForm__submit"
-              type="default"
-              useSubmitBehavior
-              disabled={isSubmitting}
-              text={isSubmitting ? t('login.loading') : t('login.submit')}
-              elementAttr={{ 'data-testid': 'login-submit' }}
+          )}
+          <label className="loginField">
+            <span className="loginField__label">{t('login.username')}</span>
+            <TextBox
+              className="loginField__input"
+              value={codigo}
+              stylingMode="outlined"
+              inputAttr={{
+                name: 'codigo',
+                autoComplete: 'username',
+                placeholder: t('login.username'),
+                'data-testid': 'loginUsername',
+              }}
+              onValueChanged={(event) => {
+                setCodigo(String(event.value ?? ''));
+              }}
             />
-          </form>
-
-          {!nativeApp && (
-            <Link className="loginCard__link" to="/forgot-password" data-testid="login-forgot-password">
-              {t('login.forgotPasswordLink')}
-            </Link>
-          )}
-        </div>
-      </section>
-    </main>
+          </label>
+          <label className="loginField">
+            <span className="loginField__label">{t('login.password')}</span>
+            <TextBox
+              className="loginField__input"
+              value={password}
+              mode="password"
+              stylingMode="outlined"
+              inputAttr={{
+                name: 'password',
+                autoComplete: 'current-password',
+                placeholder: t('login.password'),
+                'data-testid': 'loginPassword',
+              }}
+              onValueChanged={(event) => {
+                setPassword(String(event.value ?? ''));
+              }}
+            />
+          </label>
+          <Button
+            className="loginForm__submit"
+            type="default"
+            useSubmitBehavior
+            disabled={isSubmitting}
+            text={isSubmitting ? t('login.loading') : t('login.submit')}
+            elementAttr={{ 'data-testid': 'login-submit' }}
+          />
+        </form>
+      </div>
+    </AuthLoginLayout>
   );
 }
