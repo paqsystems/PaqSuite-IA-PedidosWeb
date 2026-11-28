@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { AuthCardLayout } from '@paqsuite/react-core';
 import Button from 'devextreme-react/button';
 import TextBox from 'devextreme-react/text-box';
 import { ApiClientError } from '../../shared/http/client';
@@ -8,6 +9,7 @@ import { LocaleSelector } from '../i18n/components/LocaleSelector';
 import { useCurrentLocale } from '../i18n/hooks/useCurrentLocale';
 import { isSupportedLocale } from '../i18n/model/supportedLocales';
 import { resetPasswordRequest } from './authApi';
+import { resolveAuthClienteLogoUrl } from './authClienteLogo';
 import { validateResetPasswordForm, type ResetPasswordFormValues } from './passwordRecoveryForm';
 import './ResetPasswordPage.css';
 
@@ -90,105 +92,101 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <main className="resetPasswordPage">
-      <section className="resetPasswordPage__panel">
-        <div className="resetPasswordCard">
-          <div className="resetPasswordCard__locale">
-            <LocaleSelector
-              testId="localeSelectorResetPassword"
-              value={currentLocale}
-              onChange={(locale) => {
-                void changeLocale(locale);
-              }}
-            />
-          </div>
+    <AuthCardLayout
+      testId="authResetPage"
+      title={t('auth.recovery.reset.title')}
+      hint={t('auth.recovery.reset.intro')}
+      companyLogoUrl={resolveAuthClienteLogoUrl()}
+      toolbar={
+        <LocaleSelector
+          testId="localeSelectorResetPassword"
+          value={currentLocale}
+          onChange={(locale) => {
+            void changeLocale(locale);
+          }}
+        />
+      }
+      footer={
+        <Link className="resetPasswordCard__link" to="/login" data-testid="resetPasswordBackToLogin">
+          {t('auth.recovery.reset.backToLogin')}
+        </Link>
+      }
+    >
+      <form
+        ref={formRef}
+        className="resetPasswordForm"
+        data-testid="reset-password-form"
+        onSubmit={handleSubmit}
+      >
+        <label className="resetPasswordField">
+          <span className="resetPasswordField__label">{t('auth.recovery.reset.newPassword')}</span>
+          <TextBox
+            className="resetPasswordField__input"
+            mode="password"
+            value={values.newPassword}
+            stylingMode="outlined"
+            inputAttr={{
+              'data-testid': 'resetPasswordNew',
+              name: 'newPassword',
+              autoComplete: 'new-password',
+              'aria-label': t('auth.recovery.reset.newPassword'),
+              placeholder: t('auth.recovery.reset.newPassword'),
+            }}
+            onValueChanged={(event) => updateField('newPassword', String(event.value ?? ''))}
+          />
+        </label>
+        {fieldErrors.newPassword && (
+          <p className="resetPasswordMessage resetPasswordMessage--error" data-testid="resetPasswordError">
+            {resolveMessage(fieldErrors.newPassword)}
+          </p>
+        )}
 
-          <div className="resetPasswordCard__header">
-            <h1 className="resetPasswordCard__title">{t('auth.recovery.reset.title')}</h1>
-            <p className="resetPasswordCard__description">{t('auth.recovery.reset.intro')}</p>
-          </div>
+        <label className="resetPasswordField">
+          <span className="resetPasswordField__label">{t('auth.recovery.reset.confirmPassword')}</span>
+          <TextBox
+            className="resetPasswordField__input"
+            mode="password"
+            value={values.newPasswordConfirmation}
+            stylingMode="outlined"
+            inputAttr={{
+              'data-testid': 'resetPasswordConfirm',
+              name: 'newPasswordConfirmation',
+              autoComplete: 'new-password',
+              'aria-label': t('auth.recovery.reset.confirmPassword'),
+              placeholder: t('auth.recovery.reset.confirmPassword'),
+            }}
+            onValueChanged={(event) => updateField('newPasswordConfirmation', String(event.value ?? ''))}
+          />
+        </label>
+        {fieldErrors.newPasswordConfirmation && (
+          <p className="resetPasswordMessage resetPasswordMessage--error" data-testid="resetPasswordError">
+            {resolveMessage(fieldErrors.newPasswordConfirmation)}
+          </p>
+        )}
 
-          <form
-            ref={formRef}
-            className="resetPasswordForm"
-            data-testid="reset-password-form"
-            onSubmit={handleSubmit}
-          >
-            <label className="resetPasswordField">
-              <span className="resetPasswordField__label">{t('auth.recovery.reset.newPassword')}</span>
-              <TextBox
-                className="resetPasswordField__input"
-                mode="password"
-                value={values.newPassword}
-                stylingMode="outlined"
-                inputAttr={{
-                  'data-testid': 'resetPasswordNew',
-                  name: 'newPassword',
-                  autoComplete: 'new-password',
-                  'aria-label': t('auth.recovery.reset.newPassword'),
-                  placeholder: t('auth.recovery.reset.newPassword'),
-                }}
-                onValueChanged={(event) => updateField('newPassword', String(event.value ?? ''))}
-              />
-            </label>
-            {fieldErrors.newPassword && (
-              <p className="resetPasswordMessage resetPasswordMessage--error" data-testid="resetPasswordError">
-                {resolveMessage(fieldErrors.newPassword)}
-              </p>
-            )}
+        {fieldErrors.token && (
+          <p className="resetPasswordMessage resetPasswordMessage--error" data-testid="resetPasswordError">
+            {resolveMessage(fieldErrors.token)}
+          </p>
+        )}
 
-            <label className="resetPasswordField">
-              <span className="resetPasswordField__label">{t('auth.recovery.reset.confirmPassword')}</span>
-              <TextBox
-                className="resetPasswordField__input"
-                mode="password"
-                value={values.newPasswordConfirmation}
-                stylingMode="outlined"
-                inputAttr={{
-                  'data-testid': 'resetPasswordConfirm',
-                  name: 'newPasswordConfirmation',
-                  autoComplete: 'new-password',
-                  'aria-label': t('auth.recovery.reset.confirmPassword'),
-                  placeholder: t('auth.recovery.reset.confirmPassword'),
-                }}
-                onValueChanged={(event) => updateField('newPasswordConfirmation', String(event.value ?? ''))}
-              />
-            </label>
-            {fieldErrors.newPasswordConfirmation && (
-              <p className="resetPasswordMessage resetPasswordMessage--error" data-testid="resetPasswordError">
-                {resolveMessage(fieldErrors.newPasswordConfirmation)}
-              </p>
-            )}
+        {formError && (
+          <p className="resetPasswordMessage resetPasswordMessage--error" data-testid="resetPasswordError">
+            {formError}
+          </p>
+        )}
 
-            {fieldErrors.token && (
-              <p className="resetPasswordMessage resetPasswordMessage--error" data-testid="resetPasswordError">
-                {resolveMessage(fieldErrors.token)}
-              </p>
-            )}
-
-            {formError && (
-              <p className="resetPasswordMessage resetPasswordMessage--error" data-testid="resetPasswordError">
-                {formError}
-              </p>
-            )}
-
-            <Button
-              className="resetPasswordForm__submit"
-              type="default"
-              disabled={isSubmitting}
-              text={t('auth.recovery.reset.submit')}
-              elementAttr={{ 'data-testid': 'resetPasswordSubmit' }}
-              onClick={() => {
-                formRef.current?.requestSubmit();
-              }}
-            />
-          </form>
-
-          <Link className="resetPasswordCard__link" to="/login" data-testid="resetPasswordBackToLogin">
-            {t('auth.recovery.reset.backToLogin')}
-          </Link>
-        </div>
-      </section>
-    </main>
+        <Button
+          className="resetPasswordForm__submit"
+          type="default"
+          disabled={isSubmitting}
+          text={t('auth.recovery.reset.submit')}
+          elementAttr={{ 'data-testid': 'resetPasswordSubmit' }}
+          onClick={() => {
+            formRef.current?.requestSubmit();
+          }}
+        />
+      </form>
+    </AuthCardLayout>
   );
 }

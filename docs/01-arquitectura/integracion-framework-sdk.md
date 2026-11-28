@@ -77,7 +77,7 @@ Host: `PAQSUITE_DEPLOY_MODE`, `PaqTenantStackMiddleware`, `bootstrapPedidosWebCl
 | Fase | Estado | Notas |
 |------|--------|--------|
 | A0 plataforma | En curso | Tenancy SDK en `multi_instalacion`; envelope host aún `App\Http\Responses\ApiResponse` |
-| A1 login (GEN-04) | En curso | `AuthLoginLayout` (layout SDK); formulario y gate comercial host; E2E conserva `loginUsername` / `login-submit` |
+| A1 login (GEN-04) | En curso | `AuthLoginLayout` + `AuthCardLayout` (forgot/reset); gate comercial host; E2E conserva testids actuales |
 | A2 shell/menú | Pendiente | `ShellLayout` / `MenuSidebar` SDK vs layout local |
 
 FE ritual GEN-02: `registerGridI18nResources(i18n)` en `frontend/src/features/i18n/i18n.ts`.

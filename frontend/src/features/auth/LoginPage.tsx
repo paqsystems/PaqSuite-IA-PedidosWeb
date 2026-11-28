@@ -1,16 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  AuthLoginLayout,
-  readPersistedClienteCode,
-  resolveClienteLogoUrl,
-} from '@paqsuite/react-core';
+import { AuthLoginLayout } from '@paqsuite/react-core';
 import Button from 'devextreme-react/button';
 import TextBox from 'devextreme-react/text-box';
-import {
-  pedidosWebClientePersistence,
-} from '../../shared/tenancy/pedidosWebClienteBootstrap';
+import { resolveAuthClienteLogoUrl } from './authClienteLogo';
 import { ApiClientError } from '../../shared/http/client';
 import { isNativeApp } from '../../shared/platform/isNativeApp';
 import { getLastTenantForLogin, setActiveTenant } from '../../shared/mobile/mobileRuntime';
@@ -43,15 +37,6 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [noticeKey, setNoticeKey] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const heroLogoUrl = useMemo(() => {
-    const persistedCliente = readPersistedClienteCode(pedidosWebClientePersistence);
-    const fallbackCliente = normalizeTenant(
-      String(import.meta.env.VITE_TENANT_DEFAULT_CLIENT ?? 'desarrollo'),
-    );
-    const cliente = persistedCliente || fallbackCliente || 'desarrollo';
-    return resolveClienteLogoUrl(cliente);
-  }, []);
 
   useEffect(() => {
     if (!nativeApp) {
@@ -137,7 +122,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
       hero={{
         productTitle: t('login.title'),
         productTagline: t('login.subtitle'),
-        companyLogoUrl: heroLogoUrl,
+        companyLogoUrl: resolveAuthClienteLogoUrl(),
       }}
       badge={t('shell.footer.brand')}
       cardTitle={t('login.welcome')}
