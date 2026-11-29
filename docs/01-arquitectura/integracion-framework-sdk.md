@@ -76,8 +76,8 @@ Host: `PAQSUITE_DEPLOY_MODE`, `PaqTenantStackMiddleware`, `bootstrapPedidosWebCl
 
 | Fase | Estado | Notas |
 |------|--------|--------|
-| A0 plataforma | En curso | Tenancy SDK en `multi_instalacion`; envelope host aún `App\Http\Responses\ApiResponse` |
-| A1 login (GEN-04) | En curso | `AuthLoginLayout` + `AuthCardLayout` (forgot/reset); gate comercial host; E2E conserva testids actuales |
-| A2 shell/menú | Pendiente | `ShellLayout` / `MenuSidebar` SDK vs layout local |
+| A0 plataforma | **Parcial (F pendiente)** | Remap auth `5101`/`5102`; health + tenant → envelope core |
+| A1 login (GEN-04) | **Parcial (2026-11-28 D)** | Layouts SDK en login/forgot/reset/**change-password**; `authApi.ts` + `changePasswordApi.ts` vía `apiRequest` (login, logout, me, forgot, reset, change); `AuthController` → `PaqSuite\LaravelCore\Http\Responses\ApiResponse` |
+| A2 shell/menú | **Parcial (2026-11-28 D)** | `ShellLayout` + `MenuSidebar` + `UserAvatarMenu` + `LanguageSelector` SDK; `MenuAuthProvider`; API menú `resultado.items` + `routeName`; idle `startIdleSession`; E2E testids SDK en smoke/avatar/menú. Fork local header/sidebar/avatar sin cablear (retiro en F). |
 
 FE ritual GEN-02: `registerGridI18nResources(i18n)` en `frontend/src/features/i18n/i18n.ts`.

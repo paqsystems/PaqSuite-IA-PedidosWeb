@@ -9,13 +9,15 @@ const adminSecurityProcedimientos = new Set([
   'seguridad_permisos',
 ]);
 
-export function isAdminSecurityMenuNode(node: Pick<MenuNode, 'routePath' | 'procedimiento'>): boolean {
+export function isAdminSecurityMenuNode(
+  node: Pick<MenuNode, 'routePath' | 'procedimiento'> & { routeName?: string | null },
+): boolean {
   const procedimiento = (node.procedimiento ?? '').trim().toLowerCase();
   if (procedimiento !== '' && adminSecurityProcedimientos.has(procedimiento)) {
     return true;
   }
 
-  const routePath = (node.routePath ?? '').trim();
+  const routePath = (node.routePath ?? node.routeName ?? '').trim();
   return adminSecurityRoutePrefixes.some((prefix) => routePath === prefix || routePath.startsWith(`${prefix}/`));
 }
 

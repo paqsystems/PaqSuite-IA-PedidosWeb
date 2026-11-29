@@ -2,8 +2,8 @@
 
 namespace App\Http\Middleware;
 
-use App\Http\Responses\ApiResponse;
 use App\Support\AuthErrorCodes;
+use PaqSuite\LaravelCore\Http\Responses\ApiResponse;
 use Closure;
 use Illuminate\Http\Request;
 use PaqSuite\LaravelCore\Tenancy\ClienteCodeNormalizer;

@@ -40,6 +40,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     base: resolveViteBase(),
+    cacheDir: path.resolve(process.cwd(), '.vite-cache'),
     resolve: {
       alias: resolveAlias,
       dedupe: [
@@ -63,6 +64,7 @@ export default defineConfig(({ mode }) => {
       ],
     },
     server: {
+      host: '127.0.0.1',
       port: 3010,
       strictPort: true,
       proxy: {

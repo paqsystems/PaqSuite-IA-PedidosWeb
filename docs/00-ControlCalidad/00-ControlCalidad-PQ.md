@@ -47,6 +47,7 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 
 | # | Fecha | Estado | Resumen |
 |---|-------|--------|---------|
+| 27 | 29/11/2026 | **Pendiente** | Auth Preview 2026: tenant `DEV` no llega en `X-Paq-Cliente`, visibilidad de contraseña y revisión del flujo **Olvidé la contraseña** · [CC #27](#control-de-calidad-27) |
 | 26 | 20/11/2026 | **Pendiente** | GEN-13 backup **Fallida**: falta SP `dbo.pq_sp_admin_empresa_get` al resolver empresa/BD (`@id = 1`) — desplegar `pq_sp_admin_empresas_core` vía GEN-34 / ops Forge · [CC #26](#control-de-calidad-26) |
 | 25 | 19/11/2026 | **Pendiente** (fix host 19/11 — smoke prod/DEMO) | GEN-13 backup: *«Backup installation client is not configured»* en prod (config cache + `env()`); **corrección** `clienteCodigo`/`config()` como Partes · [CC #25](#control-de-calidad-25) |
 | 24 | 19/11/2026 | **Pendiente** (épica backlog — A0 Jira 19/11/2026) | Deploy/ops: **PedidosWeb → modelo Partes/Tango** (mono backend Forge, **GEN-34** en deploy, tenants en diccionario/`instalaciones`) · [CC #24](#control-de-calidad-24) · [PIAPEDWEB-53](https://paqsystems.atlassian.net/browse/PIAPEDWEB-53) |
@@ -279,6 +280,52 @@ e) Evaluar ampliar `PedidosWebMonoBackupCompanyTargetResolver::resolve()` para u
 ### Derivación SDD
 
 **Pendiente** — hito registrado sin Jira. Parte G opcional si se codifica fallback host; si solo ops/GEN-34, cierre por smoke + CA. Relación épica deploy: **CC #24**.
+
+---
+
+## Control de Calidad #27
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 29/11/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** |
+| **Tipo** | Incidencia de cableado de autenticación — **GEN-04** / **GEN-19** / UX Auth |
+| **Origen** | Smoke manual en `https://pedidosweb-dev.paqsystems.com` desde `dev.pedidosweb.paqsystems.com/?cliente=DEV`, comparado con `dev.partesatencion.paqsystems.com` |
+| **Antecedente** | [CC #24](#control-de-calidad-24) (convergencia host/SDK y deploy 2026) |
+| **SoT** | GEN-04 Auth del SDK (`AuthLoginLayout`, `AuthCardLayout`, `apiRequest`) · [`patron-ui-auth-devextreme.md`](../00-contexto/_mono/01-experiencia-base/patron-ui-auth-devextreme.md) · reglas host GEN-19/42 |
+| **Comando G (futuro)** | `Corrige los errores del 29/11/2026 de PQ` (tenant Auth Preview + contraseña + recuperación) |
+
+### Evidencia
+
+1. El redirect de ISPConfig llega a `pedidosweb-dev.paqsystems.com`, pero la URL termina en `/login` sin mostrar `?cliente=DEV`.
+2. El `POST /api/v1/auth/login` ya supera el preflight CORS, pero responde `401`.
+3. En **Request Headers** se observó `X-Paq-Cliente: desarrollo`, no `X-Paq-Cliente: DEV`.
+4. La pantalla de login no muestra el botón de visibilidad de contraseña en el deployment probado.
+5. Debe verificarse el flujo completo **Olvidé la contraseña → reset**, incluyendo layout SDK, API, tenant y retorno al login.
+
+### Diagnóstico / alcance solicitado
+
+- El host debe resolver `DEV` desde `?cliente=DEV` y desde los alias de Preview:
+  - `dev.pedidosweb.paqsystems.com`
+  - `pedidosweb-dev.paqsystems.com`
+- El login debe seguir el contrato GEN-04: `AuthLoginLayout` + controles DevExtreme del host + `apiRequest`/envelope SDK. El SDK no exporta un `LoginPage`; el formulario y su botón de visibilidad pertenecen al host.
+- El control de contraseña debe ser un botón custom de `TextBox` DevExtreme, con `data-testid="loginPasswordToggle"`, icono visible, `hint` i18n y alternancia `password`/`text`.
+- El flujo **Olvidé la contraseña** debe usar `AuthCardLayout`, `forgotPasswordRequest` y `resetPasswordRequest`, mantener el tenant activo en ambos POST, mostrar errores dentro de la card y retornar al login conservando el contexto del tenant.
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-27-01** Abrir `dev.pedidosweb.paqsystems.com/?cliente=DEV` y ejecutar login produce `X-Paq-Cliente: DEV` en `POST /api/v1/auth/login`.
+- [ ] **CA-27-02** Abrir directamente `pedidosweb-dev.paqsystems.com` resuelve el mismo tenant `DEV` en Preview, sin caer en `desarrollo`/`demo`.
+- [ ] **CA-27-03** Login usa `AuthLoginLayout` del SDK y el `TextBox` password DevExtreme muestra `loginPasswordToggle`; el botón alterna visibilidad y conserva i18n/data-testid.
+- [ ] **CA-27-04** `Olvidé la contraseña` y `reset-password` usan los layouts SDK, envían `X-Paq-Cliente: DEV`, muestran errores en contexto y vuelven al login sin perder el tenant.
+- [ ] **CA-27-05** Smoke E2E Preview: tenant → login inválido controlado → forgot → reset con token/mocked API → retorno al login; sin modificar tenants legacy.
+
+### Derivación SDD
+
+**Pendiente** — registrar como hito de Control de Calidad, sin Jira en este momento. Próximo circuito: Parte **G** para convertir el hallazgo en HU/TR/update si corresponde, luego implementación (**D**), tests (**E**) y verificación (**F**).
 
 ---
 

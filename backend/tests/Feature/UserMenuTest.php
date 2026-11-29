@@ -25,7 +25,7 @@ final class UserMenuTest extends TestCase
         $response->assertOk()
             ->assertJsonPath('error', 0);
 
-        $items = $response->json('resultado');
+        $items = $response->json('resultado.items');
         $this->assertIsArray($items);
 
         $returnedProcedimientos = collect($this->flattenProcedimientos($items));
@@ -49,7 +49,7 @@ final class UserMenuTest extends TestCase
 
         $response->assertOk();
 
-        $menu = (array) $response->json('resultado');
+        $menu = (array) $response->json('resultado.items');
 
         $this->assertSame(
             ['grp_pedidos', 'pw_dashboard'],
@@ -86,7 +86,7 @@ final class UserMenuTest extends TestCase
 
         $response->assertOk();
 
-        $menu = (array) $response->json('resultado');
+        $menu = (array) $response->json('resultado.items');
 
         $this->assertSame(
             ['grp_pedidos', 'grp_informes', 'grp_gestion_presupuestos', 'pw_dashboard', 'pw_logsintegracion', 'grp_general'],
@@ -119,7 +119,7 @@ final class UserMenuTest extends TestCase
 
         $this->assertSame(
             ['pw_dashboard'],
-            $this->flattenProcedimientos((array) $response->json('resultado'))
+            $this->flattenProcedimientos((array) $response->json('resultado.items'))
         );
     }
 
@@ -131,7 +131,7 @@ final class UserMenuTest extends TestCase
 
         $this->assertSame(
             ['pw_dashboard'],
-            $this->flattenProcedimientos((array) $response->json('resultado'))
+            $this->flattenProcedimientos((array) $response->json('resultado.items'))
         );
     }
 
@@ -160,17 +160,20 @@ final class UserMenuTest extends TestCase
         $response->assertOk()
             ->assertJsonStructure([
                 'resultado' => [
-                    [
-                        'id',
-                        'menuKey',
-                        'labelKey',
-                        'text',
-                        'routePath',
-                        'procedimiento',
-                        'tipoProceso',
-                        'order',
-                        'nodeType',
-                        'children',
+                    'items' => [
+                        [
+                            'id',
+                            'menuKey',
+                            'labelKey',
+                            'text',
+                            'routePath',
+                            'routeName',
+                            'procedimiento',
+                            'tipoProceso',
+                            'order',
+                            'nodeType',
+                            'children',
+                        ],
                     ],
                 ],
             ]);

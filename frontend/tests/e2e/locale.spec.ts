@@ -64,7 +64,7 @@ async function mockAuthenticatedApi(
       body: JSON.stringify({
         error: 0,
         respuesta: 'ok',
-        resultado: [],
+        resultado: { items: [] },
       }),
     });
   });
@@ -153,7 +153,7 @@ test('idioma elegido en shell se refleja al volver a login', async ({ page }) =>
   await selectLocale(page, 'localeSelectorHeader', 'it');
   await expect(page.getByTestId('localeSelectorHeader').getByRole('combobox')).toHaveValue('Italiano');
 
-  await clickAvatarMenuItem(page, 'avatarMenuItemLogout');
+  await clickAvatarMenuItem(page, 'userMenu.logout');
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByTestId('localeSelectorLogin').getByRole('combobox')).toHaveValue('Italiano');
   await expect(page.getByTestId('login-submit')).toHaveText('Accedi');

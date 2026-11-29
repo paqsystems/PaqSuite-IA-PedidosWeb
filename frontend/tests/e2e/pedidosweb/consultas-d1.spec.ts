@@ -262,7 +262,7 @@ test('consulta parámetros: listado solo lectura por descripción', async ({ pag
   await mockConsultasD1Api(page);
   await login(page);
 
-  await page.getByTestId('menuSidebarItem-consultaParametros').click();
+  await page.getByTestId('menuNode-consultaParametros').click();
   await expect(page).toHaveURL(/\/general\/parametros$/);
   await expect(page.getByTestId('page-parametros-consulta')).toBeVisible();
   await expect(page.getByText('Minutos web')).toBeVisible({ timeout: 15_000 });
@@ -276,7 +276,7 @@ test('consulta detalle pedidos: renglón visible y estado como texto', async ({ 
   await mockConsultasD1Api(page);
   await login(page);
 
-  await page.getByTestId('menuSidebarItem-detallePedidos').click();
+  await page.getByTestId('menuNode-detallePedidos').click();
   await expect(page).toHaveURL(/\/pedidos\/detalle$/);
   await expect(page.getByTestId('page-detalle-pedidos')).toBeVisible();
   await expect(page.getByText('ART-001')).toBeVisible({ timeout: 15_000 });
@@ -346,7 +346,7 @@ test('consulta detalle pedidos: refresh recarga datos', async ({ page }) => {
   });
 
   await login(page);
-  await page.getByTestId('menuSidebarItem-detallePedidos').click();
+  await page.getByTestId('menuNode-detallePedidos').click();
   await expect(page.getByTestId('page-detalle-pedidos')).toBeVisible();
   await expect(page.getByText('ART-001')).toBeVisible({ timeout: 15_000 });
   expect(requestCount).toBeGreaterThanOrEqual(1);

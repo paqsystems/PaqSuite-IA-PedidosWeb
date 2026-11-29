@@ -4,13 +4,15 @@ namespace App\Support;
 
 final class AuthErrorCodes
 {
-    public const invalidCredentials = 2001;
+    /** Host remap (SPEC-101-27 A0): evita colisión con PaqSuiteEnvelopeCatalog (2001 ≠ credenciales SDK). */
+    public const invalidCredentials = 5102;
 
     public const unauthenticated = 2002;
 
     public const noPermission = 3002;
 
-    public const noCommercialProfile = 3001;
+    /** Host remap (SPEC-101-27 A0): evita colisión con 3001 unauthenticated del SDK. */
+    public const noCommercialProfile = 5101;
 
     public const tenantInvalid = 1001;
 

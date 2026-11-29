@@ -7,6 +7,10 @@ export function resolveAuthClienteLogoUrl(): string {
   const fallbackCliente = normalizeTenant(
     String(import.meta.env.VITE_TENANT_DEFAULT_CLIENT ?? 'desarrollo'),
   );
-  const cliente = persistedCliente || fallbackCliente || 'desarrollo';
+  const cliente =
+    persistedCliente.cookieCliente ??
+    persistedCliente.sessionCliente ??
+    fallbackCliente ??
+    'desarrollo';
   return resolveClienteLogoUrl(cliente);
 }

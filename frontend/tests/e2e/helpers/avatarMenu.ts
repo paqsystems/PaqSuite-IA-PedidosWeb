@@ -1,8 +1,8 @@
 import { expect, type Page } from '@playwright/test';
 
 export async function openAvatarMenu(page: Page) {
-  await page.getByTestId('avatarMenuTrigger').click();
-  await expect(page.getByTestId('avatarMenuPanel')).toBeVisible();
+  await page.getByTestId('userMenu.trigger').click();
+  await expect(page.getByTestId('userAvatarMenu')).toBeVisible();
 }
 
 export async function clickAvatarMenuItem(page: Page, testId: string) {

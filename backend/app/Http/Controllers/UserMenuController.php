@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\AuthFlowException;
-use App\Http\Responses\ApiResponse;
+use PaqSuite\LaravelCore\Http\Responses\ApiResponse;
 use App\Services\Menu\AuthorizedMenuBuilder;
 use App\Support\AuthErrorCodes;
 use Illuminate\Http\JsonResponse;
@@ -49,6 +49,6 @@ final class UserMenuController extends Controller
             );
         }
 
-        return ApiResponse::success($items);
+        return ApiResponse::success(['items' => $items]);
     }
 }

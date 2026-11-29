@@ -539,6 +539,8 @@
     "login.hint": "Informe suas credenciais para continuar. Se for o primeiro acesso, depois você poderá atualizar sua senha.",
     "login.loading": "Entrando...",
     "login.password": "Senha",
+    "login.showPassword": "Mostrar senha",
+    "login.hidePassword": "Ocultar senha",
     "login.submit": "Entrar",
     "login.subtitle": "Portal comercial para clientes e vendedores com acesso seguro a pedidos, documentos e acompanhamento operacional.",
     "login.tenant": "Empresa",

@@ -34,6 +34,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
   const [tenant, setTenant] = useState('');
   const [codigo, setCodigo] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [noticeKey, setNoticeKey] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -221,8 +222,25 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
             <TextBox
               className="loginField__input"
               value={password}
-              mode="password"
+              mode={showPassword ? 'text' : 'password'}
               stylingMode="outlined"
+              buttons={[
+                {
+                  name: 'passwordVisibility',
+                  location: 'after',
+                  options: {
+                    visible: true,
+                    icon: showPassword ? 'eyeclose' : 'eyeopen',
+                    stylingMode: 'text',
+                    elementAttr: {
+                      'aria-label': showPassword ? t('login.hidePassword') : t('login.showPassword'),
+                      'data-testid': 'loginPasswordToggle',
+                    },
+                    hint: showPassword ? t('login.hidePassword') : t('login.showPassword'),
+                    onClick: () => setShowPassword((visible) => !visible),
+                  },
+                },
+              ]}
               inputAttr={{
                 name: 'password',
                 autoComplete: 'current-password',

@@ -46,11 +46,17 @@ final class SecurityMvpSeeder extends Seeder
                 $userAttributes['password_hash'] = $passwordHash;
             }
 
+            // BD ERP compartida: solo abortar si divergen flags operativos (no email/nombre/locale).
+            $conflictKeys = array_values(array_intersect(
+                array_keys($userAttributes),
+                ['activo', 'inhabilitado', 'first_login', 'menu_abrir_nueva_pestana'],
+            ));
+
             $user = $this->seedUpsertService->upsertByNaturalKey(
                 new User(),
                 ['codigo' => $userSeed['codigo']],
                 $userAttributes,
-                array_keys($userAttributes),
+                $conflictKeys,
             );
 
             if ($userSeed['hasPermiso'] && $userSeed['rol'] !== null) {
@@ -63,7 +69,8 @@ final class SecurityMvpSeeder extends Seeder
                         'id_rol' => $rol->id,
                         'id_empresa' => $monoEmpresaId,
                     ],
-                    ['id_rol', 'id_empresa'],
+                    // id_rol varía entre instalaciones; sincronizar sin abortar por ID distinto.
+                    ['id_empresa'],
                 );
 
                 $this->syncCommercialLink($user, $userSeed);

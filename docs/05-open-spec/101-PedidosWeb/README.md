@@ -43,6 +43,20 @@
 | 24 | [SPEC-101-24-importacion-medidas-erp.md](SPEC-101-24-importacion-medidas-erp.md) | **Must** — recurso `medidas` + consulta asíncrona; pendiente A1 |
 | 25 | [SPEC-101-25-exportacion-comprobantes-erp.md](SPEC-101-25-exportacion-comprobantes-erp.md) | **Must** — **D1 listo** · Parte **D** |
 | 26 | [SPEC-101-26-deploy-unico-pedidosweb2026.md](SPEC-101-26-deploy-unico-pedidosweb2026.md) | **Must** — CC #24 deploy único · **Implementado** host (2026-11-27) |
+| 27 | [SPEC-101-27-adopcion-sdk-framework.md](SPEC-101-27-adopcion-sdk-framework.md) | **Must** — Adopción SDK oleadas A→D · **Borrador** (Parte A 2026-11-27) |
+
+## Épica Adopción SDK (101-27)
+
+| Campo | Valor |
+|-------|--------|
+| **Jira** | [PIAPEDWEB-60](https://paqsystems.atlassian.net/browse/PIAPEDWEB-60) |
+| **Producto** | [Adopcion-SDK-Framework.md](../../02-producto/PedidosWeb/Adopcion-SDK-Framework.md) |
+| **Plan** | [plan-adopcion-sdk-framework.md](../../06-operacion/plan-adopcion-sdk-framework.md) |
+| **A** | **Hecha** — SPEC-101-27 (2026-11-27) |
+| **A1** | **Hecha** — Apto con observaciones (2026-11-27) |
+| **B** | **Hecha** — HU-101-061…063 (PIAPEDWEB-61…63) |
+| **C** | **Hecha** — TR A0/A1/A2 (Especificado) |
+| **C1** | **Hecha** — TR oleada A aptas D1 |
 
 ## Épica Exportación comprobantes ERP (101-25)
 

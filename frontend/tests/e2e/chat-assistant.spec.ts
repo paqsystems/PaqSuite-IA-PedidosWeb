@@ -77,7 +77,7 @@ async function mockChatAssistantApi(context: BrowserContext) {
       body: JSON.stringify({
         error: 0,
         respuesta: 'ok',
-        resultado: [],
+        resultado: { items: [] },
       }),
     });
   });
@@ -171,7 +171,7 @@ test('opens chat assistant in a new tab from avatar menu', async ({ page, contex
   await expect(page.getByTestId('shellHeader')).toBeVisible();
 
   const popupPromise = context.waitForEvent('page');
-  await clickAvatarMenuItem(page, 'avatarMenuItemChatAssistant');
+  await clickAvatarMenuItem(page, 'userMenu.chatAssistant');
   const chatPage = await popupPromise;
   await chatPage.waitForLoadState('networkidle');
 

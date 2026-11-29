@@ -47,7 +47,7 @@ async function mockChangePasswordApi(
         status: 401,
         contentType: 'application/json',
         body: JSON.stringify({
-          error: 2001,
+          error: 5102,
           respuesta: 'auth.invalidCredentials',
           resultado: {},
         }),
@@ -182,7 +182,7 @@ async function mockChangePasswordApi(
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ error: 0, respuesta: 'ok', resultado: [] }),
+      body: JSON.stringify({ error: 0, respuesta: 'ok', resultado: { items: [] } }),
     });
   });
 }
@@ -194,7 +194,7 @@ test('pantalla cambio contraseña respeta i18n del locale activo', async ({ page
   await page.locator('input[name="codigo"]').fill('cambioClave.mvp');
   await page.locator('input[name="password"]').fill(seedPassword);
   await page.getByTestId('login-submit').click();
-  await clickAvatarMenuItem(page, 'avatarMenuItemChangePassword');
+  await clickAvatarMenuItem(page, 'userMenu.changePassword');
 
   await expect(page.getByRole('heading', { name: 'Alterar senha' })).toBeVisible();
   await expect(page.getByText('Senha atual', { exact: true })).toBeVisible();
@@ -210,7 +210,7 @@ test('formulario vacio no envia cambio', async ({ page }) => {
   await page.locator('input[name="codigo"]').fill('cambioClave.mvp');
   await page.locator('input[name="password"]').fill(seedPassword);
   await page.getByTestId('login-submit').click();
-  await clickAvatarMenuItem(page, 'avatarMenuItemChangePassword');
+  await clickAvatarMenuItem(page, 'userMenu.changePassword');
 
   await page.getByTestId('changePasswordSubmit').click();
   await expect(page.getByTestId('changePasswordError').first()).toContainText('Complete todos los campos');
@@ -224,7 +224,7 @@ test('contraseña actual incorrecta muestra error', async ({ page }) => {
   await page.locator('input[name="codigo"]').fill('cambioClave.mvp');
   await page.locator('input[name="password"]').fill(seedPassword);
   await page.getByTestId('login-submit').click();
-  await clickAvatarMenuItem(page, 'avatarMenuItemChangePassword');
+  await clickAvatarMenuItem(page, 'userMenu.changePassword');
 
   await page.getByTestId('changePasswordCurrent').fill('wrong-password');
   await page.getByTestId('changePasswordNew').fill(newPassword);
@@ -241,7 +241,7 @@ test('confirmacion distinta muestra error en cliente', async ({ page }) => {
   await page.locator('input[name="codigo"]').fill('cambioClave.mvp');
   await page.locator('input[name="password"]').fill(seedPassword);
   await page.getByTestId('login-submit').click();
-  await clickAvatarMenuItem(page, 'avatarMenuItemChangePassword');
+  await clickAvatarMenuItem(page, 'userMenu.changePassword');
 
   await page.getByTestId('changePasswordCurrent').fill(seedPassword);
   await page.getByTestId('changePasswordNew').fill(newPassword);
@@ -258,7 +258,7 @@ test('cambio exitoso desde avatar redirige al shell', async ({ page }) => {
   await page.locator('input[name="codigo"]').fill('cambioClave.mvp');
   await page.locator('input[name="password"]').fill(seedPassword);
   await page.getByTestId('login-submit').click();
-  await clickAvatarMenuItem(page, 'avatarMenuItemChangePassword');
+  await clickAvatarMenuItem(page, 'userMenu.changePassword');
 
   await page.getByTestId('changePasswordCurrent').fill(seedPassword);
   await page.getByTestId('changePasswordNew').fill(newPassword);
@@ -276,12 +276,12 @@ test('login post-cambio acepta nueva clave y rechaza anterior', async ({ page })
   await page.locator('input[name="codigo"]').fill('cambioClave.mvp');
   await page.locator('input[name="password"]').fill(seedPassword);
   await page.getByTestId('login-submit').click();
-  await clickAvatarMenuItem(page, 'avatarMenuItemChangePassword');
+  await clickAvatarMenuItem(page, 'userMenu.changePassword');
   await page.getByTestId('changePasswordCurrent').fill(seedPassword);
   await page.getByTestId('changePasswordNew').fill(newPassword);
   await page.getByTestId('changePasswordConfirm').fill(newPassword);
   await page.getByTestId('changePasswordSubmit').click();
-  await clickAvatarMenuItem(page, 'avatarMenuItemLogout');
+  await clickAvatarMenuItem(page, 'userMenu.logout');
   await expect(page).toHaveURL(/\/login$/);
 
   await page.locator('input[name="codigo"]').fill('cambioClave.mvp');
@@ -289,7 +289,7 @@ test('login post-cambio acepta nueva clave y rechaza anterior', async ({ page })
   await page.getByTestId('login-submit').click();
   await expect(page).toHaveURL(/\/dashboard$/);
 
-  await clickAvatarMenuItem(page, 'avatarMenuItemLogout');
+  await clickAvatarMenuItem(page, 'userMenu.logout');
   await expect(page).toHaveURL(/\/login$/);
 
   await page.locator('input[name="codigo"]').fill('cambioClave.mvp');

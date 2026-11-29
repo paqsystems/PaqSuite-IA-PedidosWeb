@@ -55,11 +55,10 @@
 }
 
 .loginCard {
-  width: min(100%, 420px);
-  padding: 1.5rem;
-  border-radius: var(--paq-auth-card-radius);
-  background: var(--paq-auth-card-bg);
-  box-shadow: var(--paq-auth-card-shadow);
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .loginCard__toolbar {
@@ -246,11 +245,6 @@
 
   .loginPage__panel {
     padding: 1.25rem;
-  }
-
-  .loginCard {
-    padding: 1.25rem;
-    border-radius: var(--paq-auth-card-radius-mobile);
   }
 
   .loginCard__locale {

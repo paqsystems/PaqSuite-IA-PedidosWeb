@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Responses\ApiResponse;
+use PaqSuite\LaravelCore\Http\Responses\ApiResponse;
 use Illuminate\Http\JsonResponse;
 
 final class HealthController extends Controller

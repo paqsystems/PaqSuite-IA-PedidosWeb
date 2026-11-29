@@ -73,11 +73,13 @@ function filterMenuNodeForMobileV3(item: MenuNode): MenuNode | null {
     };
   }
 
-  if (!item.routePath || !isPedidosWebRouteAllowedOnMobileV3(item.routePath)) {
+  const routePath = item.routePath ?? item.routeName ?? null;
+
+  if (!routePath || !isPedidosWebRouteAllowedOnMobileV3(routePath)) {
     return null;
   }
 
-  if (!isRouteAllowedOnMobile(item.routePath)) {
+  if (!isRouteAllowedOnMobile(routePath)) {
     return null;
   }
 

@@ -187,7 +187,7 @@ async function mockShellApi(
       body: JSON.stringify({
         error: 0,
         respuesta: 'ok',
-        resultado: options.menu,
+        resultado: { items: options.menu },
       }),
     });
   });
@@ -229,9 +229,9 @@ test('vendedor acotado ve subconjunto y no ve stock', async ({ page }) => {
 
   await loginAs(page, 'vendedor.acotado.mvp', 'secret');
 
-  await expect(page.getByTestId('menuSidebarItem-grupoPedidos')).toBeVisible();
-  await expect(page.getByTestId('menuSidebarItem-pedidosIngresados')).toBeVisible();
-  await expect(page.getByTestId('menuSidebarItem-stock')).toHaveCount(0);
+  await expect(page.getByTestId('menuNode-grupoPedidos')).toBeVisible();
+  await expect(page.getByTestId('menuNode-pedidosIngresados')).toBeVisible();
+  await expect(page.getByTestId('menuNode-stock')).toHaveCount(0);
 });
 
 test('supervisor ve item excluido del acotado', async ({ page }) => {
@@ -242,9 +242,9 @@ test('supervisor ve item excluido del acotado', async ({ page }) => {
 
   await loginAs(page, 'supervisor.mvp', 'secret');
 
-  await expect(page.getByTestId('menuSidebarItem-grupoInformes')).toBeVisible();
-  await expect(page.getByTestId('menuSidebarItem-pedidosIngresados')).toBeVisible();
-  await expect(page.getByTestId('menuSidebarItem-stock')).toBeVisible();
+  await expect(page.getByTestId('menuNode-grupoInformes')).toBeVisible();
+  await expect(page.getByTestId('menuNode-pedidosIngresados')).toBeVisible();
+  await expect(page.getByTestId('menuNode-stock')).toBeVisible();
 });
 
 test('usuario sin menu muestra estado vacio', async ({ page }) => {
@@ -255,7 +255,7 @@ test('usuario sin menu muestra estado vacio', async ({ page }) => {
 
   await loginAs(page, 'vendedor.sinMenu.mvp', 'secret');
 
-  await expect(page.getByTestId('menuSidebarEmptyState')).toBeVisible();
+  await expect(page.getByTestId('menuEmpty')).toBeVisible();
 });
 
 test('vista operationalOnly oculta agrupadores', async ({ page }) => {
@@ -266,10 +266,10 @@ test('vista operationalOnly oculta agrupadores', async ({ page }) => {
 
   await loginAs(page, 'vendedor.acotado.mvp', 'secret');
 
-  await expect(page.getByTestId('menuSidebarItem-grupoConsultas')).toBeVisible();
+  await expect(page.getByTestId('menuNode-grupoConsultas')).toBeVisible();
   await page.getByTestId('menuToggleDisplayMode').click();
-  await expect(page.getByTestId('menuSidebarItem-grupoConsultas')).toHaveCount(0);
-  await expect(page.getByTestId('menuSidebarItem-pedidosIngresados')).toBeVisible();
+  await expect(page.getByTestId('menuNode-grupoConsultas')).toHaveCount(0);
+  await expect(page.getByTestId('menuNode-pedidosIngresados')).toBeVisible();
 });
 
 test('controles de menu se cargan por usuario tras cambio de sesion', async ({ page }) => {
@@ -326,7 +326,7 @@ test('controles de menu se cargan por usuario tras cambio de sesion', async ({ p
   await page.getByTestId('menuToggleDisplayMode').click();
   await expect(page.getByTestId('menuToggleDisplayMode')).toHaveAttribute('aria-pressed', 'true');
 
-  await clickAvatarMenuItem(page, 'avatarMenuItemLogout');
+  await clickAvatarMenuItem(page, 'userMenu.logout');
   await expect(page).toHaveURL(/\/login$/);
 
   await loginAs(page, 'usuario.b', 'secret');
@@ -340,7 +340,7 @@ test('navegacion desde sidebar resalta ruta activa', async ({ page }) => {
   });
 
   await loginAs(page, 'vendedor.acotado.mvp', 'secret');
-  await page.getByTestId('menuSidebarItem-pedidosIngresados').click();
+  await page.getByTestId('menuNode-pedidosIngresados').click();
 
   await expect(page).toHaveURL(/\/pedidos\/ingresados$/);
   await expect(page.getByTestId('process-active-route')).toContainText('/pedidos/ingresados');

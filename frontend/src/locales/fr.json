@@ -539,6 +539,8 @@
     "login.hint": "Saisissez vos identifiants pour continuer. S'il s'agit de votre premier accès, vous pourrez ensuite mettre à jour votre mot de passe.",
     "login.loading": "Connexion...",
     "login.password": "Mot de passe",
+    "login.showPassword": "Afficher le mot de passe",
+    "login.hidePassword": "Masquer le mot de passe",
     "login.submit": "Se connecter",
     "login.subtitle": "Portail commercial pour clients et vendeurs avec accès sécurisé aux commandes, documents et au suivi opérationnel.",
     "login.tenant": "Entreprise",

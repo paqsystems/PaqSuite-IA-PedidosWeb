@@ -26,7 +26,7 @@ Plan conceptual previo (extracción de un Framework *desde* PedidosWeb; **ya no 
 | Orden de implementación | [Oleadas y fases](#oleadas-y-fases-de-trabajo) |
 | Riesgos, tests, bloqueos | [Riesgos](#riesgos) |
 
-**Este documento no es un SPEC.** Tras el OK, el primer entregable OpenSpec es `SPEC-101-22` (épica de adopción). Hasta entonces no se toca código.
+**Este documento no es un SPEC.** Épica SDD: [PIAPEDWEB-60](https://paqsystems.atlassian.net/browse/PIAPEDWEB-60) · SPEC: [`SPEC-101-27-adopcion-sdk-framework.md`](../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) · producto [`Adopcion-SDK-Framework.md`](../02-producto/PedidosWeb/Adopcion-SDK-Framework.md). **Siguiente SDD:** Parte C (TR A0–A2); HU PIAPEDWEB-61…63.
 
 ---
 

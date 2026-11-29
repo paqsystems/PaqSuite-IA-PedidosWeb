@@ -387,7 +387,7 @@ test('smoke sección 9: login y navegación a carga', async ({ page }) => {
   await mockPedidosWebApi(page);
   await login(page);
 
-  await page.getByTestId('menuSidebarItem-cargaPedidosPresupuestos').click();
+  await page.getByTestId('menuNode-cargaPedidosPresupuestos').click();
   await expect(page).toHaveURL(/\/pedidos\/carga$/);
   await expect(page.getByTestId('page-pedidos-carga')).toBeVisible();
 });
@@ -421,7 +421,7 @@ test('carga: lookup articulos muestra sufijo especial', async ({ page }) => {
   await mockPedidosWebApi(page);
   await login(page);
 
-  await page.getByTestId('menuSidebarItem-cargaPedidosPresupuestos').click();
+  await page.getByTestId('menuNode-cargaPedidosPresupuestos').click();
   await expect(page.getByTestId('page-pedidos-carga')).toBeVisible();
 
   await seleccionarClienteDemo(page);
@@ -441,7 +441,7 @@ test('carga: grabar pedido muestra confirmación y toast mail fallido', async ({
   await mockPedidosWebApi(page);
   await login(page);
 
-  await page.getByTestId('menuSidebarItem-cargaPedidosPresupuestos').click();
+  await page.getByTestId('menuNode-cargaPedidosPresupuestos').click();
   await expect(page.getByTestId('page-pedidos-carga')).toBeVisible();
 
   await seleccionarClienteDemo(page);
@@ -467,7 +467,7 @@ test('consulta pedidos ingresados: comprobante visible y export habilitado', asy
   await mockPedidosWebApi(page);
   await login(page);
 
-  await page.getByTestId('menuSidebarItem-pedidosIngresados').click();
+  await page.getByTestId('menuNode-pedidosIngresados').click();
   await expect(page).toHaveURL(/\/pedidos\/ingresados$/);
   await expect(page.getByTestId('page-pedidos-ingresados')).toBeVisible();
   await expect(page.getByRole('gridcell', { name: 'PED-E2E-001' })).toBeVisible({ timeout: 15_000 });

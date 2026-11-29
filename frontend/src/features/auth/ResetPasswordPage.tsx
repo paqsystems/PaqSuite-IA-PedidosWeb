@@ -24,6 +24,8 @@ export function ResetPasswordPage() {
     newPassword: '',
     newPasswordConfirmation: '',
   });
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showNewPasswordConfirmation, setShowNewPasswordConfirmation] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -122,9 +124,30 @@ export function ResetPasswordPage() {
           <span className="resetPasswordField__label">{t('auth.recovery.reset.newPassword')}</span>
           <TextBox
             className="resetPasswordField__input"
-            mode="password"
+            mode={showNewPassword ? 'text' : 'password'}
             value={values.newPassword}
             stylingMode="outlined"
+            buttons={[
+              {
+                name: 'newPasswordVisibility',
+                location: 'after',
+                options: {
+                  visible: true,
+                  icon: showNewPassword ? 'eyeclose' : 'eyeopen',
+                  stylingMode: 'text',
+                  elementAttr: {
+                    'aria-label': showNewPassword
+                      ? t('changePassword.hidePassword')
+                      : t('changePassword.showPassword'),
+                    'data-testid': 'resetPasswordNewToggle',
+                  },
+                  hint: showNewPassword
+                    ? t('changePassword.hidePassword')
+                    : t('changePassword.showPassword'),
+                  onClick: () => setShowNewPassword((visible) => !visible),
+                },
+              },
+            ]}
             inputAttr={{
               'data-testid': 'resetPasswordNew',
               name: 'newPassword',
@@ -145,9 +168,30 @@ export function ResetPasswordPage() {
           <span className="resetPasswordField__label">{t('auth.recovery.reset.confirmPassword')}</span>
           <TextBox
             className="resetPasswordField__input"
-            mode="password"
+            mode={showNewPasswordConfirmation ? 'text' : 'password'}
             value={values.newPasswordConfirmation}
             stylingMode="outlined"
+            buttons={[
+              {
+                name: 'newPasswordConfirmationVisibility',
+                location: 'after',
+                options: {
+                  visible: true,
+                  icon: showNewPasswordConfirmation ? 'eyeclose' : 'eyeopen',
+                  stylingMode: 'text',
+                  elementAttr: {
+                    'aria-label': showNewPasswordConfirmation
+                      ? t('changePassword.hidePassword')
+                      : t('changePassword.showPassword'),
+                    'data-testid': 'resetPasswordConfirmToggle',
+                  },
+                  hint: showNewPasswordConfirmation
+                    ? t('changePassword.hidePassword')
+                    : t('changePassword.showPassword'),
+                  onClick: () => setShowNewPasswordConfirmation((visible) => !visible),
+                },
+              },
+            ]}
             inputAttr={{
               'data-testid': 'resetPasswordConfirm',
               name: 'newPasswordConfirmation',

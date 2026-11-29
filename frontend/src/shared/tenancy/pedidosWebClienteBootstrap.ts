@@ -6,8 +6,11 @@ import {
 import { normalizeTenant } from '../mobile/normalizeTenant';
 import { setActiveTenant } from '../mobile/mobileRuntime';
 
-const pedidosWeb2026HostPattern =
-  /^([a-z0-9][a-z0-9_-]*)\.pedidosweb2026\.paqsystems\.com$/i;
+const pedidosWebTenantHostPatterns = [
+  /^([a-z0-9][a-z0-9_-]*)\.pedidosweb2026\.paqsystems\.com$/i,
+  /^([a-z0-9][a-z0-9_-]*)\.pedidosweb\.paqsystems\.com$/i,
+  /^pedidosweb-([a-z0-9][a-z0-9_-]*)\.paqsystems\.com$/i,
+];
 
 export const pedidosWebClientePersistence: ClientePersistence = {
   getCookie(name: string): string | null {
@@ -38,11 +41,16 @@ export const pedidosWebClientePersistence: ClientePersistence = {
 };
 
 function clienteFromSubdomainPedidosWeb2026(hostname: string): string {
-  const match = hostname.trim().toLowerCase().match(pedidosWeb2026HostPattern);
-  if (!match?.[1]) {
-    return '';
+  const normalizedHostname = hostname.trim().toLowerCase();
+
+  for (const hostPattern of pedidosWebTenantHostPatterns) {
+    const match = normalizedHostname.match(hostPattern);
+    if (match?.[1]) {
+      return normalizeClienteCode(match[1]);
+    }
   }
-  return normalizeClienteCode(match[1]);
+
+  return '';
 }
 
 /**

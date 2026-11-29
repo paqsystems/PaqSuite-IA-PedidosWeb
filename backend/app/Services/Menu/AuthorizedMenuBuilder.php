@@ -184,14 +184,20 @@ final class AuthorizedMenuBuilder
         }
         $tipoProceso = (string) ($menu->tipo_proceso ?? '');
 
+        $resolvedRoute = $routePath !== '' ? $routePath : null;
+
         return [
             'id' => (int) $menu->id,
             'menuKey' => $menuKey,
             'labelKey' => 'menu.'.$menuKey,
             'text' => (string) $menu->text,
-            'routePath' => $routePath !== '' ? $routePath : null,
+            'routePath' => $resolvedRoute,
+            'routeName' => $resolvedRoute,
             'procedimiento' => (string) $menu->procedimiento,
             'tipoProceso' => $tipoProceso !== '' ? $tipoProceso : null,
+            'processType' => $tipoProceso !== '' ? $tipoProceso : null,
+            'iconName' => null,
+            'permissions' => null,
             'order' => (int) $menu->orden,
             'nodeType' => $this->menuNodeTypeResolver->resolve($routePath, $tipoProceso),
             'children' => [],
