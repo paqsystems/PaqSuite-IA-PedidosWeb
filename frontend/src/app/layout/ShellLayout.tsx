@@ -200,7 +200,7 @@ export function ShellLayout() {
         footer={{
           user: sessionContext.user.displayName,
           empresa: getActiveTenantSync(),
-          cliente: getActiveTenantSync(),
+          cliente: sessionContext.installationName,
           version: appVersion,
         }}
       >

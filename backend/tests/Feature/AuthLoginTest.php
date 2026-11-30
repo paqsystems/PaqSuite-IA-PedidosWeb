@@ -22,6 +22,8 @@ final class AuthLoginTest extends TestCase
 
     public function testLoginSuccessForCliente(): void
     {
+        config()->set('paqsuite.installationName', 'PaqSuite Develop');
+
         $response = $this->postJson('/api/v1/auth/login', [
             'codigo' => 'cliente.mvp',
             'password' => $this->seedPassword,
@@ -31,6 +33,7 @@ final class AuthLoginTest extends TestCase
             ->assertJsonPath('error', 0)
             ->assertJsonPath('resultado.functionalProfile', 'cliente')
             ->assertJsonPath('resultado.codCliente', 'CLIMVP001')
+            ->assertJsonPath('resultado.installationName', 'PaqSuite Develop')
             ->assertJsonPath('resultado.inactivityTimeoutMinutes', 10)
             ->assertJsonPath('resultado.security.roles.0', 'Cliente')
             ->assertJsonStructure(['resultado' => ['token']]);

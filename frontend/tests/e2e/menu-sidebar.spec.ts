@@ -247,6 +247,31 @@ test('supervisor ve item excluido del acotado', async ({ page }) => {
   await expect(page.getByTestId('menuNode-stock')).toBeVisible();
 });
 
+test('supervisor despliega todas las opciones del menú jerárquico', async ({ page }) => {
+  await mockShellApi(page, {
+    session: buildSession(22, 'supervisor.mvp', 'Supervisor MVP'),
+    menu: supervisorMenu,
+  });
+
+  await loginAs(page, 'supervisor.mvp', 'secret');
+  const expandToggle = page.getByTestId('menuToggleExpand');
+  if ((await expandToggle.getAttribute('aria-pressed')) !== 'true') {
+    await expandToggle.click();
+  }
+
+  for (const menuKey of [
+    'grupoPedidos',
+    'cargaPedidosPresupuestos',
+    'presupuestosIngresados',
+    'pedidosIngresados',
+    'dashboard',
+    'grupoInformes',
+    'stock',
+  ]) {
+    await expect(page.getByTestId(`menuNode-${menuKey}`)).toBeVisible();
+  }
+});
+
 test('usuario sin menu muestra estado vacio', async ({ page }) => {
   await mockShellApi(page, {
     session: buildSession(23, 'vendedor.sinMenu.mvp', 'Vendedor Sin Menu MVP'),

@@ -61,6 +61,7 @@ final class SessionContextBuilder
             'functionalProfile' => $functionalProfile,
             'codCliente' => $codCliente,
             'codVendedor' => $codVendedor,
+            'installationName' => trim((string) config('paqsuite.installationName', '')),
             'locale' => LocaleNormalizer::normalize($user->locale),
             'theme' => ThemeNormalizer::normalize($user->theme),
             'firstLogin' => (bool) $user->first_login,

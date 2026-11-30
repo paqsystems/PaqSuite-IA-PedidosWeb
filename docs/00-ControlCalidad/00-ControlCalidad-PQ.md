@@ -47,6 +47,7 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 
 | # | Fecha | Estado | Resumen |
 |---|-------|--------|---------|
+| 28 | 30/11/2026 | **Especificado** (Parte G 30/11/2026) | Optimización UI / cableado SDK: menú clasificado como defecto Framework; pie preparado para D1; avatar e idiomas fuera del host · [CC #28](#control-de-calidad-28) |
 | 27 | 29/11/2026 | **Pendiente** | Auth Preview 2026: tenant `DEV` no llega en `X-Paq-Cliente`, visibilidad de contraseña y revisión del flujo **Olvidé la contraseña** · [CC #27](#control-de-calidad-27) |
 | 26 | 20/11/2026 | **Pendiente** | GEN-13 backup **Fallida**: falta SP `dbo.pq_sp_admin_empresa_get` al resolver empresa/BD (`@id = 1`) — desplegar `pq_sp_admin_empresas_core` vía GEN-34 / ops Forge · [CC #26](#control-de-calidad-26) |
 | 25 | 19/11/2026 | **Pendiente** (fix host 19/11 — smoke prod/DEMO) | GEN-13 backup: *«Backup installation client is not configured»* en prod (config cache + `env()`); **corrección** `clienteCodigo`/`config()` como Partes · [CC #25](#control-de-calidad-25) |
@@ -154,7 +155,7 @@ Alinear **PedidosWeb** al patrón operativo de hosts **bien cableados** (Partes 
 |-------|--------|
 | **Fecha** | 19/11/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Pendiente** |
+| **Estado** | **Especificado** (Parte G 30/11/2026; menú clasificado como defecto SDK Framework; pie preparado para D1) |
 | **Tipo** | Incidencia operativa — **GEN-13** / proceso **Backup** (`BACKUP_DATABASE`) |
 | **Origen** | Prueba manual en **Tareas programadas → Historial** (ejecución automática programada) |
 | **Alcance observado** | **Todas** las instalaciones **productivas** de PedidosWeb revisadas en la sesión — fallo homogéneo al correr el backup |
@@ -280,6 +281,87 @@ e) Evaluar ampliar `PedidosWebMonoBackupCompanyTargetResolver::resolve()` para u
 ### Derivación SDD
 
 **Pendiente** — hito registrado sin Jira. Parte G opcional si se codifica fallback host; si solo ops/GEN-34, cierre por smoke + CA. Relación épica deploy: **CC #24**.
+
+---
+
+## Control de Calidad #28
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 30/11/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Especificado** (Parte G 30/11/2026; menú clasificado como defecto SDK Framework; pie preparado para D1) |
+| **Tipo** | Optimización UI / incidencia de cableado del shell con SDK — **GEN-02** / **GEN-07** / **GEN-08** / **GEN-19** |
+| **Origen** | Smoke visual manual de PedidosWeb, comparado con la presentación esperada en Partes |
+| **Antecedente** | [CC #21](#control-de-calidad-21) y [CC #22](#control-de-calidad-22) ya están **Finalizados**; este control es nuevo y no reabre esos cierres |
+| **SoT** | Reglas host GEN-02/07/08/19 · `MenuSidebar` · `LanguageSelector` · `UserAvatarMenu` · `ShellLayout` del SDK |
+| **Comando G (futuro)** | `Corrige los errores de optimización UI del 30/11/2026 de PQ` |
+| **Jira** | Épica [PIAPEDWEB-67](https://paqsystems.atlassian.net/browse/PIAPEDWEB-67) · A0 embebido 30/11/2026 |
+
+### Evidencia
+
+#### 1. El árbol lateral solo muestra la rama principal
+
+El shell visualiza los nodos raíz del menú, pero no carga o no presenta correctamente las opciones hijas/procesos. El host ya entrega `MenuSidebar` con `locale`, `t`, `labels`, `transformItems` y `onItemsLoaded`; por lo tanto, el diagnóstico debe separar:
+
+- catálogo/API `pq_menus` incompleto o sin `labelKey`/jerarquía en todos los nodos;
+- transformación/filtro del host que elimina hijos;
+- regresión del componente `MenuSidebar` del SDK.
+
+**Esperado:** todas las ramas, agrupadores y procesos autorizados deben aparecer en el orden jerárquico del menú.
+
+#### 2. El selector de idiomas no muestra banderas
+
+El selector visible cambia el idioma, pero no presenta las banderas esperadas en comparación con Partes.
+
+**Tratamiento inicial:** fuera de una corrección de UI de PedidosWeb si se reproduce igual en Partes con la misma versión de `@paqsuite/react-core`. Debe verificarse primero si es una limitación/regresión del Framework; si la causa es SDK, derivar el hallazgo al Framework y no agregar un fork ni un reemplazo local en el host.
+
+#### 3. El menú Avatar muestra el nombre en lugar del icono esperado
+
+La cabecera no coincide con el patrón visual de Partes para el acceso al menú Avatar: se observa el nombre/identificador de usuario donde debería mostrarse el disparador con icono y el menú desplegable correspondiente.
+
+**Esperado:** `UserAvatarMenu` debe mostrar el disparador visual definido por el SDK, con tooltip/label accesible i18n y apertura del menú al hacer clic, sin reemplazarlo por un control HTML propio.
+
+**Investigar:** contrato y versión real del export `UserAvatarMenu`, props de presentación del avatar y diferencia de comportamiento entre PedidosWeb y Partes.
+
+#### 4. El pie duplica el tenant y no muestra la empresa correctamente
+
+En `frontend/src/app/layout/ShellLayout.tsx`, el host entrega simultáneamente:
+
+- `footer.empresa = getActiveTenantSync()`;
+- `footer.cliente = getActiveTenantSync()`.
+
+El resultado visible repite el tenant y no representa la empresa como en Partes.
+
+**Esperado:** el pie debe mostrar una sola identificación de empresa/instalación, junto con sesión y versión, sin duplicar el código de tenant. La fuente correcta debe definirse según el contrato del SDK y el modelo MONO de PedidosWeb.
+
+### Evidencia adicional de Preview (30/11/2026)
+
+- Login exitoso en `https://pedidosweb-dev.paqsystems.com/?cliente=DEV`.
+- El DOM contiene los hijos del menú (`Carga de Pedidos`, `Importación masiva`, `Deudas`, `Cheques`, `Tareas programadas`, etc.) con `aria-level="2"`.
+- Las ramas raíz reportan `aria-expanded="false"` y los hijos quedan superpuestos en el layout del `TreeView`; por ejemplo, `Informes` ocupa la misma posición que `Carga de Pedidos`. El catálogo/API sí entrega hijos: el defecto visual corresponde al `MenuSidebar`/render de Framework.
+- El pie renderiza `devdevPaqsystems1.1.0`, confirmando que el host está enviando dos veces el mismo tenant.
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-28-01** El menú muestra raíces, agrupadores y procesos autorizados; se identifica si la causa está en catálogo, filtro host o SDK.
+- [ ] **CA-28-02** Se compara `LanguageSelector` con Partes. Si la ausencia de banderas es defecto del Framework, se excluye de la implementación host y se documenta la derivación.
+- [ ] **CA-28-03** `UserAvatarMenu` utiliza el patrón visual SDK esperado: disparador con icono, accesibilidad e i18n, sin fork host.
+- [ ] **CA-28-04** El pie muestra empresa/instalación una sola vez y no duplica el tenant.
+- [ ] **CA-28-05** Se conserva la rama mobile: sin `openInNewTab`, pivot, Excel ni admin seguridad en native.
+
+### Fuera de alcance
+
+- Reimplementar `MenuSidebar`, `LanguageSelector` o `UserAvatarMenu` en PedidosWeb.
+- Crear catálogos GEN duplicados en los JSON del host.
+- Corregir en este control una falla que pertenezca al Framework; en ese caso se registra la evidencia y se deriva al repositorio SoT.
+- Reabrir o modificar el alcance de CC #21 y CC #22.
+
+### Derivación SDD
+
+**Parte G cerrada** — A0 embebido registrado en [PIAPEDWEB-67](https://paqsystems.atlassian.net/browse/PIAPEDWEB-67). El menú queda derivado al Framework por evidencia de hijos presentes y render superpuesto; avatar e idiomas no se implementan en PedidosWeb. El pie queda especificado para D1 con corrección del wrapper host alineada al contrato común del SDK.
 
 ---
 
