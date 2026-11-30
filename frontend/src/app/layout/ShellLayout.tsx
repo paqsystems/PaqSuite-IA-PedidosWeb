@@ -56,7 +56,7 @@ export function ShellLayout() {
   const accessToken = getStoredToken();
   const platform = useMemo(
     () => ({
-      cliente: getActiveTenantSync(),
+      cliente: getActiveTenantSync().toUpperCase(),
       tenancy: 'single' as const,
     }),
     [],
