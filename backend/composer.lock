@@ -2821,7 +2821,7 @@
             "version": "1.3.18-beta.40",
             "dist": {
                 "type": "zip",
-                "url": "https://composer.cloudsmith.io/paqsystems/paqsuite-sdk/paqsuite/laravel-core/1.3.18-beta.40.zip",
+                "url": "https://dl.cloudsmith.io/basic/paqsystems/paqsuite-sdk/composer/files/paqsuite-laravel-core/1.3.18-beta.40/paqsuite-laravel-core-1.3.18-beta.40.zip",
                 "shasum": "3e368dac86a94841295356779f5aaa81837ab1c2"
             },
             "require": {
