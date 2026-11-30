@@ -26,6 +26,12 @@
     "phpunit/phpunit": "^10.0",
     "spatie/laravel-ignition": "^2.0"
   },
+  "repositories": [
+    {
+      "type": "composer",
+      "url": "https://composer.cloudsmith.io/paqsystems/paqsuite-sdk/"
+    }
+  ],
   "autoload": {
     "psr-4": {
       "App\\": "app/",
@@ -62,16 +68,6 @@
       "@php artisan l5-swagger:generate"
     ]
   },
-      "repositories": [
-        {
-            "name": "paqsuite-local",
-            "type": "path",
-            "url": "../../PaqSuite-IA-FRAMEWORK/packages/php/laravel-core",
-            "options": {
-                "symlink": true
-            }
-        }
-    ],
   "extra": {
     "branch-alias": {
       "dev-master": "10.x-dev"
