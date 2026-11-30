@@ -93,8 +93,8 @@ Sin cambios.
 
 ### Cambios aplicados
 
-- Se agregó `PAQSUITE_INSTALACION_NOMBRE` a la configuración y `.env.example`.
-- El contexto de sesión expone `installationName` para que el host pueda entregar al SDK el nombre visible de la instalación.
+- `installationName` se resuelve con el SDK desde `PAQSYSTEMS.dbo.EMPRESAS_CONEXION.nombre`, usando `X-Paq-Cliente` + `PAQSUITE_PROYECTO`; no existe una variable de entorno de nombre por host.
+- El middleware de tenant resuelve siempre la instalación con el SDK y el contexto de sesión expone el `nombre` del `InstalacionRecord` para que el host solo lo entregue al SDK.
 - `ShellLayout` mantiene `footer.empresa` con el tenant (`DEV`) y pasa `footer.cliente` desde `sessionContext.installationName`; ya no envía el mismo tenant dos veces.
 - Se actualizó el esquema OpenAPI y el test de login para documentar/verificar `installationName`.
 - No se modificaron `MenuSidebar`, `LanguageSelector` ni `UserAvatarMenu`; el menú queda derivado al Framework y avatar/idiomas siguen fuera del host.

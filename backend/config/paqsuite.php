@@ -39,7 +39,6 @@ return [
     | Código instalación MONO (GEN-13 backup / CLI). Usar config(), no env(), en runtime (config:cache Forge).
     */
     'clienteCodigo' => env('PAQSUITE_CLIENTE', ''),
-    'installationName' => env('PAQSUITE_INSTALACION_NOMBRE', ''),
 
     /*
     | Deploy único 2026 — legacy_single_db | multi_instalacion

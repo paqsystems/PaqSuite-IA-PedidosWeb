@@ -16,14 +16,15 @@ final class AuthLoginTest extends TestCase
 
         $this->seedPassword = (string) config('paqsuite_seed.mvpPassword');
 
+        config()->set('paqsuite.instalacion.resolver', 'config');
+        config()->set('paqsuite.instalaciones.DESARROLLO|pedidosweb.nombre', 'PaqSuite Develop');
+
         $this->artisan('paqsuite:seed-menus-mvp')->assertExitCode(0);
         $this->artisan('paqsuite:seed-seguridad-mvp')->assertExitCode(0);
     }
 
     public function testLoginSuccessForCliente(): void
     {
-        config()->set('paqsuite.installationName', 'PaqSuite Develop');
-
         $response = $this->postJson('/api/v1/auth/login', [
             'codigo' => 'cliente.mvp',
             'password' => $this->seedPassword,
