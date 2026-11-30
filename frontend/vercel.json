@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/api/v1",
+      "destination": "https://pedidosweb-paqsystems-dev.on-forge.com/api/v1"
+    },
+    {
+      "source": "/api/v1/:path*",
+      "destination": "https://pedidosweb-paqsystems-dev.on-forge.com/api/v1/:path*"
+    },
+    {
       "source": "/DXXRD",
       "destination": "https://backend.pedidosweb2026.paqsystems.com/DXXRD"
     },
