@@ -47,6 +47,15 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 
 | # | Fecha | Estado | Resumen |
 |---|-------|--------|---------|
+| 37 | 01/12/2026 | **Pendiente** | Seguridad: edición de empresas, roles/permisos y retiro de Apariencias del menú Avatar · [CC #37](#control-de-calidad-37) |
+| 36 | 01/12/2026 | **Pendiente** | Cableado SDK del asistente IA y preferencias LLM · [CC #36](#control-de-calidad-36) |
+| 35 | 01/12/2026 | **Pendiente** | Cableado SDK del proceso de tareas programadas · [CC #35](#control-de-calidad-35) |
+| 34 | 01/12/2026 | **Pendiente** | Cableado SDK del diseñador de reportes · [CC #34](#control-de-calidad-34) |
+| 33 | 01/12/2026 | **Pendiente** | Cableado SDK de la consulta de parámetros · [CC #33](#control-de-calidad-33) |
+| 32 | 01/12/2026 | **Pendiente** | Smart Capture de carga de pedidos debe usar el SDK · [CC #32](#control-de-calidad-32) |
+| 31 | 01/12/2026 | **Pendiente** | Carga de pedidos: grillas e importaciones deben usar el SDK · [CC #31](#control-de-calidad-31) |
+| 30 | 01/12/2026 | **Pendiente** | Informes: grillas, pivots, plantillas y Excel deben usar el SDK · [CC #30](#control-de-calidad-30) |
+| 29 | 01/12/2026 | **Pendiente** | Auditoría de procesos: acceso a datos mediante stored procedures para compatibilidad con agente · [CC #29](#control-de-calidad-29) |
 | 28 | 30/11/2026 | **Especificado** (Parte G 30/11/2026) | Optimización UI / cableado SDK: menú clasificado como defecto Framework; pie preparado para D1; avatar e idiomas fuera del host · [CC #28](#control-de-calidad-28) |
 | 27 | 29/11/2026 | **Pendiente** | Auth Preview 2026: tenant `DEV` no llega en `X-Paq-Cliente`, visibilidad de contraseña y revisión del flujo **Olvidé la contraseña** · [CC #27](#control-de-calidad-27) |
 | 26 | 20/11/2026 | **Pendiente** | GEN-13 backup **Fallida**: falta SP `dbo.pq_sp_admin_empresa_get` al resolver empresa/BD (`@id = 1`) — desplegar `pq_sp_admin_empresas_core` vía GEN-34 / ops Forge · [CC #26](#control-de-calidad-26) |
@@ -75,6 +84,322 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 1 | 04/06/2026 | Finalizado (Parte I) | 10 familias HU — CC PQ; updates unificados 09/06/2026 |
 | 2 | 05/06/2026 | Finalizado (Parte I) | GEN-03 layouts/export Excel formateado — CC PQ #2; unificado 09/06/2026 |
 | 3 | 09/06/2026 | Finalizado (Parte I) | Cartel cargando, layouts totales, performance carga, parámetros — unificado 09/06/2026 |
+
+---
+
+## Control de Calidad #37
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 01/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** |
+| **Tipo** | Seguridad / adopción SDK — **GEN-06** / **GEN-08** |
+| **Origen** | Revisión solicitada de los procesos de seguridad de PedidosWeb contra el cableado vigente en Partes de Atención |
+| **Antecedente** | [CC #28](#control-de-calidad-28) (shell y Avatar); [CC #24](#control-de-calidad-24) (convergencia host/SDK) |
+| **SoT** | `EmpresasAdminPage`, `SecurityRolesPage`, `UsuariosAdminPage`, `PermisosAdminPage` y `UserAvatarMenu` del SDK; reglas host GEN-06/08 y cableado de componentes |
+| **Comando G (futuro)** | `Corrige los errores de seguridad y cableado SDK del 01/12/2026 de PQ` |
+| **Jira** | Epic [PIAPEDWEB-75](https://paqsystems.atlassian.net/browse/PIAPEDWEB-75) — A0 01/12/2026 |
+
+### Alcance solicitado
+
+#### a) Edición de Empresas
+
+Verificar e incorporar el proceso de **Edición de Empresas** con el mismo patrón de Partes de Atención, usando `EmpresasAdminPage` del SDK y su registro i18n. En instalación MONO debe respetarse el modo de edición, sin habilitar altas o bajas que no correspondan.
+
+#### b) Roles y permisos
+
+Verificar que los procesos de **roles**, **atributos**, **usuarios** y **permisos** utilicen los exports GEN-06 del SDK, sus wrappers mínimos, contratos API/SP e i18n, sin forks equivalentes en PedidosWeb.
+
+#### c) Menú Avatar
+
+Quitar **Apariencias** del menú Avatar de PedidosWeb. La preferencia de apariencia no debe quedar duplicada en el menú del host si el contrato del producto exige retirarla; conservar únicamente las opciones de sesión y preferencias que correspondan.
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-37-01** Existe la ruta/proceso de edición de Empresas cableado con `EmpresasAdminPage` del SDK, con i18n registrado y permisos correspondientes.
+- [ ] **CA-37-02** Roles, atributos, usuarios y permisos utilizan los exports GEN-06 del SDK, sin implementación UI paralela en el host.
+- [ ] **CA-37-03** El comportamiento MONO de Empresas no habilita altas/bajas no permitidas.
+- [ ] **CA-37-04** La opción **Apariencias** no aparece en el menú Avatar de PedidosWeb, en web ni en native cuando corresponda.
+- [ ] **CA-37-05** Se preservan las exclusiones mobile de administración de seguridad y no se agrega `openInNewTab`.
+
+### Derivación SDD
+
+**Pendiente** — hito registrado sin Jira. Próximo circuito: Parte **G**, derivación por subítem a SPEC/HU/TR updates, implementación (**D**), tests (**E**) y verificación (**F**).
+
+---
+
+## Control de Calidad #36
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 01/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** |
+| **Tipo** | Adopción SDK — **GEN-16** / **GEN-21** |
+| **Origen** | Revisión solicitada del asistente IA y de la configuración de proveedores LLM en carga de pedidos |
+| **Antecedente** | [CC #14](#control-de-calidad-14) (asistente IA en carga); [CC #24](#control-de-calidad-24) (convergencia host/SDK) |
+| **SoT** | `SmartCapturePanel` cuando aplique, `ChatAssistantPage` y `LlmPreferencesPanel` del SDK; reglas GEN-16/21 |
+| **Comando G (futuro)** | `Corrige los errores de cableado SDK del asistente IA y LLM del 01/12/2026 de PQ` |
+| **Jira** | Epic [PIAPEDWEB-74](https://paqsystems.atlassian.net/browse/PIAPEDWEB-74) — A0 01/12/2026 |
+
+### Alcance solicitado
+
+Verificar que el **asistente IA** y la pantalla de **preferencias de LLM** estén cableados a los exports del SDK, con token, headers de plataforma, permisos, i18n y backend/SP del contrato GEN. No duplicar el motor de chat, la configuración BYOK ni sus catálogos en PedidosWeb.
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-36-01** El asistente IA utiliza el componente GEN correspondiente del SDK y conserva el contexto del proceso de carga.
+- [ ] **CA-36-02** Las preferencias LLM utilizan `LlmPreferencesPanel` y `register*I18nResources` del SDK.
+- [ ] **CA-36-03** Las claves/API keys no se almacenan en frontend y el backend respeta el contrato GEN-16/SP.
+- [ ] **CA-36-04** Smoke: abrir asistente, consultar y revisar preferencias sin fork host ni literales ES.
+
+### Derivación SDD
+
+**Pendiente** — hito registrado sin Jira. Próximo circuito: Parte **G** → updates Open-Spec → **D/E/F**.
+
+---
+
+## Control de Calidad #35
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 01/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** |
+| **Tipo** | Adopción SDK — **GEN-13** |
+| **Origen** | Revisión solicitada del proceso de tareas programadas de PedidosWeb |
+| **Antecedente** | [CC #20](#control-de-calidad-20), [CC #22](#control-de-calidad-22) y [CC #23](#control-de-calidad-23) (GEN-13 y Backup) |
+| **SoT** | `TaskScheduledLayout`, `TaskProcessesPage`, definiciones, ejecuciones y monitor del SDK; `TaskProcessRegistry` y reglas GEN-13 |
+| **Comando G (futuro)** | `Corrige el cableado SDK de tareas programadas del 01/12/2026 de PQ` |
+| **Jira** | Epic [PIAPEDWEB-72](https://paqsystems.atlassian.net/browse/PIAPEDWEB-72) — A0 01/12/2026 |
+
+### Alcance solicitado
+
+Revisar que el proceso completo de **Tareas programadas** —procesos, definiciones, ejecuciones, historial, monitor y Backup— utilice el layout y las pantallas genéricas del SDK, sin formularios, tabs, handlers ni navegación duplicados en el host.
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-35-01** Las pestañas y el chrome de tareas usan `TaskScheduledLayout` del SDK.
+- [ ] **CA-35-02** Procesos, definiciones, ejecuciones e historial usan las pantallas/exports GEN-13 correspondientes.
+- [ ] **CA-35-03** Backup conserva el contrato `BACKUP_DATABASE`, scheduler, estados, polling y SP definidos por GEN-13.
+- [ ] **CA-35-04** Smoke manual: crear/consultar una definición, ejecutar, revisar historial y validar el estado final.
+
+### Derivación SDD
+
+**Pendiente** — hito registrado sin Jira. Relacionar con los cierres y gaps residuales de [CC #20](#control-de-calidad-20), [CC #22](#control-de-calidad-22) y [CC #23](#control-de-calidad-23) durante la Parte G.
+
+---
+
+## Control de Calidad #34
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 01/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** |
+| **Tipo** | Adopción SDK — **GEN-15** |
+| **Origen** | Revisión solicitada del diseñador de reportes de PedidosWeb |
+| **Antecedente** | [CC #19](#control-de-calidad-19) (diseñador de reportes e informes) |
+| **SoT** | `EmissionReportDesignerPage` y diálogo de emisión del SDK; SPEC-001-15 y GEN-15 |
+| **Comando G (futuro)** | `Corrige el cableado SDK del diseñador de reportes del 01/12/2026 de PQ` |
+| **Jira** | Epic [PIAPEDWEB-71](https://paqsystems.atlassian.net/browse/PIAPEDWEB-71) — A0 01/12/2026 |
+
+### Alcance solicitado
+
+Verificar que el **diseñador de reportes** esté montado mediante el export del SDK, con `consultaId`/proceso, catálogo de reportes, persistencia de artefactos e i18n del contrato GEN-15. No clonar el diseñador ni sus formularios en PedidosWeb.
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-34-01** La ruta del diseñador utiliza `EmissionReportDesignerPage` o el export GEN-15 vigente.
+- [ ] **CA-34-02** La comunicación dirigida se deriva a GEN-30 cuando corresponda; no existe SMTP/plantilla paralela en el host.
+- [ ] **CA-34-03** El reporte estándar conserva el nombre `<Original>` y el proceso se identifica en el catálogo del host.
+- [ ] **CA-34-04** Smoke: abrir, editar, guardar y volver a seleccionar un reporte sin perder el contexto del proceso.
+
+### Derivación SDD
+
+**Pendiente** — hito registrado sin Jira. La Parte G debe confirmar el estado vigente de GEN-15 antes de derivar implementación.
+
+---
+
+## Control de Calidad #33
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 01/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** |
+| **Tipo** | Adopción SDK — **GEN-10** |
+| **Origen** | Revisión solicitada de la consulta de parámetros generales |
+| **Antecedente** | [CC #3](#control-de-calidad-3) (consulta de parámetros) y [CC #24](#control-de-calidad-24) |
+| **SoT** | `ParametrosGeneralesPage` del SDK, GEN-10 y contrato de parámetros por SP |
+| **Comando G (futuro)** | `Corrige el cableado SDK de consulta de parámetros del 01/12/2026 de PQ` |
+| **Jira** | Epic [PIAPEDWEB-76](https://paqsystems.atlassian.net/browse/PIAPEDWEB-76) — A0 01/12/2026 |
+
+### Alcance solicitado
+
+Verificar que la **consulta de parámetros** utilice `ParametrosGeneralesPage` del SDK, su i18n, permisos, layout y contrato backend/SP, sin una pantalla equivalente reimplementada en PedidosWeb.
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-33-01** La ruta de parámetros monta el export GEN-10 del SDK.
+- [ ] **CA-33-02** La consulta usa el contrato de parámetros por SP y no Eloquent/Query Builder de negocio en la API.
+- [ ] **CA-33-03** Los títulos, columnas, estados y errores están traducidos mediante el namespace acordado.
+- [ ] **CA-33-04** Smoke: cargar la consulta, cambiar idioma y validar permisos de acceso.
+
+### Derivación SDD
+
+**Pendiente** — hito registrado sin Jira. Próximo circuito: Parte **G** → SPEC/HU/TR updates → **D/E/F**.
+
+---
+
+## Control de Calidad #32
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 01/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** |
+| **Tipo** | Adopción SDK — **GEN-03** / **GEN-16** |
+| **Origen** | Revisión solicitada de Smart Capture dentro de carga de pedidos |
+| **Antecedente** | [CC #14](#control-de-calidad-14) (asistente IA carga) |
+| **SoT** | `SmartCapturePanel` del SDK, prerequisito GEN-16 y reglas de adopción Framework |
+| **Comando G (futuro)** | `Corrige Smart Capture de carga de pedidos con SDK del 01/12/2026 de PQ` |
+| **Jira** | Epic [PIAPEDWEB-73](https://paqsystems.atlassian.net/browse/PIAPEDWEB-73) — A0 01/12/2026 |
+
+### Alcance solicitado
+
+Verificar que **Smart Capture** en la carga de pedidos utilice el `SmartCapturePanel` del SDK, con sus props de proceso, token, `platform`, permisos, i18n y persistencia BYOK/SP. No mantener un panel o motor de captura paralelo en el host.
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-32-01** La carga monta `SmartCapturePanel` del SDK y no un componente equivalente local.
+- [ ] **CA-32-02** La captura respeta el proceso, tenant, permisos y contrato GEN-16.
+- [ ] **CA-32-03** Errores y estados de captura se muestran en el contexto correcto y están traducidos.
+- [ ] **CA-32-04** La vista no se monta en native si el alcance mobile la excluye; no se agregan rutas excluidas.
+
+### Derivación SDD
+
+**Pendiente** — hito registrado sin Jira. Próximo circuito: Parte **G** → updates → **D/E/F**.
+
+---
+
+## Control de Calidad #31
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 01/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** |
+| **Tipo** | Adopción SDK — **GEN-11** / **GEN-14** |
+| **Origen** | Revisión solicitada de grillas e importaciones de la carga de pedidos |
+| **Antecedente** | [CC #4](#control-de-calidad-4), [CC #14](#control-de-calidad-14) y [CC #24](#control-de-calidad-24) |
+| **SoT** | `ProcessDataGrid`, `ExcelImportToolbar` y registros i18n del SDK; reglas GEN-11/14 y mobile |
+| **Comando G (futuro)** | `Corrige grillas e importaciones SDK de carga de pedidos del 01/12/2026 de PQ` |
+| **Jira** | Epic [PIAPEDWEB-70](https://paqsystems.atlassian.net/browse/PIAPEDWEB-70) — A0 01/12/2026 |
+
+### Alcance solicitado
+
+Revisar todas las **grillas** de carga de pedidos y sus **importaciones** para confirmar el uso de `ProcessDataGrid`, `ExcelImportToolbar` y contratos GEN del SDK. Verificar también la separación web/native: Excel no debe montarse en mobile.
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-31-01** Las grillas de carga utilizan `ProcessDataGrid`/componentes SDK, con i18n de grilla registrado.
+- [ ] **CA-31-02** Las importaciones utilizan `ExcelImportToolbar` y handlers host mínimos, sin parser/exportador paralelo.
+- [ ] **CA-31-03** Se conservan validaciones, errores, layouts y exportaciones requeridas por el proceso.
+- [ ] **CA-31-04** La importación Excel no aparece en native y la navegación mobile permanece in-app.
+
+### Derivación SDD
+
+**Pendiente** — hito registrado sin Jira. Próximo circuito: Parte **G** → updates → **D/E/F**.
+
+---
+
+## Control de Calidad #30
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 01/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** |
+| **Tipo** | Adopción SDK — **GEN-11** / **GEN-12** / **GEN-03** / **GEN-14** |
+| **Origen** | Revisión solicitada de los informes y sus superficies de presentación/exportación |
+| **Antecedente** | [CC #4](#control-de-calidad-4), [CC #19](#control-de-calidad-19) y [CC #24](#control-de-calidad-24) |
+| **SoT** | `ProcessDataGrid`, `ConsultaGrillaPivotShell`/`PivotGridBlock`, layouts/exportaciones e `ExcelImportToolbar` del SDK |
+| **Comando G (futuro)** | `Corrige el cableado SDK de informes del 01/12/2026 de PQ` |
+| **Jira** | Epic [PIAPEDWEB-69](https://paqsystems.atlassian.net/browse/PIAPEDWEB-69) — A0 01/12/2026 |
+
+### Alcance solicitado
+
+Auditar en todos los **informes** si las **grillas**, **pivots**, **plantillas/layouts** y **salidas a Excel** utilizan los componentes y contratos del SDK. Revisar `registerGridI18nResources`, remount por locale, `consultaId`, persistencia de layouts y exportación GEN, sin forks de catálogos ni componentes Framework.
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-30-01** Cada informe usa `ProcessDataGrid` o el componente de grilla GEN correspondiente.
+- [ ] **CA-30-02** Cada pivot usa `ConsultaGrillaPivotShell`/`PivotGridBlock` con `consultaId` y catálogo host.
+- [ ] **CA-30-03** Plantillas/layouts usan la capacidad GEN de layouts, incluyendo totalizadores y persistencia.
+- [ ] **CA-30-04** La salida a Excel usa la capacidad SDK correspondiente, incluyendo modo formateado cuando aplique.
+- [ ] **CA-30-05** Las consultas excluidas de mobile no se montan como DataGrid desktop en native.
+
+### Derivación SDD
+
+**Pendiente** — hito registrado sin Jira. Próximo circuito: Parte **G** → updates → **D/E/F**.
+
+---
+
+## Control de Calidad #29
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 01/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Especificado** (Parte G 01/12/2026) |
+| **Tipo** | Auditoría de acceso a datos — stored procedures / gateway |
+| **Origen** | Revisión transversal solicitada para compatibilidad de todos los procesos con instalaciones que acceden por agente |
+| **Antecedente** | [CC #24](#control-de-calidad-24) (convergencia host/SDK y deploy) |
+| **SoT** | Regla base de acceso por stored procedures; GEN-20; adaptadores SP/gateway del Framework y contratos de cada proceso |
+| **Comando G (futuro)** | `Corrige los procesos con consulta directa del 01/12/2026 de PQ` |
+| **Jira** | Epic [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68) — A0 01/12/2026 |
+
+### Alcance solicitado
+
+Revisar **todos los procesos de PedidosWeb** —consultas, cargas, informes, seguridad, parámetros, importaciones, tareas, emisiones y asistente— para identificar cualquier consulta directa, Eloquent, Query Builder o SQL ad hoc sobre datos de negocio donde debe existir invocación a stored procedure o gateway.
+
+La auditoría debe distinguir plumbing permitido (health, autenticación, tenancy, migraciones y despliegue de SP) del acceso de negocio, y registrar por proceso: endpoint, repository/service, SP o contrato gateway esperado, modo SQL local/agente y evidencia.
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-29-01** Se dispone de un inventario de endpoints/procesos y su vía de acceso a datos.
+- [ ] **CA-29-02** Todo acceso de negocio nuevo o modificado utiliza SP o gateway; no se agregan excepciones implícitas.
+- [ ] **CA-29-03** Las excepciones existentes quedan documentadas con motivo, alcance y plan de cierre cuando corresponda.
+- [ ] **CA-29-04** La revisión incluye pruebas o inspección del modo agente sin enviar SQL libre al gateway.
+- [ ] **CA-29-05** No se ejecutan operaciones destructivas de esquema ni vaciado de tablas durante la auditoría.
+
+### Derivación SDD
+
+**Parte G cerrada** — A0 registrado en [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68). Derivados:
+[SPEC-101-27-cc29-acceso-sp-agente-update](../05-open-spec/updates/101-PedidosWeb/SPEC-101-27-cc29-acceso-sp-agente-update.md),
+[HU-101-064-cc29-acceso-sp-agente-update](../03-historias-usuario/updates/101-PedidosWeb/HU-101-064-cc29-acceso-sp-agente-update.md) y
+[TR-SPEC-101-27-cc29-acceso-sp-agente-update](../04-tareas/updates/101-PedidosWeb/TR-SPEC-101-27-cc29-acceso-sp-agente-update.md).
+Siguiente: A1 → A → B → B1 → C → C1.
 
 ---
 

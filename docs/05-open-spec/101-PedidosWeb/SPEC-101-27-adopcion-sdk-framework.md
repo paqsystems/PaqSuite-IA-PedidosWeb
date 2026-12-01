@@ -7,7 +7,7 @@ Jira: [PIAPEDWEB-60](https://paqsystems.atlassian.net/browse/PIAPEDWEB-60)
 | **SPEC madre** | [PedidosWeb_SPEC_MVP.md](PedidosWeb_SPEC_MVP.md) |
 | **Relacionado** | [SPEC-101-26](SPEC-101-26-deploy-unico-pedidosweb2026.md) · [integracion-framework-sdk.md](../../01-arquitectura/integracion-framework-sdk.md) · [plan-adopcion-sdk-framework.md](../../06-operacion/plan-adopcion-sdk-framework.md) |
 | **Producto** | [Adopcion-SDK-Framework.md](../../02-producto/PedidosWeb/Adopcion-SDK-Framework.md) |
-| **Estado** | **Borrador** (Parte A — 2026-11-27) |
+| **Estado** | **En revisión** (SPEC-update CC #29 — Parte G 01/12/2026) |
 | **Modo de cambio** | Oleadas A→D; **no** big-bang; **no** reescritura de SPEC-001/HU/TR cerrados en F |
 
 ## Objetivo

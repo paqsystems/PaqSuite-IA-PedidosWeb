@@ -1,0 +1,81 @@
+# Evidencia D — CC #29 — Inventario de acceso SP/gateway
+
+Jira: [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68)
+
+| Campo | Valor |
+|-------|--------|
+| **TR** | [TR-SPEC-101-27-cc29-acceso-sp-agente-update](../updates/101-PedidosWeb/TR-SPEC-101-27-cc29-acceso-sp-agente-update.md) |
+| **D1** | [D1-PLAN-CC-PQ-29](D1-PLAN-CC-PQ-29.md) |
+| **Comando** | `php artisan pedidosweb:audit-business-access --json` |
+| **Fecha** | 01/12/2026 |
+| **Resultado** | 258 accesos identificados; 208 requieren revisión; 50 clasificados como infraestructura permitida o adapter SP |
+
+## Criterio del inventario
+
+El comando busca en `backend/app` los patrones:
+
+- `DB::table()`;
+- `DB::select()`;
+- `DB::statement()`;
+- `Model::query()`;
+- `whereIn()`.
+
+Cada hallazgo queda clasificado como:
+
+- `review`: acceso que debe migrarse o justificarse;
+- `spAdapter`: adapter que ya ejecuta un contrato SP;
+- `allowedInfrastructure`: plumbing de tenancy, SQL auxiliar o bootstrap
+  permitido por la TR.
+
+La clasificación es una señal de auditoría, no una aprobación automática. Cada
+hallazgo de dominio debe cruzarse con la matriz SP/gateway antes de cerrar el
+CC.
+
+## Hallazgos principales
+
+| Familia | Archivos observados | Estado |
+|---------|---------------------|--------|
+| Consultas | `StockConsultaService`, `DeudaConsultaService`, `ChequesConsultaService`, `HistorialVentasConsultaService`, `DetallePedidosConsultaService`, `ConsultaListadoService` | Requieren contrato SP/gateway |
+| Carga | `PedidoService`, `PedidoDetalleRepository`, `CabeceraInicialService`, `ComprobanteGrabacionValidator` | Requieren contrato SP transaccional |
+| Catálogos/asistente | `ArticuloRepository`, `ArticuloCargaLookupService`, `CargaAsistente/*`, parámetros | Requieren adapter compartido |
+| Dashboard/visibilidad | `DashboardOperativoService`, `VisibilityDataService`, resolvers | Requieren SP con JOIN/EXISTS |
+| Integración | `TransaccionSpRepository`, `MaestroSpRepository`, `StoredProcedureExportComprobantesRepository` | SP existentes; verificar gateway y tests |
+| GEN | `PedidosWebGenCapabilitiesServiceProvider` | Mantener bindings del SDK; no duplicar |
+
+## Decisión de implementación
+
+El inventario y el guard quedan implementados para impedir que la auditoría
+dependa de una inspección manual no reproducible. Los 208 hallazgos de revisión
+no se convierten automáticamente en `DB::statement()` ni en operaciones
+gateway inventadas: cada familia requiere contrato SP, resultsets y operación
+de agente disponibles.
+
+## Resultado
+
+## Evidencia E
+
+Comandos ejecutados:
+
+```text
+php -l app/Support/PedidosWeb/BusinessAccessAuditScanner.php
+php -l app/Console/Commands/AuditPedidosWebBusinessAccessCommand.php
+php artisan test --filter=BusinessAccessAuditScannerTest
+php artisan pedidosweb:audit-business-access --json
+```
+
+Resultado:
+
+- Sintaxis PHP: OK.
+- `BusinessAccessAuditScannerTest`: **2 tests, 2 assertions, PASS**.
+- Auditoría reproducible: **258** hallazgos; **208** requieren revisión;
+  **50** clasificados como infraestructura/adapters SP.
+- No se ejecutaron migraciones, seeds, bootstrap destructivo ni consultas de
+  escritura contra la base configurada.
+
+## Veredicto técnico
+
+**Pendiente de revisión / no apto para cierre funcional:** la evidencia
+confirma el gap de adopción de SP en dominio PedidosWeb. El CC no puede pasar a
+`Finalizado` mientras las familias de dominio no tengan contratos SP/gateway y
+evidencia local/agente. El guard implementado evita que el gap quede oculto en
+revisiones futuras.
