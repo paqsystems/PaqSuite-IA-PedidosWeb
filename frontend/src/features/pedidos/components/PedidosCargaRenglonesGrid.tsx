@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import DataGrid, { Button, Column } from 'devextreme-react/data-grid';
+import { Button as DataGridButton, Column } from 'devextreme-react/data-grid';
+import { ProcessDataGrid } from '@paqsuite/react-core';
 import type { ComprobanteRenglon } from '../api/comprobanteApi';
 import {
   calcularImporteNetoRenglon,
@@ -113,14 +114,24 @@ export function PedidosCargaRenglonesGrid({
 
   return (
     <div data-testid={gridId} className="pedidosCargaRenglonesGrid">
-      <DataGrid
+      <ProcessDataGrid
         key={gridRenderKey}
         dataSource={renglonesVisibles.map((renglon) => ({ ...renglon }))}
         keyExpr="renglon"
         showBorders={true}
         disabled={isLoading}
+        loading={isLoading}
         columnAutoWidth={true}
         hoverStateEnabled={true}
+        exportEnabled={false}
+        layoutsEnabled={false}
+        groupPanelVisible={false}
+        filterRowVisible={false}
+        headerFilterVisible={false}
+        columnChooserEnabled={false}
+        summaryEnabled={false}
+        paging={{ enabled: false }}
+        t={(key) => t(key)}
       >
         {!readOnly ? (
           <Column
@@ -129,7 +140,7 @@ export function PedidosCargaRenglonesGrid({
             caption={t('grid.column.actions')}
             allowHiding={false}
           >
-            <Button
+            <DataGridButton
               name="renglonEditar"
               icon="edit"
               hint={t('grid.action.edit')}
@@ -140,7 +151,7 @@ export function PedidosCargaRenglonesGrid({
                 }
               }}
             />
-            <Button
+            <DataGridButton
               name="renglonEliminar"
               icon="trash"
               hint={t('grid.action.delete')}
@@ -202,7 +213,7 @@ export function PedidosCargaRenglonesGrid({
           }
           format={`${monedaSimbolo} #,##0.00`}
         />
-      </DataGrid>
+      </ProcessDataGrid>
 
       <PedidosCargaRenglonEditDialog
         visible={editDialogVisible}

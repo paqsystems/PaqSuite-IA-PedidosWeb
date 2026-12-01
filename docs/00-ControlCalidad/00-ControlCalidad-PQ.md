@@ -47,13 +47,14 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 
 | # | Fecha | Estado | Resumen |
 |---|-------|--------|---------|
+| 38 | 01/12/2026 | **Pendiente** (A0 01/12/2026) | Importación Excel de carga de pedidos: adopción GEN-14 y compatibilidad de contrato · [CC #38](#control-de-calidad-38) · [PIAPEDWEB-77](https://paqsystems.atlassian.net/browse/PIAPEDWEB-77) |
 | 37 | 01/12/2026 | **Pendiente** | Seguridad: edición de empresas, roles/permisos y retiro de Apariencias del menú Avatar · [CC #37](#control-de-calidad-37) |
 | 36 | 01/12/2026 | **Pendiente** | Cableado SDK del asistente IA y preferencias LLM · [CC #36](#control-de-calidad-36) |
 | 35 | 01/12/2026 | **Pendiente** | Cableado SDK del proceso de tareas programadas · [CC #35](#control-de-calidad-35) |
 | 34 | 01/12/2026 | **Pendiente** | Cableado SDK del diseñador de reportes · [CC #34](#control-de-calidad-34) |
 | 33 | 01/12/2026 | **Pendiente** | Cableado SDK de la consulta de parámetros · [CC #33](#control-de-calidad-33) |
 | 32 | 01/12/2026 | **Pendiente** | Smart Capture de carga de pedidos debe usar el SDK · [CC #32](#control-de-calidad-32) |
-| 31 | 01/12/2026 | **Pendiente** | Carga de pedidos: grillas e importaciones deben usar el SDK · [CC #31](#control-de-calidad-31) |
+| 31 | 01/12/2026 | **Verificando** (F1/F 01/12/2026 — pendiente smoke manual) | Carga de pedidos: grillas deben usar el SDK · [CC #31](#control-de-calidad-31) |
 | 30 | 01/12/2026 | **Verificando** (F1/F 01/12/2026 — pendiente smoke manual) | Informes: grillas, pivots, plantillas y Excel deben usar el SDK · [CC #30](#control-de-calidad-30) |
 | 29 | 01/12/2026 | **Pendiente** | Auditoría de procesos: acceso a datos mediante stored procedures para compatibilidad con agente · [CC #29](#control-de-calidad-29) |
 | 28 | 30/11/2026 | **Especificado** (Parte G 30/11/2026) | Optimización UI / cableado SDK: menú clasificado como defecto Framework; pie preparado para D1; avatar e idiomas fuera del host · [CC #28](#control-de-calidad-28) |
@@ -87,6 +88,48 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 
 ---
 
+## Control de Calidad #38 — Importación Excel de carga de pedidos
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 01/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** (A0 01/12/2026) |
+| **Tipo** | Adopción SDK — **GEN-14** |
+| **Origen** | Separación de la importación Excel del CC #31 por incompatibilidad de contrato |
+| **Antecedente** | [CC #31](#control-de-calidad-31) y [CC #14](#control-de-calidad-14) |
+| **SoT** | `ExcelImportToolbar` del SDK y contrato GEN-14 |
+| **Jira** | Epic [PIAPEDWEB-77](https://paqsystems.atlassian.net/browse/PIAPEDWEB-77) — A0 01/12/2026 |
+
+### Alcance solicitado
+
+Revisar y migrar la importación Excel de `PedidosCargaPage` e importación
+masiva al `ExcelImportToolbar` del SDK, sin duplicar toolbar, modal, parser,
+staging, máquina de estados ni exportación de errores.
+
+### Hallazgo inicial
+
+El SDK instalado usa `/api/v1/excel-import/processes`, `/batches` y `batchId`.
+PedidosWeb actualmente expone `/procesos`, `/lotes` y `guidImportacion`. La
+compatibilidad debe definirse antes de implementar; no se permite un fork ni
+un remapeo oculto en el host.
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-38-01** La importación utiliza `ExcelImportToolbar` SDK.
+- [ ] **CA-38-02** Se define compatibilidad entre `batches` y `lotes`, o se
+  registra el gap Framework.
+- [ ] **CA-38-03** Se conservan validaciones, errores, staging y resultados.
+- [ ] **CA-38-04** Excel no se monta en native.
+
+### Derivación SDD
+
+**A0 registrado** en [PIAPEDWEB-77](https://paqsystems.atlassian.net/browse/PIAPEDWEB-77). Pendiente de Parte G → A1.
+
+---
+
 ## Control de Calidad #37
 
 ### Referencia del control
@@ -95,7 +138,7 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 |-------|--------|
 | **Fecha** | 01/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Pendiente** |
+| **Estado** | **Especificado** (Parte G 01/12/2026) |
 | **Tipo** | Seguridad / adopción SDK — **GEN-06** / **GEN-08** |
 | **Origen** | Revisión solicitada de los procesos de seguridad de PedidosWeb contra el cableado vigente en Partes de Atención |
 | **Antecedente** | [CC #28](#control-de-calidad-28) (shell y Avatar); [CC #24](#control-de-calidad-24) (convergencia host/SDK) |
@@ -296,7 +339,7 @@ Verificar que **Smart Capture** en la carga de pedidos utilice el `SmartCaptureP
 
 ---
 
-## Control de Calidad #31
+## Control de Calidad #31 — Grillas de carga
 
 ### Referencia del control
 
@@ -304,28 +347,32 @@ Verificar que **Smart Capture** en la carga de pedidos utilice el `SmartCaptureP
 |-------|--------|
 | **Fecha** | 01/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Pendiente** |
-| **Tipo** | Adopción SDK — **GEN-11** / **GEN-14** |
+| **Estado** | **Verificando** (F1/F 01/12/2026 — pendiente revisión humana) |
+| **Tipo** | Adopción SDK — **GEN-11** |
 | **Origen** | Revisión solicitada de grillas e importaciones de la carga de pedidos |
 | **Antecedente** | [CC #4](#control-de-calidad-4), [CC #14](#control-de-calidad-14) y [CC #24](#control-de-calidad-24) |
 | **SoT** | `ProcessDataGrid`, `ExcelImportToolbar` y registros i18n del SDK; reglas GEN-11/14 y mobile |
 | **Comando G (futuro)** | `Corrige grillas e importaciones SDK de carga de pedidos del 01/12/2026 de PQ` |
-| **Jira** | Epic [PIAPEDWEB-70](https://paqsystems.atlassian.net/browse/PIAPEDWEB-70) — A0 01/12/2026 |
+| **Jira** | Epic [PIAPEDWEB-70](https://paqsystems.atlassian.net/browse/PIAPEDWEB-70) — A0 01/12/2026 · [F1](../04-tareas/101-PedidosWeb/F1-CC-PQ-31-verificacion-agente.md) · [F](../04-tareas/101-PedidosWeb/F-CC-PQ-31-verificacion.md) |
 
 ### Alcance solicitado
 
-Revisar todas las **grillas** de carga de pedidos y sus **importaciones** para confirmar el uso de `ProcessDataGrid`, `ExcelImportToolbar` y contratos GEN del SDK. Verificar también la separación web/native: Excel no debe montarse en mobile.
+Revisar las **grillas** de carga de pedidos para confirmar el uso de `ProcessDataGrid` y contratos GEN del SDK. La importación Excel se separa en el nuevo CC #38.
 
 ### Criterios de aceptación preliminares
 
 - [ ] **CA-31-01** Las grillas de carga utilizan `ProcessDataGrid`/componentes SDK, con i18n de grilla registrado.
-- [ ] **CA-31-02** Las importaciones utilizan `ExcelImportToolbar` y handlers host mínimos, sin parser/exportador paralelo.
-- [ ] **CA-31-03** Se conservan validaciones, errores, layouts y exportaciones requeridas por el proceso.
-- [ ] **CA-31-04** La importación Excel no aparece en native y la navegación mobile permanece in-app.
+- [ ] **CA-31-02** Se conservan validaciones, errores, acciones y borradores de las grillas.
+- [ ] **CA-31-03** La importación Excel queda trazada en CC #38.
+- [ ] **CA-31-04** Native no monta DataGrid desktop.
 
 ### Derivación SDD
 
-**Pendiente** — hito registrado sin Jira. Próximo circuito: Parte **G** → updates → **D/E/F**.
+**Parte G/A1 cerradas** — A0 registrado en [PIAPEDWEB-70](https://paqsystems.atlassian.net/browse/PIAPEDWEB-70). La importación se separó al [CC #38](#control-de-calidad-38). Derivados:
+[SPEC-101-28-cc31-carga-pedidos-sdk-update](../05-open-spec/updates/101-PedidosWeb/SPEC-101-28-cc31-carga-pedidos-sdk-update.md),
+[HU-101-066-cc31-carga-pedidos-sdk-update](../03-historias-usuario/updates/101-PedidosWeb/HU-101-066-cc31-carga-pedidos-sdk-update.md) y
+[TR-SPEC-101-28-cc31-carga-pedidos-sdk-update](../04-tareas/updates/101-PedidosWeb/TR-SPEC-101-28-cc31-carga-pedidos-sdk-update.md).
+Siguiente: A → B → B1 → C → C1.
 
 ---
 
