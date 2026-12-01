@@ -1,12 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CellPreparedEvent } from 'devextreme/ui/data_grid';
 import { Column } from 'devextreme-react/data-grid';
-import { ConsultaGrillaPivotShell } from '../../../shared/pivot';
-import { useGridLayouts } from '../../gridLayouts/hooks/useGridLayouts';
-import { DataGridDx, type DataGridDxHandle, type DataGridRowAction } from '../../../shared/ui/grids';
+import { ConsultaGrillaPivotShellSdkAdapter } from '../../../shared/pivot/components/ConsultaGrillaPivotShellSdkAdapter';
+import { ProcessDataGrid } from '@paqsuite/react-core';
 import type { ConsultaMeta } from '../api/consultaApi';
-import { GridRefreshButton } from './GridRefreshButton';
 import { formatConsultaFechaProceso } from '../utils/formatConsultaFechaProceso';
 import { ConsultaEmitReportToolbarItem } from '../../emissions/ConsultaEmitReportToolbarItem';
 
@@ -23,7 +21,6 @@ type ConsultaInformePivotPageProps<TRecord extends BaseRow> = {
   testIdPrefix: string;
   loadData: () => Promise<{ items: TRecord[]; meta: ConsultaMeta | null }>;
   columns: React.ReactNode;
-  rowActions?: DataGridRowAction<TRecord>[];
   headerExtra?: React.ReactNode;
   enableDrillDown?: boolean;
   onCellPrepared?: (event: CellPreparedEvent) => void;
@@ -39,25 +36,16 @@ export function ConsultaInformePivotPage<TRecord extends BaseRow>({
   testIdPrefix,
   loadData,
   columns,
-  rowActions = [],
   headerExtra,
-  enableDrillDown = false,
   onCellPrepared,
   emissionProcessCode,
 }: ConsultaInformePivotPageProps<TRecord>) {
   const { t, i18n } = useTranslation();
-  const gridRef = useRef<DataGridDxHandle>(null);
-  const { toolbar: layoutToolbar, saveAsDialog } = useGridLayouts({
-    proceso,
-    gridId,
-    gridRef,
-  });
   const [rows, setRows] = useState<TRecord[]>([]);
   const [meta, setMeta] = useState<ConsultaMeta | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshToken, setRefreshToken] = useState(0);
-  const [drillDownFilters, setDrillDownFilters] = useState<Record<string, unknown> | null>(null);
 
   const fechaProcesoLabel = useMemo(() => {
     const rawValue = meta?.fecha_proceso;
@@ -78,11 +66,9 @@ export function ConsultaInformePivotPage<TRecord extends BaseRow>({
             disabled={isLoading || rows.length === 0}
           />
         ) : null}
-        <GridRefreshButton onRefresh={() => setRefreshToken((value) => value + 1)} />
-        {layoutToolbar}
       </>
     ),
-    [emissionProcessCode, isLoading, layoutToolbar, rows.length],
+    [emissionProcessCode, isLoading, rows.length],
   );
 
   useEffect(() => {
@@ -123,52 +109,38 @@ export function ConsultaInformePivotPage<TRecord extends BaseRow>({
     };
   }, [loadData, refreshToken, t]);
 
-  const visibleRows = useMemo(() => {
-    if (!enableDrillDown || !drillDownFilters) {
-      return rows;
-    }
-
-    return rows.filter((row) =>
-      Object.entries(drillDownFilters).every(([field, value]) => {
-        const rowValue = row[field];
-        return String(rowValue ?? '') === String(value ?? '');
-      }),
-    );
-  }, [drillDownFilters, enableDrillDown, rows]);
-
   return (
     <section data-testid={pageTestId}>
       <h2>{t(pageTitleKey)}</h2>
       <p>{t('consultas.fechaProceso', { value: fechaProcesoLabel })}</p>
       {headerExtra}
-      <ConsultaGrillaPivotShell
+      {loadError ? (
+        <div role="alert" data-testid={`${testIdPrefix}Error`}>
+          {loadError}
+        </div>
+      ) : null}
+      <ConsultaGrillaPivotShellSdkAdapter
         consultaId={pivotConsultaId}
-        tipoProceso="informe"
-        testIdPrefix={testIdPrefix}
+        proceso={proceso}
         refreshToken={refreshToken}
-        onRefresh={() => setRefreshToken((value) => value + 1)}
-        onDrillDownFilters={enableDrillDown ? setDrillDownFilters : undefined}
         gridContent={
-          (
-            <DataGridDx<TRecord>
-              ref={gridRef}
-              proceso={proceso}
-              gridId={gridId}
-              dataSource={visibleRows}
-              keyExpr="id"
-              isLoading={isLoading}
-              loadError={loadError}
-              toolbarEnd={toolbarEnd}
-              rowActions={rowActions}
-              onCellPrepared={onCellPrepared}
-            >
-              <Column dataField="id" visible={false} />
-              {columns}
-            </DataGridDx>
-          ) as ReactNode
+          <ProcessDataGrid
+            proceso={proceso}
+            gridId={gridId}
+            dataSource={rows}
+            keyExpr="id"
+            loading={isLoading}
+            locale={i18n.language}
+            t={(key) => t(key)}
+            onRefresh={() => setRefreshToken((value) => value + 1)}
+            toolbarLeading={toolbarEnd}
+            onCellPrepared={onCellPrepared}
+          >
+            <Column dataField="id" visible={false} />
+            {columns}
+          </ProcessDataGrid>
         }
       />
-      {saveAsDialog}
     </section>
   );
 }

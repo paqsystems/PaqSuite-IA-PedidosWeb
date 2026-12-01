@@ -54,7 +54,7 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 33 | 01/12/2026 | **Pendiente** | Cableado SDK de la consulta de parámetros · [CC #33](#control-de-calidad-33) |
 | 32 | 01/12/2026 | **Pendiente** | Smart Capture de carga de pedidos debe usar el SDK · [CC #32](#control-de-calidad-32) |
 | 31 | 01/12/2026 | **Pendiente** | Carga de pedidos: grillas e importaciones deben usar el SDK · [CC #31](#control-de-calidad-31) |
-| 30 | 01/12/2026 | **Pendiente** | Informes: grillas, pivots, plantillas y Excel deben usar el SDK · [CC #30](#control-de-calidad-30) |
+| 30 | 01/12/2026 | **Verificando** (F1/F 01/12/2026 — pendiente smoke manual) | Informes: grillas, pivots, plantillas y Excel deben usar el SDK · [CC #30](#control-de-calidad-30) |
 | 29 | 01/12/2026 | **Pendiente** | Auditoría de procesos: acceso a datos mediante stored procedures para compatibilidad con agente · [CC #29](#control-de-calidad-29) |
 | 28 | 30/11/2026 | **Especificado** (Parte G 30/11/2026) | Optimización UI / cableado SDK: menú clasificado como defecto Framework; pie preparado para D1; avatar e idiomas fuera del host · [CC #28](#control-de-calidad-28) |
 | 27 | 29/11/2026 | **Pendiente** | Auth Preview 2026: tenant `DEV` no llega en `X-Paq-Cliente`, visibilidad de contraseña y revisión del flujo **Olvidé la contraseña** · [CC #27](#control-de-calidad-27) |
@@ -337,13 +337,13 @@ Revisar todas las **grillas** de carga de pedidos y sus **importaciones** para c
 |-------|--------|
 | **Fecha** | 01/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Pendiente** |
+| **Estado** | **Verificando** (F1/F 01/12/2026 — pendiente revisión humana) |
 | **Tipo** | Adopción SDK — **GEN-11** / **GEN-12** / **GEN-03** / **GEN-14** |
 | **Origen** | Revisión solicitada de los informes y sus superficies de presentación/exportación |
 | **Antecedente** | [CC #4](#control-de-calidad-4), [CC #19](#control-de-calidad-19) y [CC #24](#control-de-calidad-24) |
 | **SoT** | `ProcessDataGrid`, `ConsultaGrillaPivotShell`/`PivotGridBlock`, layouts/exportaciones e `ExcelImportToolbar` del SDK |
 | **Comando G (futuro)** | `Corrige el cableado SDK de informes del 01/12/2026 de PQ` |
-| **Jira** | Epic [PIAPEDWEB-69](https://paqsystems.atlassian.net/browse/PIAPEDWEB-69) — A0 01/12/2026 |
+| **Jira** | Epic [PIAPEDWEB-69](https://paqsystems.atlassian.net/browse/PIAPEDWEB-69) — A0 01/12/2026 · [F1](../04-tareas/101-PedidosWeb/F1-CC-PQ-30-verificacion-agente.md) · [F](../04-tareas/101-PedidosWeb/F-CC-PQ-30-verificacion.md) |
 
 ### Alcance solicitado
 
@@ -359,7 +359,11 @@ Auditar en todos los **informes** si las **grillas**, **pivots**, **plantillas/l
 
 ### Derivación SDD
 
-**Pendiente** — hito registrado sin Jira. Próximo circuito: Parte **G** → updates → **D/E/F**.
+**Parte G cerrada** — A0 registrado en [PIAPEDWEB-69](https://paqsystems.atlassian.net/browse/PIAPEDWEB-69). Derivados:
+[SPEC-101-27-cc30-informes-sdk-update](../05-open-spec/updates/101-PedidosWeb/SPEC-101-27-cc30-informes-sdk-update.md),
+[HU-101-065-cc30-informes-sdk-update](../03-historias-usuario/updates/101-PedidosWeb/HU-101-065-cc30-informes-sdk-update.md) y
+[TR-SPEC-101-27-cc30-informes-sdk-update](../04-tareas/updates/101-PedidosWeb/TR-SPEC-101-27-cc30-informes-sdk-update.md).
+Siguiente: A1 → A → B → B1 → C → C1.
 
 ---
 

@@ -1,14 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ConsultaGrillaPivotShell } from '../../../shared/pivot';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Popup from 'devextreme-react/popup';
 import DateBox from 'devextreme-react/date-box';
-import { Column } from 'devextreme-react/data-grid';
+import { Button as DataGridButton, Column } from 'devextreme-react/data-grid';
+import { ProcessDataGrid } from '@paqsuite/react-core';
 import { isNativeApp } from '../../../shared/platform/isNativeApp';
 import { ConsultaKardexMobileView } from '../../../shared/consultas/ConsultaKardexMobileView';
-import { useGridLayouts } from '../../gridLayouts/hooks/useGridLayouts';
-import { DataGridDx, type DataGridDxHandle, type DataGridRowAction } from '../../../shared/ui/grids';
-import { GridRefreshButton } from '../components/GridRefreshButton';
+import { ConsultaGrillaPivotShellSdkAdapter } from '../../../shared/pivot/components/ConsultaGrillaPivotShellSdkAdapter';
 import { formatConsultaFechaProceso } from '../utils/formatConsultaFechaProceso';
 import { parseLocalCalendarDate } from '../utils/consultaFechaCalendario';
 import { formatHistorialFechaParam } from '../utils/formatHistorialFechaParam';
@@ -152,12 +150,6 @@ function HistorialVentasFiltrosFecha({
 
 function HistorialVentasWebView() {
   const { t, i18n } = useTranslation();
-  const gridRef = useRef<DataGridDxHandle>(null);
-  const { toolbar: layoutToolbar, saveAsDialog } = useGridLayouts({
-    proceso,
-    gridId,
-    gridRef,
-  });
   const [rows, setRows] = useState<HistorialVentasRow[]>([]);
   const [meta, setMeta] = useState<ConsultaMeta | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -167,7 +159,6 @@ function HistorialVentasWebView() {
   const [refreshToken, setRefreshToken] = useState(0);
   const [fechaDesde, setFechaDesde] = useState<string | null>(null);
   const [fechaHasta, setFechaHasta] = useState<string | null>(null);
-  const [drillDownFilters, setDrillDownFilters] = useState<Record<string, unknown> | null>(null);
 
   const fechaProcesoLabel = useMemo(() => {
     const rawValue = meta?.fecha_proceso;
@@ -179,18 +170,16 @@ function HistorialVentasWebView() {
     return formatConsultaFechaProceso(rawValue, i18n.language);
   }, [i18n.language, meta?.fecha_proceso, t]);
 
-  const toolbarEnd = useMemo(
+  const toolbarLeading = useMemo(
     () => (
       <>
         <ConsultaEmitReportToolbarItem
           emissionProcessCode="pw_historialventas"
           disabled={isLoading || rows.length === 0}
         />
-        <GridRefreshButton onRefresh={() => setRefreshToken((value) => value + 1)} />
-        {layoutToolbar}
       </>
     ),
-    [isLoading, layoutToolbar, rows.length],
+    [isLoading, rows.length],
   );
 
   useEffect(() => {
@@ -233,30 +222,6 @@ function HistorialVentasWebView() {
     setDetalleVisible(true);
   }, []);
 
-  const visibleRows = useMemo(() => {
-    if (!drillDownFilters) {
-      return rows;
-    }
-
-    return rows.filter((row) =>
-      Object.entries(drillDownFilters).every(([field, value]) => {
-        const rowValue = row[field as keyof HistorialVentasRow];
-        return String(rowValue ?? '') === String(value ?? '');
-      }),
-    );
-  }, [drillDownFilters, rows]);
-
-  const rowActions: DataGridRowAction<HistorialVentasRow>[] = [
-    {
-      actionKey: 'verDetalle',
-      icon: 'info',
-      hintKey: 'grid.action.viewDetail',
-      onClick: (row) => {
-        handleOpenDetalle(row);
-      },
-    },
-  ];
-
   return (
     <section data-testid="page-consulta-historial">
       <h2>{t('pages.consultaHistorial')}</h2>
@@ -275,32 +240,39 @@ function HistorialVentasWebView() {
           {t('consultas.historialRegistrosCargados', { count: rows.length })}
         </p>
       ) : null}
-      <ConsultaGrillaPivotShell
+      {loadError ? <div role="alert">{loadError}</div> : null}
+      <ConsultaGrillaPivotShellSdkAdapter
         consultaId={pivotConsultaId}
-        tipoProceso="informe"
-        testIdPrefix="historialVentas"
+        proceso={proceso}
         refreshToken={refreshToken}
-        onRefresh={() => setRefreshToken((value) => value + 1)}
-        onDrillDownFilters={setDrillDownFilters}
         gridContent={
-          (
-            <DataGridDx<HistorialVentasRow>
-              ref={gridRef}
-              proceso={proceso}
-              gridId={gridId}
-              dataSource={visibleRows}
-              keyExpr="id"
-              isLoading={isLoading}
-              loadError={loadError}
-              toolbarEnd={toolbarEnd}
-              rowActions={rowActions}
-            >
-              {historialColumns(t)}
-            </DataGridDx>
-          ) as ReactNode
+          <ProcessDataGrid
+            proceso={proceso}
+            gridId={gridId}
+            dataSource={rows}
+            keyExpr="id"
+            loading={isLoading}
+            locale={i18n.language}
+            t={(key) => t(key)}
+            onRefresh={() => setRefreshToken((value) => value + 1)}
+            toolbarLeading={toolbarLeading}
+          >
+            <Column type="buttons" width={44} caption={t('grid.column.actions')}>
+              <DataGridButton
+                icon="info"
+                hint={t('grid.action.viewDetail')}
+                onClick={(event) => {
+                  const row = event.row?.data as HistorialVentasRow | undefined;
+                  if (row) {
+                    handleOpenDetalle(row);
+                  }
+                }}
+              />
+            </Column>
+            {historialColumns(t)}
+          </ProcessDataGrid>
         }
       />
-      {saveAsDialog}
       <Popup
         visible={detalleVisible}
         onHiding={() => setDetalleVisible(false)}
@@ -311,16 +283,18 @@ function HistorialVentasWebView() {
         title={t('consultas.historialDetalleTitle')}
         elementAttr={{ 'data-testid': 'consultaHistorialDetallePopup' }}
       >
-        <DataGridDx<HistorialVentasRow>
+        <ProcessDataGrid
           proceso={proceso}
           gridId="pw_historialventas_detalle"
           dataSource={detalleRows}
           keyExpr="id"
           exportEnabled={false}
-          enableGrouping={false}
+          layoutsEnabled={false}
+          locale={i18n.language}
+          t={(key) => t(key)}
         >
           {historialColumns(t)}
-        </DataGridDx>
+        </ProcessDataGrid>
       </Popup>
     </section>
   );
