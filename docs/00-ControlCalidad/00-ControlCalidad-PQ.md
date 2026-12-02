@@ -49,7 +49,7 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 |---|-------|--------|---------|
 | 38 | 01/12/2026 | **Pendiente** (A0 01/12/2026) | Importación Excel de carga de pedidos: adopción GEN-14 y compatibilidad de contrato · [CC #38](#control-de-calidad-38) · [PIAPEDWEB-77](https://paqsystems.atlassian.net/browse/PIAPEDWEB-77) |
 | 37 | 01/12/2026 | **Pendiente** | Seguridad: edición de empresas, roles/permisos y retiro de Apariencias del menú Avatar · [CC #37](#control-de-calidad-37) |
-| 36 | 01/12/2026 | **Pendiente** | Cableado SDK del asistente IA y preferencias LLM · [CC #36](#control-de-calidad-36) |
+| 36 | 01/12/2026 | **Verificando** | Cableado SDK chat/LLM GEN-16/21 (turns + LlmPreferencesPanel) · [CC #36](#control-de-calidad-36) |
 | 35 | 01/12/2026 | **Verificando** (F1/F 02/12/2026 — pendiente smoke manual) | Cableado SDK del proceso de tareas programadas · [CC #35](#control-de-calidad-35) |
 | 34 | 01/12/2026 | **Verificando** (F1/F 02/12/2026 — pendiente smoke manual) | Cableado SDK del diseñador de reportes · [CC #34](#control-de-calidad-34) |
 | 33 | 01/12/2026 | **Verificando** (F1/F 02/12/2026 — pendiente smoke manual) | Cableado SDK de la consulta de parámetros · [CC #33](#control-de-calidad-33) |
@@ -182,7 +182,7 @@ Quitar **Apariencias** del menú Avatar de PedidosWeb. La preferencia de aparien
 |-------|--------|
 | **Fecha** | 01/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Pendiente** |
+| **Estado** | **Verificando** |
 | **Tipo** | Adopción SDK — **GEN-16** / **GEN-21** |
 | **Origen** | Revisión solicitada del asistente IA y de la configuración de proveedores LLM en carga de pedidos |
 | **Antecedente** | [CC #14](#control-de-calidad-14) (asistente IA en carga); [CC #24](#control-de-calidad-24) (convergencia host/SDK) |
@@ -196,14 +196,18 @@ Verificar que el **asistente IA** y la pantalla de **preferencias de LLM** esté
 
 ### Criterios de aceptación preliminares
 
-- [ ] **CA-36-01** El asistente IA utiliza el componente GEN correspondiente del SDK y conserva el contexto del proceso de carga.
-- [ ] **CA-36-02** Las preferencias LLM utilizan `LlmPreferencesPanel` y `register*I18nResources` del SDK.
-- [ ] **CA-36-03** Las claves/API keys no se almacenan en frontend y el backend respeta el contrato GEN-16/SP.
-- [ ] **CA-36-04** Smoke: abrir asistente, consultar y revisar preferencias sin fork host ni literales ES.
+- [x] **CA-36-01** Chat global: `ChatAssistantHostPage` + `ChatAssistantPage` SDK → `POST /api/v1/chat-assistant/turns`. Carga sigue en CC #32 (legacy `messages` hasta unificar credenciales).
+- [x] **CA-36-02** Preferencias: `LlmPreferencesPanel` en `/preferences` y modal desde chat; catálogo `defaultLlmProviderCatalog`; i18n `genSdk/genLlmChat.*`.
+- [x] **CA-36-03** Backend GEN-16: `pq_llm_credentials` + SP `pq_sp_llm_*`, `LlmCredentialsController`, cifrado `LaravelCryptSecretCipher`.
+- [ ] **CA-36-04** Smoke manual: chat + preferencias BYOK en servidor con migrate + SP (ver `docs/06-operacion/adopcion-gen-16-21-chat-llm-cc36.md`).
+
+### Implementación (2026-12-02, rama `v1.4.0`)
+
+FE: rutas `/chat-assistant`, `/preferences` montan SDK. BE: rutas canónicas paralelas a legacy `chat-assistant/me/*`. Corpus chat: `EmptyChatCorpusProvider` (manual futuro).
 
 ### Derivación SDD
 
-**Pendiente** — hito registrado sin Jira. Próximo circuito: Parte **G** → updates Open-Spec → **D/E/F**.
+**G/D/E** en curso; **F** pendiente smoke usuario (#30–#36 batch).
 
 ---
 

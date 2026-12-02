@@ -9,6 +9,8 @@ use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Api\V1\ChatAssistant\ChatAssistantConfigurationController;
 use App\Http\Controllers\Api\V1\ChatAssistant\ChatAssistantMessageController;
 use App\Http\Controllers\Api\V1\ChatAssistant\ChatAssistantProviderCatalogController;
+use App\Http\Controllers\Api\V1\ChatAssistant\ChatAssistantTurnsController;
+use App\Http\Controllers\Api\V1\Llm\LlmCredentialsController;
 use App\Http\Controllers\Api\V1\Config\ParametrosController;
 use App\Http\Controllers\Api\V1\GenParametrosController;
 use App\Http\Controllers\Api\V1\ExcelImport\ExcelImportHistoryController;
@@ -82,6 +84,13 @@ Route::prefix('v1')->group(function (): void {
                 ->name('api.v1.users.me.preferences.locale');
             Route::patch('/users/me/preferences/theme', [UserPreferencesController::class, 'updateTheme'])
                 ->name('api.v1.users.me.preferences.theme');
+            Route::get('/llm-credentials/active', [LlmCredentialsController::class, 'showActive']);
+            Route::put('/llm-credentials/active', [LlmCredentialsController::class, 'setActive']);
+            Route::get('/llm-credentials', [LlmCredentialsController::class, 'index']);
+            Route::post('/llm-credentials', [LlmCredentialsController::class, 'store']);
+            Route::patch('/llm-credentials/{id}', [LlmCredentialsController::class, 'update'])->whereNumber('id');
+            Route::delete('/llm-credentials/{id}', [LlmCredentialsController::class, 'destroy'])->whereNumber('id');
+            Route::post('/chat-assistant/turns', ChatAssistantTurnsController::class);
             Route::get('/chat-assistant/providers', [ChatAssistantProviderCatalogController::class, 'index'])
                 ->name('api.v1.chat-assistant.providers');
             Route::get('/chat-assistant/me/configurations', [ChatAssistantConfigurationController::class, 'index'])

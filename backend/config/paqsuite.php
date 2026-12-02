@@ -177,6 +177,10 @@ return [
         'allowSqlSyncDev' => filter_var(env('PAQSUITE_ALLOW_SQL_SYNC_DEV', true), FILTER_VALIDATE_BOOLEAN),
     ],
 
+    'chatAssistant' => [
+        'llmTimeoutSeconds' => (int) env('PAQSUITE_CHAT_LLM_TIMEOUT_SECONDS', 60),
+    ],
+
     'emissions' => [
         // Obligatorio anteponer tenant + resolución Sanctum opcional.
         // Sin ResolveSanctumUserOptionally, GET field-schema deja user()=null aunque

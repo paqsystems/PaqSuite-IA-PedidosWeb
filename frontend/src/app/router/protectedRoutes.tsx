@@ -1,6 +1,6 @@
 import { Route } from 'react-router-dom';
 import { ChangePasswordPage } from '../../features/auth/ChangePasswordPage';
-import { ChatAssistantPage } from '../../features/chatAssistant/pages/ChatAssistantPage';
+import { ChatAssistantHostPage } from '../../features/chatAssistant/ChatAssistantHostPage';
 import { PreferencesPage } from '../../features/preferences/pages/PreferencesPage';
 import { ShellLayout } from '../layout/ShellLayout';
 import { RequireAuth } from './RequireAuth';
@@ -25,7 +25,7 @@ export const protectedRouteElements = (
           <Route key={route.path} path={route.path} element={route.element} />
         ))}
         <Route path="/preferences" element={<PreferencesPage />} />
-        <Route path="/chat-assistant" element={<ChatAssistantPage />} />
+        <Route path="/chat-assistant" element={<ChatAssistantHostPage />} />
         <Route path="*" element={<ProcessPlaceholderPage />} />
       </Route>
     </Route>

@@ -13,6 +13,11 @@ import parametrosPedidosWebEn from '../../locales/parametros/pedidosWeb.en.json'
 import parametrosPedidosWebIt from '../../locales/parametros/pedidosWeb.it.json';
 import parametrosPedidosWebFr from '../../locales/parametros/pedidosWeb.fr.json';
 import parametrosPedidosWebPt from '../../locales/parametros/pedidosWeb.pt.json';
+import genLlmChatEs from '../../locales/genSdk/genLlmChat.es.json';
+import genLlmChatEn from '../../locales/genSdk/genLlmChat.en.json';
+import genLlmChatPt from '../../locales/genSdk/genLlmChat.pt.json';
+import genLlmChatFr from '../../locales/genSdk/genLlmChat.fr.json';
+import genLlmChatIt from '../../locales/genSdk/genLlmChat.it.json';
 import { defaultLocale } from './model/supportedLocales';
 import { resolveInitialLocale } from './model/resolveInitialLocale';
 import { syncDevExtremeLocale } from './syncDevExtremeLocale';
@@ -21,11 +26,11 @@ const initialLocale = resolveInitialLocale();
 
 void i18n.use(initReactI18next).init({
   resources: {
-    es: { translation: es },
-    en: { translation: { ...en, ...parametrosPedidosWebEn } },
-    pt: { translation: { ...pt, ...parametrosPedidosWebPt } },
-    fr: { translation: { ...fr, ...parametrosPedidosWebFr } },
-    it: { translation: { ...it, ...parametrosPedidosWebIt } },
+    es: { translation: { ...es, ...genLlmChatEs } },
+    en: { translation: { ...en, ...parametrosPedidosWebEn, ...genLlmChatEn } },
+    pt: { translation: { ...pt, ...parametrosPedidosWebPt, ...genLlmChatPt } },
+    fr: { translation: { ...fr, ...parametrosPedidosWebFr, ...genLlmChatFr } },
+    it: { translation: { ...it, ...parametrosPedidosWebIt, ...genLlmChatIt } },
   },
   lng: initialLocale,
   fallbackLng: defaultLocale,

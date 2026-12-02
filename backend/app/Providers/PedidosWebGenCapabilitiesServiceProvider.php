@@ -3,8 +3,11 @@
 namespace App\Providers;
 
 use App\Repositories\Gen\Emissions\ConfigFallbackEmissionRepository;
+use App\Repositories\PedidosWebUserPreferencesRepository;
 use App\Repositories\Sp\PedidosWebSpCaller;
+use App\Repositories\Sp\PedidosWebSpLlmCredentialRepository;
 use App\Repositories\Sp\PedidosWebSpParametroRepository;
+use App\Services\Llm\HostHttpLlmChatCompletionClient;
 use App\Repositories\Gen\Emissions\FakePdfArtifactFactory;
 use App\Services\Emissions\EmissionDxReportingEngineFactory;
 use App\Repositories\Gen\Emissions\FileEmissionArtifactStorage;
@@ -71,8 +74,21 @@ use PaqSuite\LaravelCore\Tasks\TaskExecutionService;
 use PaqSuite\LaravelCore\Tasks\TaskExecutionServiceFactory;
 use PaqSuite\LaravelCore\Tasks\TaskMailNotifier;
 use PaqSuite\LaravelCore\Tasks\TaskProcessRegistry;
+use PaqSuite\LaravelCore\ChatAssistant\ChatAssistantTurnService;
+use PaqSuite\LaravelCore\ChatAssistant\ChatAssistantTurnValidator;
+use PaqSuite\LaravelCore\ChatAssistant\Contracts\ChatCorpusProvider;
+use PaqSuite\LaravelCore\ChatAssistant\Contracts\LlmChatCompletionClient;
+use PaqSuite\LaravelCore\ChatAssistant\EmptyChatCorpusProvider;
+use PaqSuite\LaravelCore\I18n\LocaleNormalizer;
+use PaqSuite\LaravelCore\Llm\Contracts\ActiveLlmCredentialPreferenceRepository;
+use PaqSuite\LaravelCore\Llm\Contracts\LlmCredentialRepository;
+use PaqSuite\LaravelCore\Llm\Contracts\SecretCipher;
+use PaqSuite\LaravelCore\Llm\LaravelCryptSecretCipher;
+use PaqSuite\LaravelCore\Llm\LlmCredentialResolver;
+use PaqSuite\LaravelCore\Llm\LlmCredentialService;
 use PaqSuite\LaravelCore\Security\EmpresaAdminRepository;
 use PaqSuite\LaravelCore\Security\StoredProcedureEmpresaAdminRepository;
+use PaqSuite\LaravelCore\Security\UserPreferencesRepository;
 use PaqSuite\LaravelCore\Parametros\Contracts\ParametroRepository;
 use PaqSuite\LaravelCore\Tenancy\MenuProcedimientoChecker;
 
@@ -88,6 +104,41 @@ final class PedidosWebGenCapabilitiesServiceProvider extends ServiceProvider
             static fn (): StoredProcedureEmpresaAdminRepository => new StoredProcedureEmpresaAdminRepository(null),
         );
         $this->app->singleton(PedidosWebSpCaller::class);
+        $this->app->singleton(PedidosWebSpLlmCredentialRepository::class);
+        $this->app->singleton(LlmCredentialRepository::class, PedidosWebSpLlmCredentialRepository::class);
+        $this->app->singleton(ActiveLlmCredentialPreferenceRepository::class, PedidosWebSpLlmCredentialRepository::class);
+        $this->app->singleton(SecretCipher::class, LaravelCryptSecretCipher::class);
+        $this->app->singleton(LlmCredentialService::class, function ($app) {
+            $repo = $app->make(PedidosWebSpLlmCredentialRepository::class);
+
+            return new LlmCredentialService(
+                $repo,
+                $repo,
+                $app->make(SecretCipher::class),
+            );
+        });
+        $this->app->singleton(LlmCredentialResolver::class, function ($app) {
+            $repo = $app->make(PedidosWebSpLlmCredentialRepository::class);
+
+            return new LlmCredentialResolver(
+                $repo,
+                $repo,
+                $app->make(SecretCipher::class),
+            );
+        });
+        $this->app->singleton(UserPreferencesRepository::class, PedidosWebUserPreferencesRepository::class);
+        $this->app->singleton(ChatCorpusProvider::class, EmptyChatCorpusProvider::class);
+        $this->app->singleton(LlmChatCompletionClient::class, HostHttpLlmChatCompletionClient::class);
+        $this->app->singleton(ChatAssistantTurnService::class, function ($app) {
+            return new ChatAssistantTurnService(
+                new ChatAssistantTurnValidator(),
+                $app->make(LlmCredentialResolver::class),
+                $app->make(ChatCorpusProvider::class),
+                $app->make(LlmChatCompletionClient::class),
+                $app->make(UserPreferencesRepository::class),
+                new LocaleNormalizer(config('paqsuite.supported_locales', ['es', 'en', 'pt', 'fr', 'it'])),
+            );
+        });
         $this->app->singleton(ParametroRepository::class, PedidosWebSpParametroRepository::class);
         $this->app->singleton(PedidosWebSdkSqlDeployer::class);
         $this->app->singleton(InstallationCatalogSyncContract::class, PedidosWebInstallationCatalogSync::class);
