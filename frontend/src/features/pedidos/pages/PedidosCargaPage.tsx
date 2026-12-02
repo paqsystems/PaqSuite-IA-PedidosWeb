@@ -80,7 +80,7 @@ import {
   resolvePedidosCargaErroresDialogCopy,
   type PedidosCargaErroresDialogContext,
 } from '../utils/resolvePedidosCargaErroresDialogCopy';
-import { CargaAsistenteIaPanel } from '../cargaAsistenteIa/components/CargaAsistenteIaPanel';
+import { CargaAsistenteIaSdkPanel } from '../cargaAsistenteIa/components/CargaAsistenteIaSdkPanel';
 import {
   buildCargaAsistenteDraftContext,
   mapFunctionalProfileToPerfilUsuario,
@@ -1658,7 +1658,7 @@ function PedidosCargaWebPage() {
         </div>
 
         {!isImportacionMasivaReadonly ? (
-          <CargaAsistenteIaPanel
+          <CargaAsistenteIaSdkPanel
             buildDraftContext={buildAsistenteDraftContext}
             readOnly={readOnly}
             onSelectCliente={async (codCliente) => {

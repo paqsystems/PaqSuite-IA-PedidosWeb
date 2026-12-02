@@ -4,7 +4,7 @@ import Button from 'devextreme-react/button';
 import SelectBox from 'devextreme-react/select-box';
 import { SelectBoxDx } from '../../../shared/ui/controls/SelectBoxDx';
 import { isDevExtremeUserChange } from '../../../shared/ui/devextremeUserChange';
-import { CargaAsistenteIaPanel } from '../cargaAsistenteIa/components/CargaAsistenteIaPanel';
+import { CargaAsistenteIaSdkPanel } from '../cargaAsistenteIa/components/CargaAsistenteIaSdkPanel';
 import {
   buildCargaAsistenteDraftContext,
   mapFunctionalProfileToPerfilUsuario,
@@ -480,7 +480,7 @@ export function PedidosCargaMobilePage() {
         </div>
       </div>
 
-      <CargaAsistenteIaPanel
+      <CargaAsistenteIaSdkPanel
         buildDraftContext={buildAsistenteDraftContext}
         readOnly={carga.readOnly}
         onSelectCliente={async (codCliente) => {
