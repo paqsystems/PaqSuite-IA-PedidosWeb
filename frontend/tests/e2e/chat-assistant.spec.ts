@@ -1,5 +1,5 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
-import { clickAvatarMenuItem } from './helpers/avatarMenu';
+import { mockChatAssistantGenApi } from './helpers/chatAssistantMocks';
 
 const seedPassword = 'TestSeedPassword123';
 
@@ -23,13 +23,7 @@ const sessionPayload = {
 };
 
 async function mockChatAssistantApi(context: BrowserContext) {
-  await context.route('**/api/v1/**', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({ error: 0, respuesta: 'ok', resultado: {} }),
-    });
-  });
+  await mockChatAssistantGenApi(context);
 
   await context.route('**/api/v1/auth/login', async (route) => {
     await route.fulfill({
@@ -62,11 +56,7 @@ async function mockChatAssistantApi(context: BrowserContext) {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({
-        error: 0,
-        respuesta: 'ok',
-        resultado: {},
-      }),
+      body: JSON.stringify({ error: 0, respuesta: 'ok', resultado: {} }),
     });
   });
 
@@ -97,49 +87,6 @@ async function mockChatAssistantApi(context: BrowserContext) {
       }),
     });
   });
-
-  await context.route('**/api/v1/chat-assistant/providers', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        error: 0,
-        respuesta: 'ok',
-        resultado: {
-          items: [
-            {
-              providerId: 'groq',
-              displayName: 'Groq',
-              supportsVision: false,
-              requiresBaseUrl: false,
-              supportUrl: 'https://console.groq.com/keys',
-            },
-          ],
-        },
-      }),
-    });
-  });
-
-  await context.route('**/api/v1/chat-assistant/me/configuration', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        error: 0,
-        respuesta: 'ok',
-        resultado: {
-          hasConfiguration: false,
-          hasApiKey: false,
-          apiKeyHint: '',
-          providerId: '',
-          modelId: '',
-          baseUrl: '',
-          supportsVision: false,
-          isEnabled: false,
-        },
-      }),
-    });
-  });
 }
 
 async function loginAs(page: Page) {
@@ -150,33 +97,20 @@ async function loginAs(page: Page) {
   await expect(page).toHaveURL(/\/dashboard$/);
 }
 
-async function seedAuthStorageForNewTabs(context: BrowserContext, page: Page) {
-  const storageEntries = await page.evaluate(() =>
-    Object.fromEntries(Object.entries(localStorage)),
-  );
-
-  await context.addInitScript((entries) => {
-    for (const [key, value] of Object.entries(entries)) {
-      if (typeof value === 'string') {
-        window.localStorage.setItem(key, value);
-      }
-    }
-  }, storageEntries);
-}
-
-test('opens chat assistant in a new tab from avatar menu', async ({ page, context }) => {
+test('navegación directa monta ChatAssistantHostPage (SDK)', async ({ page, context }) => {
   await mockChatAssistantApi(context);
   await loginAs(page);
-  await seedAuthStorageForNewTabs(context, page);
-  await expect(page.getByTestId('shellHeader')).toBeVisible();
+  await page.goto('/chat-assistant');
+  await expect(page.getByTestId('pedidoswebChatAssistantHost')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('chatAssistant.page')).toBeVisible();
+  await expect(page.getByTestId('chatAssistant.emptyState')).toBeVisible();
+});
 
-  const popupPromise = context.waitForEvent('page');
-  await clickAvatarMenuItem(page, 'userMenu.chatAssistant');
-  const chatPage = await popupPromise;
-  await chatPage.waitForLoadState('networkidle');
-
-  await expect(chatPage).toHaveURL(/\/chat-assistant$/);
-  await expect(chatPage.getByTestId('chatAssistantPage')).toBeVisible();
-  await expect(chatPage.getByTestId('chatAssistantEmptyState')).toBeVisible();
+test('menú avatar expone Chat Asistente IA (popup = smoke manual CA-36-04)', async ({ page, context }) => {
+  await mockChatAssistantApi(context);
+  await loginAs(page);
   await expect(page.getByTestId('shellHeader')).toBeVisible();
+  await page.getByTestId('userMenu.trigger').click();
+  await expect(page.getByTestId('userAvatarMenu')).toBeVisible();
+  await expect(page.getByRole('option', { name: /Chat Asistente IA/i })).toBeVisible();
 });

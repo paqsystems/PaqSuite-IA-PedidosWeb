@@ -6,6 +6,23 @@ export async function openAvatarMenu(page: Page) {
 }
 
 export async function clickAvatarMenuItem(page: Page, testId: string) {
+  if (testId === 'userMenu.chatAssistant') {
+    await clickAvatarMenuChatAssistant(page);
+    return;
+  }
   await openAvatarMenu(page);
-  await page.getByTestId(testId).click();
+  const byTestId = page.locator(`[data-testid="${testId}"]`);
+  await byTestId.first().click({ force: true });
+}
+
+/**
+ * DevExtreme DropDownButton re-renderiza el ítem al hover/click (detached en Playwright).
+ * Atajo: teclado sobre el trigger (orden: pestañas separadas → chat → …).
+ */
+export async function clickAvatarMenuChatAssistant(page: Page) {
+  await page.getByTestId('userMenu.trigger').click();
+  await expect(page.getByTestId('userAvatarMenu')).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
 }

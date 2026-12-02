@@ -1,4 +1,4 @@
-import { Navigate, NavLink, Outlet, Route, Routes, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   TaskAutomationsMonitorPage,
   TaskDefinitionFormPage,
@@ -15,8 +15,9 @@ import './tareasProgramadasShell.css';
 
 const BASE = '/general/tareas-programadas';
 
-function TareasProgramadasLayout() {
+export function TareasProgramadasLayout() {
   const { t } = useTranslation();
+  const location = useLocation();
 
   return (
     <div className="pwTareasProgramadas" data-testid="page-tareas-programadas">
@@ -52,17 +53,23 @@ function TareasProgramadasLayout() {
         </NavLink>
       </nav>
       <div className="pwTareasProgramadas__body">
-        <Outlet />
+        <Outlet key={location.pathname} />
       </div>
     </div>
   );
 }
 
-function TareasProgramadasIndexRedirect() {
+export function TareasProgramadasIndexRedirect() {
   return <Navigate to="definiciones" replace />;
 }
 
-function TareasProgramadasProcesosPage() {
+/** Anidamiento definiciones / nueva / editar (mismo patrón Partes). */
+export function TareasProgramadasDefinicionesSection() {
+  const location = useLocation();
+  return <Outlet key={location.pathname} />;
+}
+
+export function TareasProgramadasProcesosPage() {
   const sdk = useGenTasksSdkProps();
 
   return (
@@ -72,7 +79,7 @@ function TareasProgramadasProcesosPage() {
   );
 }
 
-function TareasProgramadasDefinicionesPage() {
+export function TareasProgramadasDefinicionesPage() {
   const navigate = useNavigate();
   const sdk = useGenTasksSdkProps();
   const supportsSimulationByProcessId = useTaskProcessSimulationMap(sdk.platform, sdk.accessToken);
@@ -91,7 +98,7 @@ function TareasProgramadasDefinicionesPage() {
   );
 }
 
-function TareasProgramadasDefinicionFormPage() {
+export function TareasProgramadasDefinicionFormPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const sdk = useGenTasksSdkProps();
@@ -100,7 +107,7 @@ function TareasProgramadasDefinicionFormPage() {
   const empresas = useTaskDefinitionEmpresaOptions();
 
   return (
-    <div data-testid="tareasProgramadas.definicion.form">
+    <div>
       <TaskDefinitionFormPage
         mode={isEdit ? 'edit' : 'create'}
         definitionId={isEdit ? Number(id) : undefined}
@@ -117,7 +124,7 @@ function TareasProgramadasDefinicionFormPage() {
   );
 }
 
-function TareasProgramadasEjecucionesPage() {
+export function TareasProgramadasEjecucionesPage() {
   const sdk = useGenTasksSdkProps();
   const supportsSimulationByProcessId = useTaskProcessSimulationMap(sdk.platform, sdk.accessToken);
 
@@ -133,29 +140,12 @@ function TareasProgramadasEjecucionesPage() {
   );
 }
 
-function TareasProgramadasHistorialPage() {
+export function TareasProgramadasHistorialPage() {
   const sdk = useGenTasksSdkProps();
 
   return (
     <div data-testid="tareasProgramadas.historial">
       <TaskExecutionsPage t={sdk.t} platform={sdk.platform} accessToken={sdk.accessToken} />
     </div>
-  );
-}
-
-export function TareasProgramadasRouter() {
-  return (
-    <Routes>
-      <Route element={<TareasProgramadasLayout />}>
-        <Route index element={<TareasProgramadasIndexRedirect />} />
-        <Route path="procesos" element={<TareasProgramadasProcesosPage />} />
-        <Route path="definiciones" element={<TareasProgramadasDefinicionesPage />} />
-        <Route path="definiciones/nueva" element={<TareasProgramadasDefinicionFormPage />} />
-        <Route path="definiciones/:id/editar" element={<TareasProgramadasDefinicionFormPage />} />
-        <Route path="ejecuciones" element={<TareasProgramadasEjecucionesPage />} />
-        <Route path="monitoreo" element={<Navigate to={`${BASE}/ejecuciones`} replace />} />
-        <Route path="historial" element={<TareasProgramadasHistorialPage />} />
-      </Route>
-    </Routes>
   );
 }

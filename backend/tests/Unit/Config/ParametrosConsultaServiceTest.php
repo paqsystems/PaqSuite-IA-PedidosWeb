@@ -4,6 +4,8 @@ namespace Tests\Unit\Config;
 
 use App\Services\Config\ParametrosConsultaService;
 use PaqSuite\LaravelCore\Parametros\Contracts\ParametroRepository;
+use PaqSuite\LaravelCore\Parametros\ParametroAuditEmitter;
+use PaqSuite\LaravelCore\Parametros\ParametroReader;
 use PaqSuite\LaravelCore\Parametros\ParametroService;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -16,8 +18,11 @@ final class ParametrosConsultaServiceTest extends TestCase
         $repository = $this->createMock(ParametroRepository::class);
         $repository->method('listByPrograma')->willReturn([]);
 
-        $parametroService = $this->createMock(ParametroService::class);
-        $parametroService->method('list')->willReturn([]);
+        $parametroService = new ParametroService(
+            $repository,
+            new ParametroReader($repository),
+            new ParametroAuditEmitter(null),
+        );
 
         $service = new ParametrosConsultaService($parametroService, $repository);
         $resultado = $service->listarPorPrograma('PedidosWeb');
