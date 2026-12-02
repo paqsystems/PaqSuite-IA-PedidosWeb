@@ -2,7 +2,8 @@
 
 use App\Http\Controllers\Api\V1\Admin\AdminPermisoController;
 use App\Http\Controllers\Api\V1\Admin\AdminRoleController;
-use App\Http\Controllers\Api\V1\Admin\AdminUsuarioLookupController;
+use App\Http\Controllers\Api\V1\Admin\AdminUsuariosGenController;
+use App\Http\Controllers\Api\V1\Admin\EmpresasController as AdminEmpresasController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GridLayoutController;
 use App\Http\Controllers\HealthController;
@@ -257,7 +258,16 @@ Route::prefix('v1')->group(function (): void {
                 Route::put('/permisos/{id}', [AdminPermisoController::class, 'update'])->name('api.v1.admin.permisos.update');
                 Route::delete('/permisos/{id}', [AdminPermisoController::class, 'destroy'])->name('api.v1.admin.permisos.destroy');
                 Route::post('/permisos/batch', [AdminPermisoController::class, 'batch'])->name('api.v1.admin.permisos.batch');
-                Route::get('/usuarios', [AdminUsuarioLookupController::class, 'index'])->name('api.v1.admin.usuarios.index');
+                Route::get('/empresas', [AdminEmpresasController::class, 'index'])->name('api.v1.admin.empresas.index');
+                Route::get('/empresas/{id}', [AdminEmpresasController::class, 'show'])->whereNumber('id')->name('api.v1.admin.empresas.show');
+                Route::put('/empresas/{id}', [AdminEmpresasController::class, 'update'])->whereNumber('id')->name('api.v1.admin.empresas.update');
+                Route::get('/usuarios', [AdminUsuariosGenController::class, 'index'])->name('api.v1.admin.usuarios.index');
+                Route::get('/usuarios/{id}', [AdminUsuariosGenController::class, 'show'])->whereNumber('id')->name('api.v1.admin.usuarios.show');
+                Route::post('/usuarios', [AdminUsuariosGenController::class, 'store'])->name('api.v1.admin.usuarios.store');
+                Route::put('/usuarios/{id}', [AdminUsuariosGenController::class, 'update'])->whereNumber('id')->name('api.v1.admin.usuarios.update');
+                Route::patch('/usuarios/{id}', [AdminUsuariosGenController::class, 'update'])->whereNumber('id')->name('api.v1.admin.usuarios.patch');
+                Route::delete('/usuarios/{id}', [AdminUsuariosGenController::class, 'destroy'])->whereNumber('id')->name('api.v1.admin.usuarios.destroy');
+                Route::post('/usuarios/{id}/notify-access', [AdminUsuariosGenController::class, 'notifyAccess'])->whereNumber('id')->name('api.v1.admin.usuarios.notify-access');
             });
 
             require base_path('routes/genCapabilities.php');

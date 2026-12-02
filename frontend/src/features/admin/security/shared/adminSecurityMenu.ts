@@ -1,12 +1,21 @@
 import type { MenuNode } from '../../../menu/menuApi';
 
-const adminSecurityRoutePrefixes = ['/admin/roles', '/admin/permisos'] as const;
+const adminSecurityRoutePrefixes = [
+  '/admin/roles',
+  '/admin/permisos',
+  '/admin/empresas',
+  '/admin/usuarios',
+] as const;
 
 const adminSecurityProcedimientos = new Set([
   'pw_adminroles',
   'pw_adminpermisos',
+  'pw_adminempresas',
+  'pw_adminusuarios',
   'seguridad_roles',
   'seguridad_permisos',
+  'seguridad_empresas',
+  'seguridad_usuarios',
 ]);
 
 export function isAdminSecurityMenuNode(

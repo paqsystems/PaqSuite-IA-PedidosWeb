@@ -48,7 +48,7 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | # | Fecha | Estado | Resumen |
 |---|-------|--------|---------|
 | 38 | 01/12/2026 | **Pendiente** (A0 01/12/2026) | Importación Excel de carga de pedidos: adopción GEN-14 y compatibilidad de contrato · [CC #38](#control-de-calidad-38) · [PIAPEDWEB-77](https://paqsystems.atlassian.net/browse/PIAPEDWEB-77) |
-| 37 | 01/12/2026 | **Pendiente** | Seguridad: edición de empresas, roles/permisos y retiro de Apariencias del menú Avatar · [CC #37](#control-de-calidad-37) |
+| 37 | 01/12/2026 | **Verificando** | Seguridad GEN-06/08 SDK + sin Apariencias en avatar · [CC #37](#control-de-calidad-37) |
 | 36 | 01/12/2026 | **Verificando** | Cableado SDK chat/LLM GEN-16/21 (turns + LlmPreferencesPanel) · [CC #36](#control-de-calidad-36) |
 | 35 | 01/12/2026 | **Verificando** (F1/F 02/12/2026 — pendiente smoke manual) | Cableado SDK del proceso de tareas programadas · [CC #35](#control-de-calidad-35) |
 | 34 | 01/12/2026 | **Verificando** (F1/F 02/12/2026 — pendiente smoke manual) | Cableado SDK del diseñador de reportes · [CC #34](#control-de-calidad-34) |
@@ -138,7 +138,7 @@ un remapeo oculto en el host.
 |-------|--------|
 | **Fecha** | 01/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Especificado** (Parte G 01/12/2026) |
+| **Estado** | **Verificando** |
 | **Tipo** | Seguridad / adopción SDK — **GEN-06** / **GEN-08** |
 | **Origen** | Revisión solicitada de los procesos de seguridad de PedidosWeb contra el cableado vigente en Partes de Atención |
 | **Antecedente** | [CC #28](#control-de-calidad-28) (shell y Avatar); [CC #24](#control-de-calidad-24) (convergencia host/SDK) |
@@ -162,15 +162,20 @@ Quitar **Apariencias** del menú Avatar de PedidosWeb. La preferencia de aparien
 
 ### Criterios de aceptación preliminares
 
-- [ ] **CA-37-01** Existe la ruta/proceso de edición de Empresas cableado con `EmpresasAdminPage` del SDK, con i18n registrado y permisos correspondientes.
-- [ ] **CA-37-02** Roles, atributos, usuarios y permisos utilizan los exports GEN-06 del SDK, sin implementación UI paralela en el host.
-- [ ] **CA-37-03** El comportamiento MONO de Empresas no habilita altas/bajas no permitidas.
-- [ ] **CA-37-04** La opción **Apariencias** no aparece en el menú Avatar de PedidosWeb, en web ni en native cuando corresponda.
-- [ ] **CA-37-05** Se preservan las exclusiones mobile de administración de seguridad y no se agrega `openInNewTab`.
+- [x] **CA-37-01** Ruta `/admin/empresas` + `EmpresasAdminPage` SDK + API `admin/empresas` + `registerEmpresasAdminI18nResources`.
+- [x] **CA-37-02** Roles/atributos/permisos/usuarios montan exports SDK; forks host de grillas ABM reemplazados en rutas activas.
+- [x] **CA-37-03** `tenancyMode="single"` en wrappers Empresas/Permisos.
+- [x] **CA-37-04** Avatar `showPreferences={false}`; sin `ThemeSelectorModal` en shell.
+- [x] **CA-37-05** `adminSecurityMenu` + política mobile mantienen exclusión `/admin/*`.
+- [ ] **CA-37-06** Smoke manual admin + menú `pq_menus` con procesos empresas/usuarios si aplica catálogo.
+
+### Implementación (2026-12-02, rama `v1.4.0`)
+
+Ver `docs/06-operacion/adopcion-gen-06-seguridad-cc37.md`. Deploy: SP `pq_sp_admin_usuarios_*` vía `installation:update`.
 
 ### Derivación SDD
 
-**Pendiente** — hito registrado sin Jira. Próximo circuito: Parte **G**, derivación por subítem a SPEC/HU/TR updates, implementación (**D**), tests (**E**) y verificación (**F**).
+**G/D/E** en curso; smoke **F** pendiente.
 
 ---
 

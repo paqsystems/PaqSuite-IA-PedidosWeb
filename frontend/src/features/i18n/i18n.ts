@@ -1,8 +1,12 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import {
+  registerEmpresasAdminI18nResources,
   registerGridI18nResources,
+  registerPermisosAdminI18nResources,
+  registerSecurityRolesI18nResources,
   registerTareasProgramadasI18nResources,
+  registerUsuariosAdminI18nResources,
 } from '@paqsuite/react-core';
 import es from '../../locales/es.json';
 import en from '../../locales/en.json';
@@ -41,6 +45,10 @@ void i18n.use(initReactI18next).init({
 
 registerGridI18nResources(i18n, 'translation');
 registerTareasProgramadasI18nResources(i18n, 'translation');
+registerEmpresasAdminI18nResources(i18n, 'translation');
+registerSecurityRolesI18nResources(i18n, 'translation');
+registerUsuariosAdminI18nResources(i18n, 'translation');
+registerPermisosAdminI18nResources(i18n, 'translation');
 
 syncDevExtremeLocale(initialLocale);
 

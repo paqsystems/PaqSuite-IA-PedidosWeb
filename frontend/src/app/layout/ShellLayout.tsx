@@ -24,7 +24,6 @@ import { MobileConfigButton } from '../../features/mobile/MobileConfigButton';
 import { useCurrentLocale } from '../../features/i18n/hooks/useCurrentLocale';
 import { isSupportedLocale } from '../../features/i18n/model/supportedLocales';
 import { useUserPreferences } from '../../features/preferences/useUserPreferences';
-import { ThemeSelectorModal } from '../../features/theme/components/ThemeSelectorModal';
 import { isNativeApp } from '../../shared/platform/isNativeApp';
 import { getActiveTenantSync } from '../../shared/mobile/mobileRuntime';
 import { appVersion } from '../../shared/config/appVersion';
@@ -47,7 +46,6 @@ export function ShellLayout() {
   const nativeApp = isNativeApp();
   const [menuItems, setMenuItems] = useState<MenuNode[]>([]);
   const [securityAdminEnabled, setSecurityAdminEnabled] = useState<boolean | null>(null);
-  const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
 
   const { currentLocale, changeLocale, isSaving, saveErrorKey } = useCurrentLocale();
   const { preferences, updateOpenInNewTab } = useUserPreferences(sessionContext);
@@ -147,13 +145,10 @@ export function ShellLayout() {
             isNativeApp={nativeApp}
             showOpenInNewTab={!nativeApp}
             showChat={!nativeApp}
-            showPreferences
+            showPreferences={false}
             openInNewTab={effectiveOpenInNewTab}
             onOpenInNewTabChange={(openInNewTab) => {
               void updateOpenInNewTab(openInNewTab);
-            }}
-            onPreferences={() => {
-              setIsThemeModalOpen(true);
             }}
             onChat={() => {
               if (nativeApp) {
@@ -169,7 +164,6 @@ export function ShellLayout() {
               void logout();
             }}
             labels={{
-              preferences: t('avatar.appearance'),
               chat: t('avatar.chatAssistant'),
               openInNewTab: t('avatar.openInNewTab'),
               changePassword: t('avatar.changePassword'),
@@ -208,12 +202,6 @@ export function ShellLayout() {
         <Outlet />
       </SdkShellLayout>
 
-      <ThemeSelectorModal
-        isOpen={isThemeModalOpen}
-        onClose={() => {
-          setIsThemeModalOpen(false);
-        }}
-      />
     </MenuAuthProvider>
   );
 }

@@ -7,6 +7,7 @@ use App\Repositories\PedidosWebUserPreferencesRepository;
 use App\Repositories\Sp\PedidosWebSpCaller;
 use App\Repositories\Sp\PedidosWebSpLlmCredentialRepository;
 use App\Repositories\Sp\PedidosWebSpParametroRepository;
+use App\Repositories\Sp\PedidosWebSpUserAdminRepository;
 use App\Services\Llm\HostHttpLlmChatCompletionClient;
 use App\Repositories\Gen\Emissions\FakePdfArtifactFactory;
 use App\Services\Emissions\EmissionDxReportingEngineFactory;
@@ -88,6 +89,7 @@ use PaqSuite\LaravelCore\Llm\LlmCredentialResolver;
 use PaqSuite\LaravelCore\Llm\LlmCredentialService;
 use PaqSuite\LaravelCore\Security\EmpresaAdminRepository;
 use PaqSuite\LaravelCore\Security\StoredProcedureEmpresaAdminRepository;
+use PaqSuite\LaravelCore\Security\UserAdminRepository;
 use PaqSuite\LaravelCore\Security\UserPreferencesRepository;
 use PaqSuite\LaravelCore\Parametros\Contracts\ParametroRepository;
 use PaqSuite\LaravelCore\Tenancy\MenuProcedimientoChecker;
@@ -139,6 +141,7 @@ final class PedidosWebGenCapabilitiesServiceProvider extends ServiceProvider
                 new LocaleNormalizer(config('paqsuite.supported_locales', ['es', 'en', 'pt', 'fr', 'it'])),
             );
         });
+        $this->app->singleton(UserAdminRepository::class, PedidosWebSpUserAdminRepository::class);
         $this->app->singleton(ParametroRepository::class, PedidosWebSpParametroRepository::class);
         $this->app->singleton(PedidosWebSdkSqlDeployer::class);
         $this->app->singleton(InstallationCatalogSyncContract::class, PedidosWebInstallationCatalogSync::class);
