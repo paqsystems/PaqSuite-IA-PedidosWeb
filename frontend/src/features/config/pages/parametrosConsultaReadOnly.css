@@ -1,0 +1,8 @@
+/* CC #33 — ocultar edición ABM GEN en consulta PedidosWeb (sin prop readOnly en SDK). */
+.pqParametrosConsultaReadOnly .dx-datagrid .dx-command-edit {
+  display: none !important;
+}
+
+.pqParametrosConsultaReadOnly .dx-datagrid .dx-command-edit.dx-cell-focus-disabled {
+  display: none !important;
+}

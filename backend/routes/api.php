@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\ChatAssistant\ChatAssistantConfigurationControll
 use App\Http\Controllers\Api\V1\ChatAssistant\ChatAssistantMessageController;
 use App\Http\Controllers\Api\V1\ChatAssistant\ChatAssistantProviderCatalogController;
 use App\Http\Controllers\Api\V1\Config\ParametrosController;
+use App\Http\Controllers\Api\V1\GenParametrosController;
 use App\Http\Controllers\Api\V1\ExcelImport\ExcelImportHistoryController;
 use App\Http\Controllers\Api\V1\ExcelImport\ExcelImportLotController;
 use App\Http\Controllers\Api\V1\ExcelImport\ExcelImportProcessController;
@@ -110,6 +111,8 @@ Route::prefix('v1')->group(function (): void {
                 ->name('api.v1.config.parametros-carga');
             Route::get('/config/parametros', [ParametrosController::class, 'index'])
                 ->name('api.v1.config.parametros');
+            Route::get('/parametros', [GenParametrosController::class, 'index'])
+                ->name('api.v1.parametros.index');
             Route::get('/articulos', [ArticuloController::class, 'index'])
                 ->name('api.v1.articulos.index');
             Route::get('/clientes', [VisibilityDataController::class, 'clients'])

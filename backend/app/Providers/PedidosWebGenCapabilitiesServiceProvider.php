@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Repositories\Gen\Emissions\ConfigFallbackEmissionRepository;
+use App\Repositories\Sp\PedidosWebSpCaller;
+use App\Repositories\Sp\PedidosWebSpParametroRepository;
 use App\Repositories\Gen\Emissions\FakePdfArtifactFactory;
 use App\Services\Emissions\EmissionDxReportingEngineFactory;
 use App\Repositories\Gen\Emissions\FileEmissionArtifactStorage;
@@ -71,6 +73,7 @@ use PaqSuite\LaravelCore\Tasks\TaskMailNotifier;
 use PaqSuite\LaravelCore\Tasks\TaskProcessRegistry;
 use PaqSuite\LaravelCore\Security\EmpresaAdminRepository;
 use PaqSuite\LaravelCore\Security\StoredProcedureEmpresaAdminRepository;
+use PaqSuite\LaravelCore\Parametros\Contracts\ParametroRepository;
 use PaqSuite\LaravelCore\Tenancy\MenuProcedimientoChecker;
 
 /**
@@ -84,6 +87,8 @@ final class PedidosWebGenCapabilitiesServiceProvider extends ServiceProvider
             EmpresaAdminRepository::class,
             static fn (): StoredProcedureEmpresaAdminRepository => new StoredProcedureEmpresaAdminRepository(null),
         );
+        $this->app->singleton(PedidosWebSpCaller::class);
+        $this->app->singleton(ParametroRepository::class, PedidosWebSpParametroRepository::class);
         $this->app->singleton(PedidosWebSdkSqlDeployer::class);
         $this->app->singleton(InstallationCatalogSyncContract::class, PedidosWebInstallationCatalogSync::class);
 

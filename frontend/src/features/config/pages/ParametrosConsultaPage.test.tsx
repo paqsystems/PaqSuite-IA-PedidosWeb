@@ -2,21 +2,29 @@ import { act, type ReactElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 
-const capturedColumns: Array<{ dataField?: string; alignment?: string; cssClass?: string }> = [];
-
-vi.mock('devextreme-react/data-grid', () => ({
-  Column: (props: { dataField?: string; alignment?: string; cssClass?: string }) => {
-    capturedColumns.push(props);
-    return null;
-  },
-}));
-
-vi.mock('../../consultas/components/ConsultaGridPage', () => ({
-  ConsultaGridPage: ({ columns }: { columns: ReactElement }) => columns,
+vi.mock('@paqsuite/react-core', () => ({
+  ParametrosGeneralesPage: ({
+    programa,
+    testId,
+  }: {
+    programa: string;
+    testId?: string;
+  }) => (
+    <div data-testid={testId} data-programa={programa} className="mockParametrosSdk" />
+  ),
+  isNativeApp: () => false,
 }));
 
 vi.mock('../api/parametrosConsultaApi', () => ({
   fetchParametrosConsulta: vi.fn().mockResolvedValue({ items: [] }),
+}));
+
+vi.mock('../../auth/authStorage', () => ({
+  getStoredToken: () => 'token-test',
+}));
+
+vi.mock('../../../shared/mobile/mobileRuntime', () => ({
+  getActiveTenantSync: () => 'DEMO',
 }));
 
 import { ParametrosConsultaPage } from './ParametrosConsultaPage';
@@ -31,6 +39,7 @@ function renderPage() {
   });
 
   return {
+    container,
     unmount: () => {
       act(() => {
         root.unmount();
@@ -42,16 +51,18 @@ function renderPage() {
 
 describe('ParametrosConsultaPage', () => {
   beforeEach(() => {
-    capturedColumns.length = 0;
+    vi.clearAllMocks();
   });
 
-  it('centra la columna Valor', () => {
+  it('monta ParametrosGeneralesPage con programa PedidosWeb y shell read-only', () => {
     const mounted = renderPage();
+    const shell = mounted.container.querySelector('[data-testid="page-parametros-consulta"]');
 
-    const valorColumn = capturedColumns.find((column) => column.dataField === 'valorMostrado');
+    expect(shell).not.toBeNull();
+    expect(shell?.classList.contains('pqParametrosConsultaReadOnly')).toBe(true);
 
-    expect(valorColumn?.alignment).toBe('center');
-    expect(valorColumn?.cssClass).toBe('parametrosConsultaPage__valorColumn');
+    const sdk = mounted.container.querySelector('.mockParametrosSdk');
+    expect(sdk?.getAttribute('data-programa')).toBe('PedidosWeb');
 
     mounted.unmount();
   });

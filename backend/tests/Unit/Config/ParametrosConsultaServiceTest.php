@@ -3,18 +3,23 @@
 namespace Tests\Unit\Config;
 
 use App\Services\Config\ParametrosConsultaService;
+use PaqSuite\LaravelCore\Parametros\Contracts\ParametroRepository;
+use PaqSuite\LaravelCore\Parametros\ParametroService;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class ParametrosConsultaServiceTest extends TestCase
 {
     #[Test]
-    public function listarPorProgramaReturnsEmptyWhenTableMissing(): void
+    public function listarPorProgramaReturnsEmptyWhenRepositoryEmpty(): void
     {
-        config()->set('database.default', 'sqlite');
-        config()->set('database.connections.sqlite.database', ':memory:');
+        $repository = $this->createMock(ParametroRepository::class);
+        $repository->method('listByPrograma')->willReturn([]);
 
-        $service = new ParametrosConsultaService();
+        $parametroService = $this->createMock(ParametroService::class);
+        $parametroService->method('list')->willReturn([]);
+
+        $service = new ParametrosConsultaService($parametroService, $repository);
         $resultado = $service->listarPorPrograma('PedidosWeb');
 
         $this->assertSame([], $resultado['items']);

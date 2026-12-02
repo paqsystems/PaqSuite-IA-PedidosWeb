@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use App\Services\Config\ParametrosConsultaService;
 use App\Services\PedidosWeb\CabeceraInicialService;
 use App\Services\PedidosWeb\CalculoTotalesService;
 use App\Services\PedidosWeb\ComprobanteCopiaService;
@@ -38,7 +37,6 @@ final class PedidosWebServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(PedidosWebParameterService::class);
-        $this->app->singleton(ParametrosConsultaService::class);
         $this->app->singleton(CabeceraInicialService::class);
         $this->app->singleton(ParametrosCargaService::class);
         $this->app->singleton(CalculoTotalesService::class);

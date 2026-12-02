@@ -22,6 +22,10 @@ final class ParametrosConsultaFeatureTest extends TestCase
         $this->getJson('/api/v1/config/parametros?programa=PedidosWeb', $this->tenantHeaders())
             ->assertUnauthorized()
             ->assertJsonPath('respuesta', 'auth.unauthenticated');
+
+        $this->getJson('/api/v1/parametros?programa=PedidosWeb', $this->tenantHeaders())
+            ->assertUnauthorized()
+            ->assertJsonPath('respuesta', 'auth.unauthenticated');
     }
 
     #[Test]

@@ -51,8 +51,8 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 37 | 01/12/2026 | **Pendiente** | Seguridad: edición de empresas, roles/permisos y retiro de Apariencias del menú Avatar · [CC #37](#control-de-calidad-37) |
 | 36 | 01/12/2026 | **Pendiente** | Cableado SDK del asistente IA y preferencias LLM · [CC #36](#control-de-calidad-36) |
 | 35 | 01/12/2026 | **Pendiente** | Cableado SDK del proceso de tareas programadas · [CC #35](#control-de-calidad-35) |
-| 34 | 01/12/2026 | **Pendiente** | Cableado SDK del diseñador de reportes · [CC #34](#control-de-calidad-34) |
-| 33 | 01/12/2026 | **Pendiente** | Cableado SDK de la consulta de parámetros · [CC #33](#control-de-calidad-33) |
+| 34 | 01/12/2026 | **Verificando** (F1/F 02/12/2026 — pendiente smoke manual) | Cableado SDK del diseñador de reportes · [CC #34](#control-de-calidad-34) |
+| 33 | 01/12/2026 | **Verificando** (F1/F 02/12/2026 — pendiente smoke manual) | Cableado SDK de la consulta de parámetros · [CC #33](#control-de-calidad-33) |
 | 32 | 01/12/2026 | **Verificando** (F1/F 02/12/2026 — pendiente smoke manual) | Smart Capture de carga de pedidos debe usar el SDK · [CC #32](#control-de-calidad-32) |
 | 31 | 01/12/2026 | **Verificando** (F1/F 01/12/2026 — pendiente smoke manual) | Carga de pedidos: grillas deben usar el SDK · [CC #31](#control-de-calidad-31) |
 | 30 | 01/12/2026 | **Verificando** (F1/F 01/12/2026 — pendiente smoke manual) | Informes: grillas, pivots, plantillas y Excel deben usar el SDK · [CC #30](#control-de-calidad-30) |
@@ -248,7 +248,7 @@ Revisar que el proceso completo de **Tareas programadas** —procesos, definicio
 |-------|--------|
 | **Fecha** | 01/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Pendiente** |
+| **Estado** | **Verificando** (F1/F 02/12/2026 — pendiente smoke manual) |
 | **Tipo** | Adopción SDK — **GEN-15** |
 | **Origen** | Revisión solicitada del diseñador de reportes de PedidosWeb |
 | **Antecedente** | [CC #19](#control-de-calidad-19) (diseñador de reportes e informes) |
@@ -269,7 +269,14 @@ Verificar que el **diseñador de reportes** esté montado mediante el export del
 
 ### Derivación SDD
 
-**Pendiente** — hito registrado sin Jira. La Parte G debe confirmar el estado vigente de GEN-15 antes de derivar implementación.
+**Parte G/A1/B/B1/C/C1 cerradas** — 02/12/2026. Derivados:
+[SPEC-101-31-cc34-emission-designer-sdk-update](../05-open-spec/updates/101-PedidosWeb/SPEC-101-31-cc34-emission-designer-sdk-update.md),
+[HU-101-069-cc34-emission-designer-sdk-update](../03-historias-usuario/updates/101-PedidosWeb/HU-101-069-cc34-emission-designer-sdk-update.md) y
+[TR-SPEC-101-31-cc34-emission-designer-sdk-update](../04-tareas/updates/101-PedidosWeb/TR-SPEC-101-31-cc34-emission-designer-sdk-update.md).
+Evidencia: [D](../04-tareas/101-PedidosWeb/D-CC-PQ-34-emission-designer-sdk.md),
+[E](../04-tareas/101-PedidosWeb/E-CC-PQ-34-tests.md),
+[F1](../04-tareas/101-PedidosWeb/F1-CC-PQ-34-verificacion-agente.md) y
+[F](../04-tareas/101-PedidosWeb/F-CC-PQ-34-verificacion.md). Smoke manual unificado con CC #30–#33.
 
 ---
 
@@ -281,13 +288,13 @@ Verificar que el **diseñador de reportes** esté montado mediante el export del
 |-------|--------|
 | **Fecha** | 01/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Pendiente** |
+| **Estado** | **Verificando** (F1/F 02/12/2026 — pendiente smoke manual) |
 | **Tipo** | Adopción SDK — **GEN-10** |
 | **Origen** | Revisión solicitada de la consulta de parámetros generales |
 | **Antecedente** | [CC #3](#control-de-calidad-3) (consulta de parámetros) y [CC #24](#control-de-calidad-24) |
 | **SoT** | `ParametrosGeneralesPage` del SDK, GEN-10 y contrato de parámetros por SP |
 | **Comando G (futuro)** | `Corrige el cableado SDK de consulta de parámetros del 01/12/2026 de PQ` |
-| **Jira** | Epic [PIAPEDWEB-76](https://paqsystems.atlassian.net/browse/PIAPEDWEB-76) — A0 01/12/2026 |
+| **Jira** | Epic [PIAPEDWEB-76](https://paqsystems.atlassian.net/browse/PIAPEDWEB-76) — A0 01/12/2026 · [SPEC-101-30](../05-open-spec/updates/101-PedidosWeb/SPEC-101-30-cc33-parametros-sdk-update.md) |
 
 ### Alcance solicitado
 
@@ -302,7 +309,14 @@ Verificar que la **consulta de parámetros** utilice `ParametrosGeneralesPage` d
 
 ### Derivación SDD
 
-**Pendiente** — hito registrado sin Jira. Próximo circuito: Parte **G** → SPEC/HU/TR updates → **D/E/F**.
+**Parte G/A1/B/B1/C/C1 cerradas** — derivados:
+[SPEC-101-30-cc33-parametros-sdk-update](../05-open-spec/updates/101-PedidosWeb/SPEC-101-30-cc33-parametros-sdk-update.md),
+[HU-101-068-cc33-parametros-sdk-update](../03-historias-usuario/updates/101-PedidosWeb/HU-101-068-cc33-parametros-sdk-update.md) y
+[TR-SPEC-101-30-cc33-parametros-sdk-update](../04-tareas/updates/101-PedidosWeb/TR-SPEC-101-30-cc33-parametros-sdk-update.md).
+Evidencia: [D](../04-tareas/101-PedidosWeb/D-CC-PQ-33-parametros-sdk.md),
+[E](../04-tareas/101-PedidosWeb/E-CC-PQ-33-tests.md),
+[F1](../04-tareas/101-PedidosWeb/F1-CC-PQ-33-verificacion-agente.md) y
+[F](../04-tareas/101-PedidosWeb/F-CC-PQ-33-verificacion.md). Smoke manual unificado con CC #30–#32.
 
 ---
 
