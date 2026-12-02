@@ -1,6 +1,5 @@
 import { Navigate, NavLink, Outlet, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import {
-  ProcessPageLayout,
   TaskAutomationsMonitorPage,
   TaskDefinitionFormPage,
   TaskDefinitionsPage,
@@ -11,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { useGenTasksSdkProps } from './useGenTasksSdkProps';
 import { resolveTasksBackupBackend } from './resolveTasksBackupBackend';
 import { useTaskDefinitionEmpresaOptions } from './useTaskDefinitionEmpresaOptions';
+import { useTaskProcessSimulationMap } from './useTaskProcessSimulationMap';
 import './tareasProgramadasShell.css';
 
 const BASE = '/general/tareas-programadas';
@@ -19,44 +19,41 @@ function TareasProgramadasLayout() {
   const { t } = useTranslation();
 
   return (
-    <div data-testid="page-tareas-programadas">
-      <ProcessPageLayout
-        title={t('menu.tareasProgramadas')}
-        toolbar={
-          <nav className="pwTareasProgramadas__nav" aria-label={t('menu.tareasProgramadas')}>
-            <NavLink
-              to={`${BASE}/procesos`}
-              className="pwTareasProgramadas__tab"
-              data-testid="tareasProgramadas.tab.procesos"
-            >
-              {t('tareasProgramadas.tabs.procesos', { defaultValue: 'Procesos' })}
-            </NavLink>
-            <NavLink
-              to={`${BASE}/definiciones`}
-              className="pwTareasProgramadas__tab"
-              data-testid="tareasProgramadas.tab.definiciones"
-            >
-              {t('tareasProgramadas.tabs.definiciones', { defaultValue: 'Definiciones' })}
-            </NavLink>
-            <NavLink
-              to={`${BASE}/ejecuciones`}
-              className="pwTareasProgramadas__tab"
-              data-testid="tareasProgramadas.tab.ejecuciones"
-            >
-              {t('tareasProgramadas.tabs.ejecuciones', { defaultValue: 'Ejecuciones' })}
-            </NavLink>
-            <NavLink
-              to={`${BASE}/historial`}
-              className="pwTareasProgramadas__tab"
-              data-testid="tareasProgramadas.tab.historial"
-            >
-              {t('tareasProgramadas.tabs.historial', { defaultValue: 'Historial' })}
-            </NavLink>
-          </nav>
-        }
-      >
+    <div className="pwTareasProgramadas" data-testid="page-tareas-programadas">
+      <h1 className="pwTareasProgramadas__title">{t('menu.tareasProgramadas')}</h1>
+      <nav className="pwTareasProgramadas__nav" aria-label={t('menu.tareasProgramadas')}>
+        <NavLink
+          to={`${BASE}/procesos`}
+          className="pwTareasProgramadas__tab"
+          data-testid="tareasProgramadas.tab.procesos"
+        >
+          {t('tareasProgramadas.tabs.procesos')}
+        </NavLink>
+        <NavLink
+          to={`${BASE}/definiciones`}
+          className="pwTareasProgramadas__tab"
+          data-testid="tareasProgramadas.tab.definiciones"
+        >
+          {t('tareasProgramadas.tabs.definiciones')}
+        </NavLink>
+        <NavLink
+          to={`${BASE}/ejecuciones`}
+          className="pwTareasProgramadas__tab"
+          data-testid="tareasProgramadas.tab.ejecuciones"
+        >
+          {t('tareasProgramadas.tabs.ejecuciones')}
+        </NavLink>
+        <NavLink
+          to={`${BASE}/historial`}
+          className="pwTareasProgramadas__tab"
+          data-testid="tareasProgramadas.tab.historial"
+        >
+          {t('tareasProgramadas.tabs.historial')}
+        </NavLink>
+      </nav>
+      <div className="pwTareasProgramadas__body">
         <Outlet />
-      </ProcessPageLayout>
+      </div>
     </div>
   );
 }
@@ -78,6 +75,7 @@ function TareasProgramadasProcesosPage() {
 function TareasProgramadasDefinicionesPage() {
   const navigate = useNavigate();
   const sdk = useGenTasksSdkProps();
+  const supportsSimulationByProcessId = useTaskProcessSimulationMap(sdk.platform, sdk.accessToken);
 
   return (
     <div data-testid="tareasProgramadas.definiciones">
@@ -85,7 +83,7 @@ function TareasProgramadasDefinicionesPage() {
         t={sdk.t}
         platform={sdk.platform}
         accessToken={sdk.accessToken}
-        supportsSimulationByProcessId={{}}
+        supportsSimulationByProcessId={supportsSimulationByProcessId}
         onNew={() => navigate(`${BASE}/definiciones/nueva`)}
         onEdit={(id) => navigate(`${BASE}/definiciones/${id}/editar`)}
       />
@@ -121,10 +119,16 @@ function TareasProgramadasDefinicionFormPage() {
 
 function TareasProgramadasEjecucionesPage() {
   const sdk = useGenTasksSdkProps();
+  const supportsSimulationByProcessId = useTaskProcessSimulationMap(sdk.platform, sdk.accessToken);
 
   return (
-    <div data-testid="tareasProgramadas.ejecuciones.monitor">
-      <TaskAutomationsMonitorPage t={sdk.t} platform={sdk.platform} accessToken={sdk.accessToken} />
+    <div data-testid="tareasProgramadas.ejecuciones">
+      <TaskAutomationsMonitorPage
+        t={sdk.t}
+        platform={sdk.platform}
+        accessToken={sdk.accessToken}
+        supportsSimulationByProcessId={supportsSimulationByProcessId}
+      />
     </div>
   );
 }
