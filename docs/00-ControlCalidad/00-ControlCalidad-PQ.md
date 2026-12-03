@@ -47,7 +47,7 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 
 | # | Fecha | Estado | Resumen |
 |---|-------|--------|---------|
-| 38 | 01/12/2026 | **Pendiente** (A0 01/12/2026) | Importación Excel de carga de pedidos: adopción GEN-14 y compatibilidad de contrato · [CC #38](#control-de-calidad-38) · [PIAPEDWEB-77](https://paqsystems.atlassian.net/browse/PIAPEDWEB-77) |
+| 38 | 01/12/2026 | **Implementando** (oleada 1 GEN-14 carga individual 03/12/2026) | Importación Excel de carga de pedidos: adopción GEN-14 y compatibilidad de contrato · [CC #38](#control-de-calidad-38) · [PIAPEDWEB-77](https://paqsystems.atlassian.net/browse/PIAPEDWEB-77) |
 | 37 | 01/12/2026 | **Verificando** | Seguridad GEN-06/08 SDK + sin Apariencias en avatar · [CC #37](#control-de-calidad-37) |
 | 36 | 01/12/2026 | **Verificando** (E2E+Feature 02/12; smoke CA-36-04 pendiente) | Cableado SDK chat/LLM GEN-16/21 · [CC #36](#control-de-calidad-36) |
 | 35 | 01/12/2026 | **Verificando** (F1 3ª pasada 02/12 — E2E 9/9; **F** pend. smoke CA-35-04) | Cableado SDK del proceso de tareas programadas · [CC #35](#control-de-calidad-35) |
@@ -96,7 +96,7 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 |-------|--------|
 | **Fecha** | 01/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Pendiente** (A0 01/12/2026) |
+| **Estado** | **Implementando** (SPEC [SPEC-101-29](../05-open-spec/updates/101-PedidosWeb/SPEC-101-29-cc38-excel-import-sdk-update.md) · oleada 1 03/12/2026) |
 | **Tipo** | Adopción SDK — **GEN-14** |
 | **Origen** | Separación de la importación Excel del CC #31 por incompatibilidad de contrato |
 | **Antecedente** | [CC #31](#control-de-calidad-31) y [CC #14](#control-de-calidad-14) |
@@ -173,9 +173,14 @@ Quitar **Apariencias** del menú Avatar de PedidosWeb. La preferencia de aparien
 
 Ver `docs/06-operacion/adopcion-gen-06-seguridad-cc37.md`. Deploy: SP `pq_sp_admin_usuarios_*` vía `installation:update`.
 
+### Evidencia F1 / E
+
+- [F1 agente 2026-12-03](../04-tareas/101-PedidosWeb/F1-CC-PQ-37-verificacion-agente.md) — **Aprobado con observaciones** (smoke CA-37-06 pendiente).
+- [E tests 2026-12-03](../04-tareas/101-PedidosWeb/E-CC-PQ-37-tests.md) — Vitest admin **15/15**; `AdminSecurityFeatureTest` re-ejecutar con BD local.
+
 ### Derivación SDD
 
-**G/D/E** en curso; smoke **F** pendiente.
+**F1 + E (Vitest)** 2026-12-03; **F** humana y smoke **CA-37-06** pendientes.
 
 ---
 

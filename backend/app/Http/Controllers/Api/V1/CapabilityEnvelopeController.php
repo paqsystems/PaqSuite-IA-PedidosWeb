@@ -7,6 +7,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use PaqSuite\LaravelCore\ChatAssistant\ChatAssistantDomainException;
 use PaqSuite\LaravelCore\Http\Responses\ApiResponse;
+use PaqSuite\LaravelCore\ExcelImport\ExcelImportException;
 use PaqSuite\LaravelCore\Llm\LlmDomainException;
 
 abstract class CapabilityEnvelopeController extends Controller
@@ -29,6 +30,11 @@ abstract class CapabilityEnvelopeController extends Controller
                 $exception->respuesta,
                 $exception->httpStatus,
                 $exception->resultado,
+            ),
+            $exception instanceof ExcelImportException => ApiResponse::error(
+                $exception->errorCode,
+                $exception->messageKey,
+                $exception->httpStatus,
             ),
             default => throw $exception,
         };

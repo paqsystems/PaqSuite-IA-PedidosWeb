@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\ChatAssistant\ChatAssistantTurnsController;
 use App\Http\Controllers\Api\V1\Llm\LlmCredentialsController;
 use App\Http\Controllers\Api\V1\Config\ParametrosController;
 use App\Http\Controllers\Api\V1\GenParametrosController;
+use App\Http\Controllers\Api\V1\ExcelImport\ExcelImportGenController;
 use App\Http\Controllers\Api\V1\ExcelImport\ExcelImportHistoryController;
 use App\Http\Controllers\Api\V1\ExcelImport\ExcelImportLotController;
 use App\Http\Controllers\Api\V1\ExcelImport\ExcelImportProcessController;
@@ -176,6 +177,23 @@ Route::prefix('v1')->group(function (): void {
                 ->name('api.v1.tratativas.store');
 
             Route::prefix('excel-import')->group(function (): void {
+                Route::get('/processes/{codigo}/template', [ExcelImportGenController::class, 'template'])
+                    ->name('api.v1.excel-import.processes.template');
+                Route::post('/batches', [ExcelImportGenController::class, 'store'])
+                    ->name('api.v1.excel-import.batches.store');
+                Route::get('/batches/{batchId}', [ExcelImportGenController::class, 'show'])
+                    ->whereUuid('batchId')
+                    ->name('api.v1.excel-import.batches.show');
+                Route::get('/batches/{batchId}/errors', [ExcelImportGenController::class, 'errors'])
+                    ->whereUuid('batchId')
+                    ->name('api.v1.excel-import.batches.errors');
+                Route::get('/batches/{batchId}/errors/export', [ExcelImportGenController::class, 'exportErrors'])
+                    ->whereUuid('batchId')
+                    ->name('api.v1.excel-import.batches.errors.export');
+                Route::post('/batches/{batchId}/process', [ExcelImportGenController::class, 'process'])
+                    ->whereUuid('batchId')
+                    ->name('api.v1.excel-import.batches.process');
+
                 Route::get('/procesos/{codigoProceso}', [ExcelImportProcessController::class, 'show'])
                     ->name('api.v1.excel-import.procesos.show');
                 Route::get('/procesos/{codigoProceso}/plantilla', [ExcelImportProcessController::class, 'plantilla'])

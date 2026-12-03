@@ -39,12 +39,12 @@ final class AdminUsuariosGenController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        if ($request->has('page') || $request->has('page_size')) {
+        if ($request->has('page') || $request->has('page_size') || $request->has('search')) {
             return \App\Http\Responses\ApiResponse::success(
                 $this->adminPermisoService->lookupUsuarios(
                     $request->query('search') !== null ? (string) $request->query('search') : null,
                     (int) $request->query('page', 1),
-                    (int) $request->query('page_size', 20),
+                    (int) $request->query('page_size', $request->query('pageSize', 20)),
                 )
             );
         }

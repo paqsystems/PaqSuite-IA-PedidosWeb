@@ -15,6 +15,8 @@ i18n: `registerEmpresasAdminI18nResources`, `registerSecurityRolesI18nResources`
 
 - `GET/PUT /api/v1/admin/empresas` (+ `show`) — `EmpresasController` + `EmpresaThemeCatalog`
 - ABM usuarios GEN: `AdminUsuariosGenController` + `PedidosWebSpUserAdminRepository`
+- `GET /api/v1/admin/usuarios?search=` → lookup paginado (permisos SDK); listado ABM sin `search` → SP `listAll`
+- Binding **`ParametroStore`** → `DictionaryAuthParametroStore` (requerido por `PasswordPolicy` del controlador usuarios GEN)
 - Requiere SP `pq_sp_admin_usuarios_*` del framework en instalación (`installation:update` / manifest).
 
 ## Smoke

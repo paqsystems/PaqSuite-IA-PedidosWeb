@@ -3,6 +3,16 @@
 namespace App\Providers;
 
 use App\Repositories\Gen\Emissions\ConfigFallbackEmissionRepository;
+use App\Repositories\Sp\ExcelImport\PedidosWebSpExcelImportRepository;
+use App\Services\ExcelImport\ExcelCompatibleXlsxBinaryExporter;
+use App\Services\ExcelImport\Gen\PedidoIndividualGenExcelImportHandler;
+use App\Services\ExcelImport\Gen\PedidosWebExcelImportValidationOrchestrator;
+use App\Services\ExcelImport\Gen\PedidosWebGenBatchLotValidator;
+use App\Services\ExcelImport\Gen\PedidosWebGenExcelStructuralRowService;
+use App\Services\ExcelImport\PedidosWebExcelImportBinaryExporter;
+use App\Services\ExcelImport\NullExcelImportAuditPort;
+use App\Services\ExcelImport\NullExcelImportNotificationPort;
+use App\Services\ExcelImport\SyncNoopExcelImportTaskDispatcher;
 use App\Repositories\PedidosWebUserPreferencesRepository;
 use App\Repositories\Sp\PedidosWebSpCaller;
 use App\Repositories\Sp\PedidosWebSpLlmCredentialRepository;
@@ -75,6 +85,19 @@ use PaqSuite\LaravelCore\Tasks\TaskExecutionService;
 use PaqSuite\LaravelCore\Tasks\TaskExecutionServiceFactory;
 use PaqSuite\LaravelCore\Tasks\TaskMailNotifier;
 use PaqSuite\LaravelCore\Tasks\TaskProcessRegistry;
+use PaqSuite\LaravelCore\ExcelImport\Contracts\ExcelImportAuditPort;
+use PaqSuite\LaravelCore\ExcelImport\Contracts\ExcelImportBinaryExporter;
+use PaqSuite\LaravelCore\ExcelImport\Contracts\ExcelImportNotificationPort;
+use PaqSuite\LaravelCore\ExcelImport\Contracts\ExcelImportRepository;
+use PaqSuite\LaravelCore\ExcelImport\Contracts\ExcelImportTaskDispatcher;
+use PaqSuite\LaravelCore\ExcelImport\Contracts\ExcelWorkbookParser;
+use PaqSuite\LaravelCore\ExcelImport\ExcelImportAsyncThreshold;
+use PaqSuite\LaravelCore\ExcelImport\ExcelImportCapabilityGuard;
+use PaqSuite\LaravelCore\ExcelImport\ExcelImportHandlerRegistry;
+use PaqSuite\LaravelCore\ExcelImport\ExcelImportProcessOrchestrator;
+use PaqSuite\LaravelCore\ExcelImport\ExcelImportSettings;
+use PaqSuite\LaravelCore\ExcelImport\MinimalXlsxExcelImportBinaryExporter;
+use PaqSuite\LaravelCore\ExcelImport\ZipXmlExcelWorkbookParser;
 use PaqSuite\LaravelCore\ChatAssistant\ChatAssistantTurnService;
 use PaqSuite\LaravelCore\ChatAssistant\ChatAssistantTurnValidator;
 use PaqSuite\LaravelCore\ChatAssistant\Contracts\ChatCorpusProvider;
@@ -87,6 +110,8 @@ use PaqSuite\LaravelCore\Llm\Contracts\SecretCipher;
 use PaqSuite\LaravelCore\Llm\LaravelCryptSecretCipher;
 use PaqSuite\LaravelCore\Llm\LlmCredentialResolver;
 use PaqSuite\LaravelCore\Llm\LlmCredentialService;
+use PaqSuite\LaravelCore\Auth\DictionaryAuthParametroStore;
+use PaqSuite\LaravelCore\Auth\ParametroStore;
 use PaqSuite\LaravelCore\Security\EmpresaAdminRepository;
 use PaqSuite\LaravelCore\Security\StoredProcedureEmpresaAdminRepository;
 use PaqSuite\LaravelCore\Security\UserAdminRepository;
@@ -143,10 +168,36 @@ final class PedidosWebGenCapabilitiesServiceProvider extends ServiceProvider
         });
         $this->app->singleton(UserAdminRepository::class, PedidosWebSpUserAdminRepository::class);
         $this->app->singleton(ParametroRepository::class, PedidosWebSpParametroRepository::class);
+        $this->app->singleton(ParametroStore::class, function ($app) {
+            return new DictionaryAuthParametroStore($app->make(ParametroRepository::class));
+        });
         $this->app->singleton(PedidosWebSdkSqlDeployer::class);
         $this->app->singleton(InstallationCatalogSyncContract::class, PedidosWebInstallationCatalogSync::class);
 
         $this->app->singleton(MenuProcedimientoChecker::class, PedidosWebMenuProcedimientoChecker::class);
+
+        $this->app->singleton(PedidosWebSpExcelImportRepository::class);
+        $this->app->bind(ExcelImportRepository::class, PedidosWebSpExcelImportRepository::class);
+        $this->app->bind(ExcelWorkbookParser::class, ZipXmlExcelWorkbookParser::class);
+        $this->app->singleton(MinimalXlsxExcelImportBinaryExporter::class);
+        $this->app->singleton(PedidosWebGenExcelStructuralRowService::class);
+        $this->app->singleton(PedidosWebGenBatchLotValidator::class);
+        $this->app->bind(ExcelImportBinaryExporter::class, PedidosWebExcelImportBinaryExporter::class);
+        $this->app->bind(ExcelImportAuditPort::class, NullExcelImportAuditPort::class);
+        $this->app->bind(ExcelImportNotificationPort::class, NullExcelImportNotificationPort::class);
+        $this->app->bind(ExcelImportTaskDispatcher::class, SyncNoopExcelImportTaskDispatcher::class);
+        $this->app->singleton(ExcelImportSettings::class);
+        $this->app->singleton(ExcelImportCapabilityGuard::class);
+        $this->app->singleton(ExcelImportAsyncThreshold::class);
+        $this->app->singleton(PedidoIndividualGenExcelImportHandler::class);
+        $this->app->singleton(ExcelImportHandlerRegistry::class, function ($app) {
+            $registry = new ExcelImportHandlerRegistry();
+            $registry->register('PEDIDO_INDIVIDUAL', $app->make(PedidoIndividualGenExcelImportHandler::class));
+
+            return $registry;
+        });
+        $this->app->singleton(PedidosWebExcelImportValidationOrchestrator::class);
+        $this->app->singleton(ExcelImportProcessOrchestrator::class);
 
         $this->app->singleton(TaskProcessRegistry::class, function (): TaskProcessRegistry {
             $registry = new TaskProcessRegistry();
