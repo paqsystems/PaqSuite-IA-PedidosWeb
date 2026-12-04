@@ -108,7 +108,8 @@ final class BusinessAccessAuditScanner
             }
         }
 
-        if (str_contains($path, 'StoredProcedure') || str_contains($path, 'SpRepository')
+        if (str_contains($path, DIRECTORY_SEPARATOR.'Repositories'.DIRECTORY_SEPARATOR.'Sp'.DIRECTORY_SEPARATOR)
+            || str_contains($path, 'StoredProcedure') || str_contains($path, 'SpRepository')
             || str_contains($line, 'EXEC ')) {
             return 'spAdapter';
         }

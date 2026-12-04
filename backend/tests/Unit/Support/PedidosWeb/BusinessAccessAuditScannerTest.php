@@ -34,4 +34,17 @@ final class BusinessAccessAuditScannerTest extends TestCase
 
         self::assertNotEmpty($storedProcedureFindings);
     }
+
+    public function testLogIntegracionServiceNoLongerUsesEloquentQuery(): void
+    {
+        $findings = app(BusinessAccessAuditScanner::class)->scan(app_path());
+
+        $directAccess = array_filter(
+            $findings,
+            static fn (array $finding): bool => $finding['path'] === 'Services/PedidosWeb/LogIntegracionService.php'
+                && $finding['status'] === 'review',
+        );
+
+        self::assertSame([], array_values($directAccess));
+    }
 }

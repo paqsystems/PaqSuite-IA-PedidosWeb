@@ -335,6 +335,14 @@
             "path": "database/migrations/2026_11_11_100018_add_process_parameter_id_to_pq_task_definition_parameter.php",
             "checksum": "8e8a487631aa9e3f51477e5b6e00b922a9f0ad98e25d7bd68aa174b84e31b2a9",
             "dependsOn": []
+        },
+        {
+            "id": "pedidosweb-migration-2026_12_04_100000_deploy_pedidosweb_log_integracion_sp",
+            "kind": "migration",
+            "target": "dictionary",
+            "path": "database/migrations/2026_12_04_100000_deploy_pedidosweb_log_integracion_sp.php",
+            "checksum": "f1d3aef505b48c452341aa6a52e2fe68459d6d58f6e1e54c2526f5565a6d2d49",
+            "dependsOn": []
         }
     ]
 }

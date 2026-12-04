@@ -146,8 +146,9 @@ Feature: Acceso de negocio compatible con agente
 
 ## Referencias
 
-- [SPEC-101-27-cc29-acceso-sp-agente-update](../../../05-open-spec/updates/101-PedidosWeb/SPEC-101-27-cc29-acceso-sp-agente-update.md)
-- [TR-SPEC-101-27-cc29-acceso-sp-agente-update](../../../04-tareas/updates/101-PedidosWeb/TR-SPEC-101-27-cc29-acceso-sp-agente-update.md)
+- [SPEC-101-27](../../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) § CC #29
+- [TR-SPEC-101-27-cc29](../../04-tareas/101-PedidosWeb/TR-SPEC-101-27-cc29-acceso-sp-agente.md)
+- [D slice logs integración](../../04-tareas/101-PedidosWeb/D-CC-PQ-29-slice-log-integracion-sp.md)
 - [SPEC-101-03-repositories](../../../05-open-spec/101-PedidosWeb/SPEC-101-03-repositories.md)
 - [SPEC-101-04-services-pedidos](../../../05-open-spec/101-PedidosWeb/SPEC-101-04-services-pedidos.md)
 - Regla base de stored procedures y acceso por agente.

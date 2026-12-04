@@ -77,6 +77,16 @@ final class PedidosWebSpCaller
             };
         }
 
+        if (
+            Schema::hasTable('pq_pedidosweb_logs_integracion')
+            && in_array($procedure, ['pq_sp_pedidosweb_log_integracion_insert', 'pq_sp_pedidosweb_log_integracion_list'], true)
+        ) {
+            return match ($procedure) {
+                'pq_sp_pedidosweb_log_integracion_insert' => $this->sqliteLogIntegracionInsert($params),
+                'pq_sp_pedidosweb_log_integracion_list' => $this->sqliteLogIntegracionList($params),
+            };
+        }
+
         if (! Schema::hasTable('PQ_parametros_gral')) {
             return [];
         }
@@ -280,5 +290,70 @@ final class PedidosWebSpCaller
         ]);
 
         return [(object) ['active_llm_credential_id' => $normalizedId]];
+    }
+
+    /**
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    private function sqliteLogIntegracionInsert(array $params): array
+    {
+        $id = DB::table('pq_pedidosweb_logs_integracion')->insertGetId([
+            'fecha' => now(),
+            'tipo' => (string) $params['tipo'],
+            'severidad' => (string) $params['severidad'],
+            'origen' => (string) $params['origen'],
+            'mensaje' => (string) $params['mensaje'],
+            'payload' => $params['payload'] ?? null,
+            'procesado' => (bool) ($params['procesado'] ?? false),
+        ], 'id_log');
+
+        return [(object) ['id_log' => $id]];
+    }
+
+    /**
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    private function sqliteLogIntegracionList(array $params): array
+    {
+        $page = max(1, (int) ($params['page'] ?? 1));
+        $pageSize = min(100, max(1, (int) ($params['page_size'] ?? 20)));
+        $offset = ($page - 1) * $pageSize;
+
+        $query = DB::table('pq_pedidosweb_logs_integracion')->orderByDesc('fecha');
+
+        if (filled($params['fecha_desde'] ?? null)) {
+            $query->where('fecha', '>=', (string) $params['fecha_desde']);
+        }
+        if (filled($params['fecha_hasta'] ?? null)) {
+            $query->where('fecha', '<=', (string) $params['fecha_hasta']);
+        }
+        if (filled($params['tipo'] ?? null)) {
+            $query->where('tipo', (string) $params['tipo']);
+        }
+        if (filled($params['severidad'] ?? null)) {
+            $query->where('severidad', (string) $params['severidad']);
+        }
+        if (filled($params['origen'] ?? null)) {
+            $query->where('origen', 'like', '%'.trim((string) $params['origen']).'%');
+        }
+        if (($params['procesado'] ?? null) !== null && $params['procesado'] !== '') {
+            $query->where('procesado', (bool) $params['procesado']);
+        }
+
+        $total = (int) $query->count();
+        $rows = $query->offset($offset)->limit($pageSize)->get();
+
+        return $rows->map(static fn (object $row): object => (object) [
+            'total' => $total,
+            'id_log' => (int) $row->id_log,
+            'fecha' => $row->fecha,
+            'tipo' => (string) $row->tipo,
+            'severidad' => (string) $row->severidad,
+            'origen' => (string) $row->origen,
+            'mensaje' => (string) $row->mensaje,
+            'procesado' => (bool) $row->procesado,
+        ])->all();
     }
 }
