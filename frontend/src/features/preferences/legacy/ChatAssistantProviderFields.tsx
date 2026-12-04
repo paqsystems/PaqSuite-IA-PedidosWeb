@@ -1,6 +1,6 @@
 import TextBox from 'devextreme-react/text-box';
 import { useTranslation } from 'react-i18next';
-import type { ChatAssistantProviderCatalogItem } from '../../chatAssistant/model/providerCatalog';
+import type { ChatAssistantProviderCatalogItem } from '../../../chatAssistant/model/providerCatalog';
 
 type ChatAssistantProviderFieldsProps = {
   provider: ChatAssistantProviderCatalogItem | null;

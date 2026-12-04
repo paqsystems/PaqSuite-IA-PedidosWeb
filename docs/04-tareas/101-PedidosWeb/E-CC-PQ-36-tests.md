@@ -9,7 +9,7 @@ cd frontend
 npm test -- --run src/features/chatAssistant/ChatAssistantHostPage.test.tsx
 ```
 
-**Resultado:** 1 passed (`pedidoswebChatAssistantHost` + mock SDK).
+**Resultado:** 1 passed (`pedidoswebChatAssistantHost` + mock SDK). Re-ejecución 04/12/2026 OK junto con `pedidosWebEnsureActiveLlmCredential.test.ts` (2/2).
 
 ## PHPUnit GEN-16/21
 
@@ -37,7 +37,15 @@ npm run test:e2e -- tests/e2e/chat-assistant.spec.ts
 
 Helpers: `tests/e2e/helpers/chatAssistantMocks.ts`, `avatarMenu.ts` (`clickAvatarMenuChatAssistant` vía teclado para usos futuros).
 
-## Pendiente (no bloquea CA-36-04)
+## Cierre 04/12/2026 (Parte I CC #36)
 
-- OpenAPI paths `/llm-credentials` en host.
+| Ítem | Estado |
+|------|--------|
+| OpenAPI `/llm-credentials*` + `/chat-assistant/turns` | `OpenApiPathsLlmChat.php` + assert en `OpenApiDocumentationTest` |
+| Vitest ensure activa | `pedidosWebEnsureActiveLlmCredential.test.ts` |
+| Limpieza UI legacy preferencias | `frontend/src/features/preferences/legacy/` |
+
+## Pendiente (no bloquea CC)
+
 - E2E `LlmPreferencesPanel` en `/preferences` (opcional).
+- Bump SDK cuando exporte `ensureActiveLlmCredentialPreference` (sustituir shim host).

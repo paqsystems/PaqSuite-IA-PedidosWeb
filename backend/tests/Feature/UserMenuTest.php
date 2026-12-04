@@ -32,7 +32,14 @@ final class UserMenuTest extends TestCase
         $securityAdminEnabled = (bool) config('paqsuite_mvp.securityAdminEnabled');
         foreach (config('paqsuite_mvp.menuItems', []) as $menuItem) {
             $procedimiento = (string) $menuItem['procedimiento'];
-            if (! $securityAdminEnabled && in_array($procedimiento, ['grp_seguridad', 'pw_adminroles', 'pw_adminpermisos'], true)) {
+            if (
+                ! $securityAdminEnabled
+                && in_array(
+                    $procedimiento,
+                    ['grp_seguridad', 'pw_adminroles', 'pw_adminpermisos', 'pw_adminempresas', 'pw_adminusuarios'],
+                    true,
+                )
+            ) {
                 continue;
             }
 

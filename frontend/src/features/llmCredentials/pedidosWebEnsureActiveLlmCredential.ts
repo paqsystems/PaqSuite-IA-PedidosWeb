@@ -6,7 +6,10 @@ import {
   setActiveCredentialPreference,
 } from '@paqsuite/react-core';
 
-/** Marca la primera credencial habilitada como activa si aún no hay una válida (GEN-16). */
+/**
+ * Host shim — misma semántica que `ensureActiveLlmCredentialPreference` (Framework).
+ * Sustituir por el export del SDK cuando el pin incluya `ensureActiveLlmCredentialPreference` (CC #36).
+ */
 export async function pedidosWebEnsureActiveLlmCredential(): Promise<void> {
   const [listResult, prefResult] = await Promise.all([
     listLlmCredentials(),

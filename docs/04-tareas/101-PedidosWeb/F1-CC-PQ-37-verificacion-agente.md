@@ -92,8 +92,8 @@ Ninguno que impida smoke en entorno con `ADMIN_SECURITY_UI_ENABLED` y SP despleg
 ## Pendientes
 
 - [x] **CA-37-06** smoke manual — **OK** 04/12/2026.
-- [ ] Parte **E**: arreglar `adminSecurityMenu.test.ts` + ejecutar `AdminSecurityFeatureTest`.
-- [ ] Parte **I** / PQ **Finalizado** según política del equipo (smoke cerrado).
+- [x] Parte **E**: `adminSecurityMenu.test.ts` + `AdminSecurityFeatureTest` — re-ejecución 04/12/2026 (ver [E-CC-PQ-37-tests.md](./E-CC-PQ-37-tests.md)).
+- [x] Parte **I** / PQ **Finalizado** — [I-CC-PQ-36-37](./I-CC-PQ-36-37-cierre-formal.md) 04/12/2026.
 
 ## Recomendación final
 

@@ -16,6 +16,8 @@ Los endpoints legacy `/chat-assistant/me/configurations*` y `/chat-assistant/mes
 - `/chat-assistant` → `ChatAssistantPage` SDK + turno `POST /api/v1/chat-assistant/turns`.
 - Avatar → chat (ruta existente).
 
+Tras guardar credenciales, el host llama `pedidosWebEnsureActiveLlmCredential` (misma semántica que `ensureActiveLlmCredentialPreference` del Framework hasta bump del pin SDK). UI legacy pre-GEN-16: `frontend/src/features/preferences/legacy/`. OpenAPI: `backend/app/OpenApi/OpenApiPathsLlmChat.php`.
+
 ## `.env`
 
 - `PAQSUITE_CHAT_LLM_TIMEOUT_SECONDS` (default 60).

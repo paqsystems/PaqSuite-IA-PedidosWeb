@@ -1,13 +1,13 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import TextBox from 'devextreme-react/text-box';
-import { SelectBoxDx } from '../../../shared/ui/controls/SelectBoxDx';
-import { isDevExtremeUserChange } from '../../../shared/ui/devextremeUserChange';
+import { SelectBoxDx } from '../../../../shared/ui/controls/SelectBoxDx';
+import { isDevExtremeUserChange } from '../../../../shared/ui/devextremeUserChange';
 import {
   findProviderCatalogItem,
   resolveProviderSuggestedModels,
   type ChatAssistantProviderCatalogItem,
-} from '../../chatAssistant/model/providerCatalog';
+} from '../../../chatAssistant/model/providerCatalog';
 import './ChatAssistantModelSelect.css';
 
 type ChatAssistantModelSelectProps = {

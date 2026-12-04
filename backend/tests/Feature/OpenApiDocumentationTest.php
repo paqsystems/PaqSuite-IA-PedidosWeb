@@ -52,6 +52,9 @@ final class OpenApiDocumentationTest extends TestCase
         $this->assertArrayHasKey('put', $spec['paths']['/api/v1/chat-assistant/me/configuration']);
         $this->assertArrayHasKey('/api/v1/chat-assistant/me/configuration/status', $spec['paths']);
         $this->assertArrayHasKey('/api/v1/chat-assistant/messages', $spec['paths']);
+        $this->assertArrayHasKey('/api/v1/llm-credentials', $spec['paths']);
+        $this->assertArrayHasKey('/api/v1/llm-credentials/active', $spec['paths']);
+        $this->assertArrayHasKey('/api/v1/chat-assistant/turns', $spec['paths']);
     }
 
     public function testGeneratedSpecIncludesPedidosWebPaths(): void

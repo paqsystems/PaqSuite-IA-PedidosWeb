@@ -13,6 +13,7 @@ export function RolesAdminPage() {
         <SecurityRolesPage
           accessToken={sdk.accessToken}
           platform={sdk.platform}
+          i18nNamespace={sdk.i18nNamespace}
           t={sdk.t}
           onNavigateToAtributos={(rolId) => navigate(`/admin/roles/${rolId}/atributos`)}
         />

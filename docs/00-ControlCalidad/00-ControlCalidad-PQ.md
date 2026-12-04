@@ -48,8 +48,8 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | # | Fecha | Estado | Resumen |
 |---|-------|--------|---------|
 | 38 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026 — oleada 1 PEDIDO_INDIVIDUAL) | Importación Excel GEN-14 en carga · [CC #38](#control-de-calidad-38) · [PIAPEDWEB-77](https://paqsystems.atlassian.net/browse/PIAPEDWEB-77) |
-| 37 | 01/12/2026 | **Verificando** (smoke **CA-37-06 OK** 04/12/2026) | Seguridad GEN-06/08 SDK + sin Apariencias en avatar · [CC #37](#control-de-calidad-37) |
-| 36 | 01/12/2026 | **Verificando** (smoke **CA-36-04 OK** 04/12/2026) | Cableado SDK chat/LLM GEN-16/21 · [CC #36](#control-de-calidad-36) |
+| 37 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Seguridad GEN-06/08 SDK + sin Apariencias en avatar · [CC #37](#control-de-calidad-37) |
+| 36 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Cableado SDK chat/LLM GEN-16/21 · [CC #36](#control-de-calidad-36) |
 | 35 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Cableado SDK del proceso de tareas programadas · [CC #35](#control-de-calidad-35) |
 | 34 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Cableado SDK del diseñador de reportes · [CC #34](#control-de-calidad-34) |
 | 33 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Cableado SDK de la consulta de parámetros · [CC #33](#control-de-calidad-33) |
@@ -144,7 +144,7 @@ un remapeo oculto en el host.
 |-------|--------|
 | **Fecha** | 01/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Verificando** |
+| **Estado** | **Finalizado** (Parte I 04/12/2026) |
 | **Tipo** | Seguridad / adopción SDK — **GEN-06** / **GEN-08** |
 | **Origen** | Revisión solicitada de los procesos de seguridad de PedidosWeb contra el cableado vigente en Partes de Atención |
 | **Antecedente** | [CC #28](#control-de-calidad-28) (shell y Avatar); [CC #24](#control-de-calidad-24) (convergencia host/SDK) |
@@ -186,7 +186,7 @@ Ver `docs/06-operacion/adopcion-gen-06-seguridad-cc37.md`. Deploy: SP `pq_sp_adm
 
 ### Derivación SDD
 
-**F1 + E (Vitest)** 2026-12-03; smoke **CA-37-06 OK** 04/12/2026; **F** humana / Parte I según política del equipo.
+**F1 + E** 2026-12-03 / re-ejecución E 04/12/2026; smoke **CA-37-06 OK** 04/12/2026; [Parte I](../04-tareas/101-PedidosWeb/I-CC-PQ-36-37-cierre-formal.md) **04/12/2026**.
 
 ---
 
@@ -198,7 +198,7 @@ Ver `docs/06-operacion/adopcion-gen-06-seguridad-cc37.md`. Deploy: SP `pq_sp_adm
 |-------|--------|
 | **Fecha** | 01/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Verificando** — F1 agente doble pasada 02/12/2026 ([comparativa](../04-tareas/101-PedidosWeb/F1-CC-PQ-36-comparativa-pasadas.md)); smoke **CA-36-04 OK** 04/12/2026 |
+| **Estado** | **Finalizado** (Parte I 04/12/2026) — F1 doble pasada 02/12/2026; smoke **CA-36-04 OK** 04/12/2026 |
 | **Tipo** | Adopción SDK — **GEN-16** / **GEN-21** |
 | **Origen** | Revisión solicitada del asistente IA y de la configuración de proveedores LLM en carga de pedidos |
 | **Antecedente** | [CC #14](#control-de-calidad-14) (asistente IA en carga); [CC #24](#control-de-calidad-24) (convergencia host/SDK) |
@@ -213,7 +213,7 @@ Verificar que el **asistente IA** y la pantalla de **preferencias de LLM** esté
 ### Criterios de aceptación preliminares
 
 - [x] **CA-36-01** Chat global SDK + `turns` — *cableado verificado F1; E2E/testids legacy pendientes; carga/CC #32 en tabla legacy*.
-- [x] **CA-36-02** `LlmPreferencesPanel` página + modal — *cableado OK; `ChatAssistantSettingsSection` huérfano; Vitest host roto*.
+- [x] **CA-36-02** `LlmPreferencesPanel` página + modal — *cableado OK; UI legacy en `preferences/legacy/`; Vitest OK 04/12/2026*.
 - [x] **CA-36-03** `pq_llm_credentials` + SP + controller — *artefactos OK; sin Feature tests ni OpenAPI paths en host*.
 - [x] **CA-36-04** Smoke manual BYOK vía **panel SDK** (`adopcion-gen-16-21-chat-llm-cc36.md`) — *OK 04/12/2026 · [planilla](../06-operacion/planilla-smoke-manual-cc30-38.md) §8*.
 
@@ -228,7 +228,7 @@ FE: rutas `/chat-assistant`, `/preferences` montan SDK. BE: rutas canónicas par
 
 ### Derivación SDD
 
-**G/D/E** en curso; smoke batch #30–#38 **OK** 04/12/2026; residuales tests/OpenAPI según F1.
+**G/D/E/F1** cerrados; smoke **CA-36-04 OK** 04/12/2026; [Parte I](../04-tareas/101-PedidosWeb/I-CC-PQ-36-37-cierre-formal.md) **04/12/2026**. Residual: corpus chat; bump SDK `ensureActiveLlmCredentialPreference`; API legacy carga.
 
 ---
 

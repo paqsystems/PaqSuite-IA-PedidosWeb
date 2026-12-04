@@ -5,41 +5,41 @@ import Popup from 'devextreme-react/popup';
 import SelectBox from 'devextreme-react/select-box';
 import DataGrid, { Column, Selection } from 'devextreme-react/data-grid';
 import { custom } from 'devextreme/ui/dialog';
-import type { AdminRoleLookupItem, AdminUsuarioLookupItem } from './permisosAdminApi';
+import type { AdminRoleLookupItem, AdminUsuarioLookupItem } from '../permisos/permisosAdminApi';
 
-type PermisoBulkByUserModalProps = {
+type PermisoBulkByRoleModalProps = {
   visible: boolean;
   usuarios: AdminUsuarioLookupItem[];
   roles: AdminRoleLookupItem[];
   isSaving: boolean;
   onClose: () => void;
-  onConfirm: (payload: { anchorId: number; rolIds: number[] }) => Promise<void>;
+  onConfirm: (payload: { anchorId: number; usuarioIds: number[] }) => Promise<void>;
 };
 
-function formatUsuarioOption(item: AdminUsuarioLookupItem | null): string {
+function formatRolOption(item: AdminRoleLookupItem | null): string {
   if (!item) {
     return '';
   }
 
-  return `${item.codigo} - ${item.nameUser}`;
+  return item.nombreRol;
 }
 
-export function PermisoBulkByUserModal({
+export function PermisoBulkByRoleModal({
   visible,
   usuarios,
   roles,
   isSaving,
   onClose,
   onConfirm,
-}: PermisoBulkByUserModalProps) {
+}: PermisoBulkByRoleModalProps) {
   const { t } = useTranslation();
   const [anchorId, setAnchorId] = useState<number | null>(null);
-  const [selectedRolIds, setSelectedRolIds] = useState<number[]>([]);
+  const [selectedUsuarioIds, setSelectedUsuarioIds] = useState<number[]>([]);
   const [validationKey, setValidationKey] = useState<string | null>(null);
 
   const resetState = () => {
     setAnchorId(null);
-    setSelectedRolIds([]);
+    setSelectedUsuarioIds([]);
     setValidationKey(null);
   };
 
@@ -49,7 +49,7 @@ export function PermisoBulkByUserModal({
       return;
     }
 
-    if (selectedRolIds.length === 0) {
+    if (selectedUsuarioIds.length === 0) {
       setValidationKey('admin.permisos.bulk.validationSinCombinaciones');
       return;
     }
@@ -59,7 +59,7 @@ export function PermisoBulkByUserModal({
     const confirmed = await new Promise<boolean>((resolve) => {
       const dialog = custom({
         title: t('common.confirm'),
-        messageHtml: t('admin.permisos.bulk.confirm', { count: selectedRolIds.length }),
+        messageHtml: t('admin.permisos.bulk.confirm', { count: selectedUsuarioIds.length }),
         showTitle: true,
         dragEnabled: false,
         buttons: [
@@ -83,7 +83,7 @@ export function PermisoBulkByUserModal({
       return;
     }
 
-    await onConfirm({ anchorId, rolIds: selectedRolIds });
+    await onConfirm({ anchorId, usuarioIds: selectedUsuarioIds });
     resetState();
   };
 
@@ -92,7 +92,7 @@ export function PermisoBulkByUserModal({
       return null;
     }
 
-    return t(validationKey, { field: t('admin.permisos.usuario') });
+    return t(validationKey, { field: t('admin.permisos.rol') });
   }, [t, validationKey]);
 
   return (
@@ -105,40 +105,43 @@ export function PermisoBulkByUserModal({
         }
       }}
       showTitle
-      title={t('admin.permisos.bulk.byUser')}
+      title={t('admin.permisos.bulk.byRole')}
       width="min(720px, 96vw)"
       height="auto"
       maxHeight="90vh"
-      wrapperAttr={{ 'data-testid': 'permisos.bulk.modal.byUser', class: 'permisosBulkModal' }}
+      wrapperAttr={{ 'data-testid': 'permisos.bulk.modal.byRole', class: 'permisosBulkModal' }}
     >
       <SelectBox
-        dataSource={usuarios}
+        dataSource={roles}
         value={anchorId}
         valueExpr="id"
-        displayExpr={formatUsuarioOption}
+        displayExpr={formatRolOption}
         searchEnabled
         showClearButton
-        label={t('admin.permisos.usuario')}
-        elementAttr={{ 'data-testid': 'permisos.bulk.anchor.usuario' }}
+        label={t('admin.permisos.rol')}
+        elementAttr={{ 'data-testid': 'permisos.bulk.anchor.rol' }}
         onValueChanged={(event) => {
           setAnchorId(typeof event.value === 'number' ? event.value : null);
         }}
       />
 
       <DataGrid
-        dataSource={roles}
+        dataSource={usuarios}
         keyExpr="id"
         showBorders
         height={320}
-        selectedRowKeys={selectedRolIds}
+        selectedRowKeys={selectedUsuarioIds}
         onSelectionChanged={(event) => {
-          setSelectedRolIds((event.selectedRowKeys as number[]) ?? []);
+          setSelectedUsuarioIds((event.selectedRowKeys as number[]) ?? []);
         }}
-        elementAttr={{ 'data-testid': 'permisos.bulk.grid.roles' }}
+        elementAttr={{ 'data-testid': 'permisos.bulk.grid.usuarios' }}
       >
         <Selection mode="multiple" showCheckBoxesMode="always" />
-        <Column dataField="nombreRol" caption={t('admin.permisos.rol')} />
-        <Column dataField="descripcionRol" caption={t('admin.roles.descripcion')} />
+        <Column
+          dataField="codigo"
+          caption={t('admin.permisos.usuario')}
+          calculateCellValue={(row: AdminUsuarioLookupItem) => `${row.codigo} - ${row.nameUser}`}
+        />
       </DataGrid>
 
       {validationMessage ? (

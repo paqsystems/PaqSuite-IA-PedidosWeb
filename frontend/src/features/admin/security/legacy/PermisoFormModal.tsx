@@ -2,9 +2,9 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import SelectBox from 'devextreme-react/select-box';
 import TextBox from 'devextreme-react/text-box';
-import { AbmFormPopup } from '../../../../shared/ui/abm';
-import type { AbmModalMode } from '../../../../shared/ui/abm';
-import type { AdminPermisoItem, AdminRoleLookupItem, AdminUsuarioLookupItem } from './permisosAdminApi';
+import { AbmFormPopup } from '../../../../../shared/ui/abm';
+import type { AbmModalMode } from '../../../../../shared/ui/abm';
+import type { AdminPermisoItem, AdminRoleLookupItem, AdminUsuarioLookupItem } from '../permisos/permisosAdminApi';
 
 export type PermisoFormState = {
   idUsuario: number | null;

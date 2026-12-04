@@ -24,10 +24,15 @@ final class MenusMvpSeeder extends Seeder
 
             $nextId = ((int) PqMenu::query()->max('id')) + 1;
 
+            $menuKey = (string) ($menuItem['menuKey'] ?? $menuItem['procedimiento']);
+            $labelKey = 'menu.'.$menuKey;
+
             PqMenu::query()->create([
                 'id' => $nextId,
                 'procedimiento' => $menuItem['procedimiento'],
                 'text' => (string) $menuItem['text'],
+                'labelKey' => $labelKey,
+                'label_key' => $labelKey,
                 'orden' => $temporaryOrder++,
                 'enabled' => true,
                 'routeName' => $menuItem['routeName'] ?? null,
@@ -77,7 +82,11 @@ final class MenusMvpSeeder extends Seeder
                     $parentId = (int) $menuItem['idparent'];
                 }
 
+                $menuKey = (string) ($menuItem['menuKey'] ?? $menuItem['procedimiento']);
+                $labelKey = 'menu.'.$menuKey;
                 $menu->text = (string) $menuItem['text'];
+                $menu->labelKey = $labelKey;
+                $menu->label_key = $labelKey;
                 $menu->orden = (int) $menuItem['orden'];
                 $menu->enabled = true;
                 $menu->routeName = $menuItem['routeName'] ?? null;

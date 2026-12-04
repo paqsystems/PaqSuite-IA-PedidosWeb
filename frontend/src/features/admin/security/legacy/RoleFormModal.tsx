@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import CheckBox from 'devextreme-react/check-box';
 import TextBox from 'devextreme-react/text-box';
-import { AbmFormPopup } from '../../../../shared/ui/abm';
-import type { AbmModalMode } from '../../../../shared/ui/abm';
+import { AbmFormPopup } from '../../../../../shared/ui/abm';
+import type { AbmModalMode } from '../../../../../shared/ui/abm';
 
 export type RoleFormState = {
   nombreRol: string;

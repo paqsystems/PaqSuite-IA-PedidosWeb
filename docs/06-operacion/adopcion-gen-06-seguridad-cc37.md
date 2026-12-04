@@ -7,6 +7,7 @@
 - `/admin/permisos` → `PermisosAdminPage` (`tenancyMode="single"`)
 - `/admin/empresas` → `EmpresasAdminPage` (`tenancyMode="single"`, tema vía `applyDxTheme`)
 - `/admin/usuarios` → `UsuariosAdminPage`
+- Menú MVP (`paqsuite_mvp.menuItems`): `pw_adminempresas`, `pw_adminusuarios` bajo `grp_seguridad`; ocultos si `ADMIN_SECURITY_UI_ENABLED=false` (`AuthorizedMenuBuilder` + `adminSecurityMenu` FE).
 - Avatar: `showPreferences={false}` (sin entrada **Apariencias**)
 
 i18n: `registerEmpresasAdminI18nResources`, `registerSecurityRolesI18nResources`, `registerUsuariosAdminI18nResources`, `registerPermisosAdminI18nResources` en `frontend/src/features/i18n/i18n.ts` (namespace `translation`).

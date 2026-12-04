@@ -59,6 +59,8 @@ final class AuthorizedMenuBuilder
         $blockedProcedimientos = [
             'pw_adminroles',
             'pw_adminpermisos',
+            'pw_adminempresas',
+            'pw_adminusuarios',
             'seguridad_roles',
             'seguridad_permisos',
             'grp_seguridad',
@@ -76,6 +78,14 @@ final class AuthorizedMenuBuilder
             }
 
             if ($routeName === '/admin/permisos' || str_starts_with($routeName, '/admin/permisos/')) {
+                return false;
+            }
+
+            if ($routeName === '/admin/empresas' || str_starts_with($routeName, '/admin/empresas/')) {
+                return false;
+            }
+
+            if ($routeName === '/admin/usuarios' || str_starts_with($routeName, '/admin/usuarios/')) {
                 return false;
             }
 

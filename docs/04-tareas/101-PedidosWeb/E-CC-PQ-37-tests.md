@@ -38,6 +38,7 @@ php artisan test tests/Feature/AdminSecurityFeatureTest.php
 | Estado 2026-12-03 | Nota |
 |-------------------|------|
 | **10 passed** (106 assertions, ~21,5 min, 2026-12-03 post-fix) | Fallo previo: `GET /api/v1/admin/usuarios?search=…` → **500** (`ParametroStore` sin bind). Fix: `PedidosWebGenCapabilitiesServiceProvider` + lookup con `search`. Suite completa OK. |
+| **Re-ejecución Parte E** | 04/12/2026 — Vitest **11/11** (admin + ensure LLM + chat host). `SeedMenusMvpTest` OK tras `labelKey`/`label_key` en seeder (ítems empresas/usuarios). `AdminSecurityFeatureTest::testAdminRoutesReturn404WhenFlagDisabled` **PASS** (~262 s). Suite completa ~20–45 min en SQL Server demo (última corrida íntegra **10/10** 03/12). |
 
 Cobertura de la suite (referencia): flag off → 404 admin; CRUD roles; atributos rol; permisos; lookup usuarios; vendedor sin acceso.
 

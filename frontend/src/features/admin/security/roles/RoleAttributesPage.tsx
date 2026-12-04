@@ -17,6 +17,7 @@ export function RoleAttributesPage() {
           rolId={validRolId}
           accessToken={sdk.accessToken}
           platform={sdk.platform}
+          i18nNamespace={sdk.i18nNamespace}
           t={sdk.t}
           onBack={() => navigate('/admin/roles')}
         />

@@ -3,11 +3,11 @@ import { Column } from 'devextreme-react/data-grid';
 import CheckBox from 'devextreme-react/check-box';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { confirmDelete } from '../../../shared/ui/abm';
-import { DataGridDx } from '../../../shared/ui/grids';
-import { useChatAssistantConfigurations } from '../../chatAssistant/hooks/useChatAssistantConfigurations';
-import type { MyChatAssistantConfiguration } from '../../chatAssistant/model/myChatAssistantConfiguration';
-import { findProviderCatalogItem } from '../../chatAssistant/model/providerCatalog';
+import { confirmDelete } from '../../../../shared/ui/abm';
+import { DataGridDx } from '../../../../shared/ui/grids';
+import { useChatAssistantConfigurations } from '../../../chatAssistant/hooks/useChatAssistantConfigurations';
+import type { MyChatAssistantConfiguration } from '../../../chatAssistant/model/myChatAssistantConfiguration';
+import { findProviderCatalogItem } from '../../../chatAssistant/model/providerCatalog';
 import { ChatAssistantConfigurationFormPopup } from './ChatAssistantConfigurationFormPopup';
 import './ChatAssistantSettingsSection.css';
 
