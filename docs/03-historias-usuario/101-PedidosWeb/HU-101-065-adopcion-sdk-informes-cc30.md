@@ -1,13 +1,14 @@
-# HU-101-065-update CC #30 — Informes cableados al SDK
+# HU-101-065 — CC #30 Informes cableados al SDK
 
 Jira: [PIAPEDWEB-69](https://paqsystems.atlassian.net/browse/PIAPEDWEB-69)
 
 | Campo | Valor |
 |-------|--------|
-| **HU origen** | Nueva HU transversal derivada de [SPEC-101-27-cc30-informes-sdk-update](../../../05-open-spec/updates/101-PedidosWeb/SPEC-101-27-cc30-informes-sdk-update.md) |
+| **SPEC** | [SPEC-101-11-consultas-ui](../../05-open-spec/101-PedidosWeb/SPEC-101-11-consultas-ui.md) · [SPEC-101-27](../../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) |
 | **CC origen** | [Control de Calidad #30](../../../00-ControlCalidad/00-ControlCalidad-PQ.md#control-de-calidad-30) |
-| **Estado** | **En análisis A1** |
-| **TR relacionada** | [TR-SPEC-101-27-cc30-informes-sdk-update](../../../04-tareas/updates/101-PedidosWeb/TR-SPEC-101-27-cc30-informes-sdk-update.md) |
+| **Cierre I** | [I-CC-PQ-28-30-38](../../04-tareas/101-PedidosWeb/I-CC-PQ-28-30-38-cierre-formal.md) |
+| **Estado** | **Finalizado (Parte I 04/12/2026)** |
+| **TR relacionada** | [TR-SPEC-101-27-cc30-informes-sdk](../../04-tareas/101-PedidosWeb/TR-SPEC-101-27-cc30-informes-sdk.md) |
 
 ## Estado de alcance
 

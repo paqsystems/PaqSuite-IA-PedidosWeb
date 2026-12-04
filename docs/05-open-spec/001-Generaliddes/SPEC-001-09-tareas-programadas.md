@@ -78,3 +78,4 @@ Incorpora y elimina:
 - `updates/001-Generaliddes/SPEC-001-09-tareas-programadas-update.md` (CC #19)
 - `updates/001-Generaliddes/SPEC-001-09-tareas-programadas-update-01.md` (CC #20)
 - `updates/001-Generaliddes/SPEC-001-09-tareas-programadas-update-02.md` (CC #22)
+- `updates/101-PedidosWeb/SPEC-101-32-cc35-tareas-programadas-sdk-update.md` (CC PQ **#35** — cableado host Partes; 04/12/2026 — [I-SPEC-101-28-35](../../04-tareas/101-PedidosWeb/I-SPEC-101-28-35-cierre-formal.md))

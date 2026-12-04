@@ -10,7 +10,7 @@
 
 ## Resultado
 
-**Aprobado con observaciones** — automatización GEN-16/21 cerrada en host; **smoke CA-36-04** (BYOK real + popup avatar + turno en servidor) pendiente usuario.
+**Aprobado con observaciones** — automatización GEN-16/21 cerrada en host; **smoke CA-36-04 OK** 04/12/2026 ([planilla](../../06-operacion/planilla-smoke-manual-cc30-38.md) §8).
 
 Referencias: [Pasada 1](./F1-CC-PQ-36-verificacion-agente-PASADA1.md) · [Pasada 2](./F1-CC-PQ-36-verificacion-agente-PASADA2.md) · [Comparativa](./F1-CC-PQ-36-comparativa-pasadas.md).
 
@@ -23,7 +23,7 @@ Referencias: [Pasada 1](./F1-CC-PQ-36-verificacion-agente-PASADA1.md) · [Pasada
 | CA-36-01 | Cumple cableado | `ChatAssistantHostPage` + `POST /chat-assistant/turns`; carga usa legacy hasta CC #32 |
 | CA-36-02 | Cumple cableado | `LlmPreferencesPanel` en `/preferences` + modal; `genLlmChat.*`; catálogo SDK |
 | CA-36-03 | Cumple cableado | `pq_llm_credentials`, 7 SP, `LlmCredentialsController`, cifrado core |
-| CA-36-04 | Pendiente | Smoke manual ([adopcion](../../../06-operacion/adopcion-gen-16-21-chat-llm-cc36.md)) |
+| CA-36-04 | **OK** 04/12/2026 | Smoke manual ([adopcion](../../../06-operacion/adopcion-gen-16-21-chat-llm-cc36.md)) |
 
 ### Residuales
 
@@ -47,10 +47,10 @@ Referencias: [Pasada 1](./F1-CC-PQ-36-verificacion-agente-PASADA1.md) · [Pasada
 
 ## Pendientes
 
-- [ ] Smoke **CA-36-04**
+- [x] Smoke **CA-36-04** (04/12/2026)
 - [ ] OpenAPI `llm-credentials` (opcional TR)
 - [ ] Unificación credenciales (CC #32)
 
 ## Recomendación
 
-Listo para **Parte F humana** (smoke). No marcar CC **Finalizado** sin CA-36-04.
+Smoke **CA-36-04** cerrado. Parte **I** / Finalizado según política del equipo.

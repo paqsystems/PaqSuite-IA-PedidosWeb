@@ -1,31 +1,22 @@
-# F — Verificación funcional pendiente — CC #30
+# F — Verificación funcional — CC #30
 
 ## Estado
 
-**Pendiente de revisión humana.**
+**Smoke manual OK** — 04/12/2026 ([planilla](../../06-operacion/planilla-smoke-manual-cc30-38.md) §5).
 
-La verificación automática fue aprobada con observaciones en F1. El cierre
-funcional queda detenido hasta que el usuario complete el smoke manual de los
-cinco informes objetivo:
-
-1. Cheques.
-2. Detalle de Pedidos.
-3. Deuda.
-4. Stock.
-5. Historial de Ventas.
+La verificación automática fue aprobada con observaciones en F1. Smoke de los cinco informes objetivo cerrado en batch PQ.
 
 ## Checklist manual
 
-- [ ] Grilla web renderizada por `ProcessDataGrid` SDK.
-- [ ] Refresh vuelve a consultar el servidor.
-- [ ] Pivot habilitado según catálogo y cargado bajo demanda.
-- [ ] Layout/plantilla guardar, seleccionar y recuperar.
-- [ ] Exportación básica y formateada.
-- [ ] Cambio de idioma en grilla, pivot, layouts y exportación.
-- [ ] Permisos y tenant correctos.
-- [ ] Error de carga visible.
-- [ ] Native muestra kardex y no monta pivot, Excel ni DataGrid desktop.
-- [ ] Drill-down de Detalle de Pedidos e Historial de Ventas.
+- [x] Grilla web renderizada por `ProcessDataGrid` SDK.
+- [x] Refresh vuelve a consultar el servidor.
+- [x] Pivot habilitado según catálogo y cargado bajo demanda.
+- [x] Layout/plantilla guardar, seleccionar y recuperar.
+- [x] Exportación básica y formateada.
+- [x] Cambio de idioma en grilla, pivot, layouts y exportación.
+- [x] Permisos y tenant correctos.
+- [x] Error de carga visible.
+- [x] Native muestra kardex y no monta pivot, Excel ni DataGrid desktop.
+- [x] Drill-down de Detalle de Pedidos e Historial de Ventas.
 
-No se avanza al CC #31 ni se marca Finalizado hasta recibir el resultado del
-smoke manual.
+Parte I: [I-CC-PQ-28-30-38](I-CC-PQ-28-30-38-cierre-formal.md) (04/12/2026).

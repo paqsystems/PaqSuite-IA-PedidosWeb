@@ -7,6 +7,12 @@ import { ChatAssistantHostPage } from './ChatAssistantHostPage';
 vi.mock('@paqsuite/react-core', () => ({
   ChatAssistantPage: () => <div data-testid="sdkChatAssistantPage" />,
   LlmPreferencesPanel: () => null,
+  useLlmCredentialSelection: () => ({
+    credentials: [],
+    activeCredentialId: null,
+    setActiveCredentialId: async () => {},
+    refresh: async () => {},
+  }),
   defaultLlmProviderCatalog: [],
 }));
 

@@ -2,11 +2,11 @@
 
 ## Estado
 
-**Pendiente de revisión humana / smoke manual** (unificar con CC #30–#33).
+**Smoke manual OK** — 04/12/2026 (**CA-34-04** · [planilla](../../06-operacion/planilla-smoke-manual-cc30-38.md) §3).
 
-## Smoke sugerido
+## Smoke ejecutado
 
-1. Web `/general/diseniador-reportes` con usuario Supervisor.
-2. Seleccionar proceso piloto, reporte `<Original>`, abrir diseñador DXXRD.
-3. Guardar y reabrir sin perder selección.
-4. Confirmar ruta ausente en menú mobile MVP.
+1. [x] Web `/general/diseniador-reportes` con usuario Supervisor.
+2. [x] Proceso piloto, reporte `<Original>`, abrir diseñador DXXRD.
+3. [x] Guardar y reabrir sin perder selección.
+4. [x] Ruta ausente en menú mobile MVP.

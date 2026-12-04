@@ -1,12 +1,13 @@
-# TR-SPEC-101-31-update CC #34 — Diseñador de reportes con SDK
+﻿# CC #34 — Diseñador de reportes con SDK
 
 Jira: [PIAPEDWEB-71](https://paqsystems.atlassian.net/browse/PIAPEDWEB-71)
 
 | Campo | Valor |
 |-------|-------|
-| **SPEC** | [SPEC-101-31-cc34-emission-designer-sdk-update](../../../05-open-spec/updates/101-PedidosWeb/SPEC-101-31-cc34-emission-designer-sdk-update.md) |
-| **HU** | [HU-101-069-cc34-emission-designer-sdk-update](../../../03-historias-usuario/updates/101-PedidosWeb/HU-101-069-cc34-emission-designer-sdk-update.md) |
-| **Estado** | **Pendiente de Revisión** (D/E/F 02/12/2026) |
+| **SPEC** | [SPEC-101-27-adopcion-sdk-framework](../../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) |
+| **HU** | [HU-101-069-adopcion-sdk-emission-designer-cc34](../../03-historias-usuario/101-PedidosWeb/HU-101-069-adopcion-sdk-emission-designer-cc34.md) |
+| **Cierre I** | [I-SPEC-101-28-35](I-SPEC-101-28-35-cierre-formal.md) |
+| **Estado** | **Finalizado (Parte I 04/12/2026)** |
 
 ## Objetivo técnico
 

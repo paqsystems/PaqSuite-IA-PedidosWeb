@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { shellHardNavigateIfNeeded } from '../../../app/router/shellHardNavigate';
 import { useTranslation } from 'react-i18next';
 import Button from 'devextreme-react/button';
 import {
@@ -76,6 +77,11 @@ function formatUpdatedAt(isoDate: string | undefined, locale: string): string | 
     dateStyle: 'short',
     timeStyle: 'short',
   });
+}
+
+function goToProcess(navigate: (to: string) => void, path: string) {
+  navigate(path);
+  shellHardNavigateIfNeeded(path);
 }
 
 export function DashboardPage() {
@@ -276,19 +282,19 @@ export function DashboardPage() {
           <Button
             stylingMode="outlined"
             text={t('dashboard.linkPresupuestos')}
-            onClick={() => navigate('/presupuestos/ingresados')}
+            onClick={() => goToProcess(navigate, '/presupuestos/ingresados')}
             elementAttr={{ 'data-testid': 'nav-presupuestos-ingresados' }}
           />
           <Button
             stylingMode="outlined"
             text={t('dashboard.linkPedidos')}
-            onClick={() => navigate('/pedidos/ingresados')}
+            onClick={() => goToProcess(navigate, '/pedidos/ingresados')}
             elementAttr={{ 'data-testid': 'nav-pedidos-ingresados' }}
           />
           <Button
             stylingMode="outlined"
             text={t('dashboard.linkPedidosPendientes')}
-            onClick={() => navigate('/pedidos/pendientes')}
+            onClick={() => goToProcess(navigate, '/pedidos/pendientes')}
             elementAttr={{ 'data-testid': 'nav-pedidos-pendientes' }}
           />
         </div>

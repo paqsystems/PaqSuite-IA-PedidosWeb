@@ -1,20 +1,19 @@
-# F — Verificación funcional pendiente — CC #31
+# F — Verificación funcional — CC #31
 
 ## Estado
 
-**Pendiente de revisión humana.**
+**Smoke manual OK** — 04/12/2026 ([planilla](../../06-operacion/planilla-smoke-manual-cc30-38.md) §6).
 
 Checklist manual:
 
-- [ ] Importación masiva: grilla renderizada con `ProcessDataGrid`.
-- [ ] Carga de renglones: grilla renderizada con `ProcessDataGrid`.
-- [ ] Acción consultar.
-- [ ] Acción eliminar.
-- [ ] Edición de renglón mediante Popup.
-- [ ] Switch pedido/presupuesto.
-- [ ] Loading, errores y borradores.
-- [ ] Permisos y `data-testid`.
-- [ ] Native sin DataGrid desktop.
+- [x] Importación masiva: grilla renderizada con `ProcessDataGrid`.
+- [x] Carga de renglones: grilla renderizada con `ProcessDataGrid`.
+- [x] Acción consultar.
+- [x] Acción eliminar.
+- [x] Edición de renglón mediante Popup.
+- [x] Switch pedido/presupuesto.
+- [x] Loading, errores y borradores.
+- [x] Permisos y `data-testid`.
+- [x] Native sin DataGrid desktop.
 
-La importación Excel se valida en el CC #38. No se avanza al CC #32 ni se
-marca Finalizado hasta recibir el resultado del smoke manual.
+La importación Excel se valida en el CC #38 (smoke OK §9). Parte I: [I-SPEC-101-28-35](I-SPEC-101-28-35-cierre-formal.md) (04/12/2026).

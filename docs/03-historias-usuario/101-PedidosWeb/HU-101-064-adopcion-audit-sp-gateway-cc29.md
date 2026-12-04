@@ -1,13 +1,14 @@
-# HU-101-064-update CC #29 — Acceso de negocio por SP/gateway
+# HU-101-064 — CC #29 Acceso de negocio por SP/gateway
 
 Jira: [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68)
 
 | Campo | Valor |
 |-------|--------|
-| **HU origen** | Nueva HU transversal derivada de [SPEC-101-27-cc29-acceso-sp-agente-update](../../../05-open-spec/updates/101-PedidosWeb/SPEC-101-27-cc29-acceso-sp-agente-update.md) |
+| **SPEC** | [SPEC-101-27-adopcion-sdk-framework](../../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) |
 | **CC origen** | [Control de Calidad #29](../../../00-ControlCalidad/00-ControlCalidad-PQ.md#control-de-calidad-29) |
-| **Estado** | **Especificado** — C1 01/12/2026 |
-| **TR relacionada** | [TR-SPEC-101-27-cc29-acceso-sp-agente-update](../../../04-tareas/updates/101-PedidosWeb/TR-SPEC-101-27-cc29-acceso-sp-agente-update.md) |
+| **Cierre I** | [I-CC-PQ-28-30-38](../../04-tareas/101-PedidosWeb/I-CC-PQ-28-30-38-cierre-formal.md) — PQ abierto |
+| **Estado** | **Pendiente de Revisión** (F1 no aprobado) |
+| **TR relacionada** | [TR-SPEC-101-27-cc29-acceso-sp-agente](../../04-tareas/101-PedidosWeb/TR-SPEC-101-27-cc29-acceso-sp-agente.md) |
 
 ## Estado de alcance
 

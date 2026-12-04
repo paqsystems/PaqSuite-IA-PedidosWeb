@@ -1,13 +1,13 @@
-# TR-SPEC-101-27-update CC #30 — Informes cableados al SDK
+# TR-SPEC-101-27 — CC #30 Informes cableados al SDK
 
 Jira: [PIAPEDWEB-69](https://paqsystems.atlassian.net/browse/PIAPEDWEB-69)
 
 | Campo | Valor |
 |-------|--------|
-| **TR origen** | Nueva TR derivada de [SPEC-101-27-cc30-informes-sdk-update](../../../05-open-spec/updates/101-PedidosWeb/SPEC-101-27-cc30-informes-sdk-update.md) |
-| **HU relacionada** | [HU-101-065-cc30-informes-sdk-update](../../../03-historias-usuario/updates/101-PedidosWeb/HU-101-065-cc30-informes-sdk-update.md) |
-| **SPEC update** | [SPEC-101-27-cc30-informes-sdk-update](../../../05-open-spec/updates/101-PedidosWeb/SPEC-101-27-cc30-informes-sdk-update.md) |
-| **Estado** | **Especificado** |
+| **HU** | [HU-101-065-adopcion-sdk-informes-cc30](../../03-historias-usuario/101-PedidosWeb/HU-101-065-adopcion-sdk-informes-cc30.md) |
+| **SPEC** | [SPEC-101-11-consultas-ui](../../05-open-spec/101-PedidosWeb/SPEC-101-11-consultas-ui.md) · SPEC-101-27 |
+| **Cierre I** | [I-CC-PQ-28-30-38](I-CC-PQ-28-30-38-cierre-formal.md) |
+| **Estado** | **Finalizado (Parte I 04/12/2026)** |
 | **Prioridad** | Must |
 | **Superficie** | Web + i18n + mobile exclusion |
 

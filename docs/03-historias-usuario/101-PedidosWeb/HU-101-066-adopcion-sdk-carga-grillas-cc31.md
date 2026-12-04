@@ -1,13 +1,14 @@
-# HU-101-066-update CC #31 — Grillas de carga de pedidos con SDK
+﻿# CC #31 — Grillas de carga de pedidos con SDK
 
 Jira: [PIAPEDWEB-70](https://paqsystems.atlassian.net/browse/PIAPEDWEB-70)
 
 | Campo | Valor |
 |-------|-------|
-| **SPEC origen** | [SPEC-101-28-cc31-carga-pedidos-sdk-update](../../../05-open-spec/updates/101-PedidosWeb/SPEC-101-28-cc31-carga-pedidos-sdk-update.md) |
+| **SPEC origen** | [SPEC-101-27-adopcion-sdk-framework](../../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) |
 | **CC origen** | [Control de Calidad #31](../../../00-ControlCalidad/00-ControlCalidad-PQ.md#control-de-calidad-31) |
-| **Estado** | **Especificado** |
-| **TR relacionada** | [TR-SPEC-101-28-cc31-carga-pedidos-sdk-update](../../../04-tareas/updates/101-PedidosWeb/TR-SPEC-101-28-cc31-carga-pedidos-sdk-update.md) |
+| **Estado** | **Finalizado (Parte I 04/12/2026)** |
+| **TR relacionada** | [TR-SPEC-101-28-cc31-carga-pedidos-sdk](../../04-tareas/101-PedidosWeb/TR-SPEC-101-28-cc31-carga-pedidos-sdk.md) |
+| **Cierre I** | [I-SPEC-101-28-35](../../04-tareas/101-PedidosWeb/I-SPEC-101-28-35-cierre-formal.md) |
 
 ## Historia
 

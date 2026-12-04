@@ -25,6 +25,7 @@ export const protectedRouteElements = (
   <Route element={<RequireAuth />}>
     <Route path="/change-password" element={<ChangePasswordPage />} />
     <Route element={<RequirePasswordChange />}>
+      {/* Layout sin `path`: hijos con rutas absolutas — RR7 actualiza Outlet con `navigate()`. */}
       <Route element={<ShellLayout />}>
         <Route path="/demo/abm" element={<AbmDemoPage />} />
         <Route path="/demo/export-empty" element={<ExportEmptyDemoPage />} />

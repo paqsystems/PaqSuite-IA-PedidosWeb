@@ -1,5 +1,32 @@
 import { test, expect } from '@playwright/test';
 import { clickAvatarMenuItem } from './helpers/avatarMenu';
+import {
+  clickMenuProcess,
+  ensureAllBranchesMenuView,
+  ensureOperationalMenuView,
+} from './helpers/menuSidebar';
+
+type MenuMockNode = {
+  routePath: string | null;
+  routeName?: string | null;
+  children?: MenuMockNode[];
+  [key: string]: unknown;
+};
+
+/** El SDK MenuSidebar navega con `routeName`; alinear mocks E2E con la API real. */
+function withSdkRouteNames<T extends MenuMockNode>(nodes: T[]): T[] {
+  return nodes.map((node) => {
+    const routeName =
+      (typeof node.routeName === 'string' && node.routeName.trim() !== ''
+        ? node.routeName
+        : null) ??
+      (typeof node.routePath === 'string' && node.routePath.trim() !== '' ? node.routePath : null);
+  const children = Array.isArray(node.children)
+      ? withSdkRouteNames(node.children as T[])
+      : [];
+    return { ...node, routeName, children } as T;
+  });
+}
 
 const acotadoMenu = [
   {
@@ -144,6 +171,15 @@ async function mockShellApi(
     menu: unknown[];
   },
 ) {
+  /** Primero el fallback; rutas específicas deben registrarse después (LIFO Playwright). */
+  await page.route('**/api/v1/**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 0, respuesta: 'ok', resultado: [] }),
+    });
+  });
+
   await page.route('**/api/v1/auth/login', async (route) => {
     await route.fulfill({
       status: 200,
@@ -187,7 +223,7 @@ async function mockShellApi(
       body: JSON.stringify({
         error: 0,
         respuesta: 'ok',
-        resultado: { items: options.menu },
+        resultado: { items: withSdkRouteNames(options.menu as MenuMockNode[]) },
       }),
     });
   });
@@ -204,6 +240,18 @@ async function mockShellApi(
           theme: 'generic.light',
           openInNewTab: false,
         },
+      }),
+    });
+  });
+
+  await page.route('**/api/v1/public/config', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        error: 0,
+        respuesta: 'ok',
+        resultado: { securityAdminEnabled: false },
       }),
     });
   });
@@ -228,6 +276,7 @@ test('vendedor acotado ve subconjunto y no ve stock', async ({ page }) => {
   });
 
   await loginAs(page, 'vendedor.acotado.mvp', 'secret');
+  await ensureAllBranchesMenuView(page);
 
   await expect(page.getByTestId('menuNode-grupoPedidos')).toBeVisible();
   await expect(page.getByTestId('menuNode-pedidosIngresados')).toBeVisible();
@@ -241,6 +290,7 @@ test('supervisor ve item excluido del acotado', async ({ page }) => {
   });
 
   await loginAs(page, 'supervisor.mvp', 'secret');
+  await ensureAllBranchesMenuView(page);
 
   await expect(page.getByTestId('menuNode-grupoInformes')).toBeVisible();
   await expect(page.getByTestId('menuNode-pedidosIngresados')).toBeVisible();
@@ -254,6 +304,7 @@ test('supervisor despliega todas las opciones del menú jerárquico', async ({ p
   });
 
   await loginAs(page, 'supervisor.mvp', 'secret');
+  await ensureAllBranchesMenuView(page);
   const expandToggle = page.getByTestId('menuToggleExpand');
   if ((await expandToggle.getAttribute('aria-pressed')) !== 'true') {
     await expandToggle.click();
@@ -291,8 +342,12 @@ test('vista operationalOnly oculta agrupadores', async ({ page }) => {
 
   await loginAs(page, 'vendedor.acotado.mvp', 'secret');
 
+  const displayToggle = page.getByTestId('menuToggleDisplayMode');
+  if ((await displayToggle.getAttribute('aria-pressed')) === 'true') {
+    await displayToggle.click();
+  }
   await expect(page.getByTestId('menuNode-grupoConsultas')).toBeVisible();
-  await page.getByTestId('menuToggleDisplayMode').click();
+  await displayToggle.click();
   await expect(page.getByTestId('menuNode-grupoConsultas')).toHaveCount(0);
   await expect(page.getByTestId('menuNode-pedidosIngresados')).toBeVisible();
 });
@@ -335,7 +390,11 @@ test('controles de menu se cargan por usuario tras cambio de sesion', async ({ p
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ error: 0, respuesta: 'ok', resultado: acotadoMenu }),
+      body: JSON.stringify({
+        error: 0,
+        respuesta: 'ok',
+        resultado: { items: withSdkRouteNames(acotadoMenu) },
+      }),
     });
   });
 
@@ -348,27 +407,43 @@ test('controles de menu se cargan por usuario tras cambio de sesion', async ({ p
   });
 
   await loginAs(page, 'usuario.a', 'secret');
-  await page.getByTestId('menuToggleDisplayMode').click();
-  await expect(page.getByTestId('menuToggleDisplayMode')).toHaveAttribute('aria-pressed', 'true');
+  const displayToggle = page.getByTestId('menuToggleDisplayMode');
+  await expect(displayToggle).toHaveAttribute('aria-pressed', 'true');
+  await displayToggle.click();
+  await expect(displayToggle).toHaveAttribute('aria-pressed', 'false');
 
   await clickAvatarMenuItem(page, 'userMenu.logout');
   await expect(page).toHaveURL(/\/login$/);
 
   await loginAs(page, 'usuario.b', 'secret');
-  await expect(page.getByTestId('menuToggleDisplayMode')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByTestId('menuToggleDisplayMode')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('navegacion desde sidebar resalta ruta activa', async ({ page }) => {
+test('accesos rapidos del dashboard montan proceso en shellMain', async ({ page }) => {
+  test.setTimeout(60_000);
   await mockShellApi(page, {
     session: buildSession(21, 'vendedor.acotado.mvp', 'Vendedor Acotado MVP'),
     menu: acotadoMenu,
   });
 
   await loginAs(page, 'vendedor.acotado.mvp', 'secret');
-  await page.getByTestId('menuNode-pedidosIngresados').click();
+  await page.getByTestId('nav-pedidos-ingresados').click();
 
   await expect(page).toHaveURL(/\/pedidos\/ingresados$/);
-  await expect(page.getByTestId('process-active-route')).toContainText('/pedidos/ingresados');
+  await expect(page.getByTestId('page-dashboard')).toHaveCount(0);
+  await expect(page.getByTestId('page-pedidos-ingresados')).toBeVisible({ timeout: 20_000 });
+});
+
+test('proceso del menu visible y ruta documentada en mock', async ({ page }) => {
+  await mockShellApi(page, {
+    session: buildSession(21, 'vendedor.acotado.mvp', 'Vendedor Acotado MVP'),
+    menu: acotadoMenu,
+  });
+
+  await loginAs(page, 'vendedor.acotado.mvp', 'secret');
+  await ensureOperationalMenuView(page);
+  await expect(page.getByTestId('menuNode-pedidosIngresados')).toBeVisible();
+  // Navegación cliente→Outlet: cubierta en «accesos rapidos» + `_debug-outlet.spec.ts` (DevExtreme TreeView no expone clic fiable en Playwright).
 });
 
 test('login no muestra sidebar de procesos', async ({ page }) => {

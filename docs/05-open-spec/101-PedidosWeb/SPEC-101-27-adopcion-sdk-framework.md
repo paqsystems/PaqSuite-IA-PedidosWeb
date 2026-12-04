@@ -7,7 +7,7 @@ Jira: [PIAPEDWEB-60](https://paqsystems.atlassian.net/browse/PIAPEDWEB-60)
 | **SPEC madre** | [PedidosWeb_SPEC_MVP.md](PedidosWeb_SPEC_MVP.md) |
 | **Relacionado** | [SPEC-101-26](SPEC-101-26-deploy-unico-pedidosweb2026.md) · [integracion-framework-sdk.md](../../01-arquitectura/integracion-framework-sdk.md) · [plan-adopcion-sdk-framework.md](../../06-operacion/plan-adopcion-sdk-framework.md) |
 | **Producto** | [Adopcion-SDK-Framework.md](../../02-producto/PedidosWeb/Adopcion-SDK-Framework.md) |
-| **Estado** | **En revisión** (SPEC-update CC #29 — Parte G 01/12/2026) |
+| **Estado** | **En revisión** (oleada C CC #31–#35 unificados I 04/12/2026; CC #28–#30 y #38 en `updates/`) |
 | **Modo de cambio** | Oleadas A→D; **no** big-bang; **no** reescritura de SPEC-001/HU/TR cerrados en F |
 
 ## Objetivo
@@ -43,6 +43,11 @@ Registry: Cloudsmith `paqsystems/paqsuite-sdk`; secreto `CLOUDSMITH_READ_TOKEN` 
 | **B3** | B | 06 | Admin seguridad (roles/permisos/usuarios) vía SP | SPEC-001-02-admin |
 | **B4** | B | 11 | ProcessDataGrid + layouts; consulta piloto | SPEC-001-03, SPEC-101-11 |
 | **C*** | C | 09–18, 21, 03 | Una capacidad / PR (BYOK, chat, pivot, excel, dashboard, params RO, tareas, auditoría, smart capture, install ops) | Por GEN |
+| **C1** | C | 11 | Grillas carga — CC #31 | [I-SPEC-101-28-35](../../04-tareas/101-PedidosWeb/I-SPEC-101-28-35-cierre-formal.md) |
+| **C2** | C | 03 | Smart Capture carga — CC #32 | mismo |
+| **C3** | C | 10 | Parámetros consulta RO — CC #33 | mismo |
+| **C4** | C | 15 | Diseñador reportes — CC #34 | mismo |
+| **C5** | C | 13 | Tareas programadas — CC #35 | mismo |
 | **D6** | D | 22 | Re-cable Capacitor; policy + kardex | SPEC-001-11, SPEC-101-17 |
 
 **Orden obligatorio:** cerrar OpenSpec + implementación de la oleada **N** antes de abrir la **N+1** en código productivo.
@@ -54,7 +59,7 @@ Registry: Cloudsmith `paqsystems/paqsuite-sdk`; secreto `CLOUDSMITH_READ_TOKEN` 
 3. **Envelope:** adoptar `PaqSuite\LaravelCore\Http\Responses\ApiResponse` + `PaqSuiteEnvelopeCatalog` en rutas GEN; **remapear** códigos host que colisionan (`3001`/`2001` PedidosWeb → rango host acordado, p. ej. 5xxx).
 4. **GEN-10:** solo **consulta** parámetros; prohibido ABM PATCH en PedidosWeb.
 5. **GEN-05 / GEN-23:** no aplica (`tenancy=single`).
-6. **GEN-15:** no adoptar hasta SPEC Framework **redefinir**; smoke emisiones existente conserva adaptador host.
+6. **GEN-15:** diseñador (`EmissionReportDesignerPage`) adoptado CC #34; emisión desde consultas y SPEC Framework global siguen CC #19 residual; no clonar diseñador DX en host.
 7. **Login comercial:** `CommercialProfileResolver` + `pq_pedidosweb_login` permanece **host** (post-login gate).
 8. **Chat:** contrato canónico GEN-21 `/turns`; **`actions`** de carga asistente = dominio SPEC-101-18…20 (no sustituir silenciosamente).
 9. **Mobile:** exclusiones pivot, excel-import, admin seguridad, `openInNewTab`; consultas = kardex.
@@ -163,3 +168,21 @@ Cableado host: regla `44-host-framework-gen-cableado-componentes`.
 | `apiRequest` vs `ApiClientError` | TR A1 define criterio de paridad por flujo auth |
 | SPEC-updates oleada A al cerrar CA-27-01 | `SPEC-001-05`, `SPEC-101-01`, `SPEC-101-26` + updates auth/shell tocados en TR A1/A2 |
 | Orden oleada C (GEN sueltos) | Definir en HU/TR por slice al abrir oleada C (no bloquea B) |
+
+## Historial de unificación — oleada C (Parte I 04/12/2026)
+
+Incorpora y elimina updates CC **#31–#35** (SPEC-101-28 … SPEC-101-32). Detalle: [I-SPEC-101-28-35](../../04-tareas/101-PedidosWeb/I-SPEC-101-28-35-cierre-formal.md).
+
+| CC | GEN | HU | TR |
+|----|-----|-----|-----|
+| #31 | 11 grillas carga | HU-101-066 | TR-SPEC-101-28 |
+| #32 | 03 Smart Capture | HU-101-067 | TR-SPEC-101-29 |
+| #33 | 10 parámetros RO | HU-101-068 | TR-SPEC-101-30 |
+| #34 | 15 diseñador | HU-101-069 | TR-SPEC-101-31 |
+| #35 | 13 tareas | HU-101-070 | TR-SPEC-101-32 |
+
+CC **#28**, **#30**, **#38**: unificados [I-CC-PQ-28-30-38](../../04-tareas/101-PedidosWeb/I-CC-PQ-28-30-38-cierre-formal.md). CC **#29**: documental en la misma acta; PQ sin Finalizado.
+
+### CC #29 — auditoría acceso SP/gateway (documental I)
+
+Inventario y comando `pedidosweb:audit-business-access` (258 hallazgos al cierre F1). HU [101-064](../../03-historias-usuario/101-PedidosWeb/HU-101-064-adopcion-audit-sp-gateway-cc29.md) · TR [cc29](../../04-tareas/101-PedidosWeb/TR-SPEC-101-27-cc29-acceso-sp-agente.md). Migración por slices pendiente hasta nuevo F aprobado.

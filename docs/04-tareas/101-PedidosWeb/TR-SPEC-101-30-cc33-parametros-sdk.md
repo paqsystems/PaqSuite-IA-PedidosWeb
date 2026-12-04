@@ -1,12 +1,13 @@
-# TR-SPEC-101-30-update CC #33 — Consulta de parámetros con SDK
+﻿# CC #33 — Consulta de parámetros con SDK
 
 Jira: [PIAPEDWEB-76](https://paqsystems.atlassian.net/browse/PIAPEDWEB-76)
 
 | Campo | Valor |
 |-------|-------|
-| **SPEC** | [SPEC-101-30-cc33-parametros-sdk-update](../../../05-open-spec/updates/101-PedidosWeb/SPEC-101-30-cc33-parametros-sdk-update.md) |
-| **HU** | [HU-101-068-cc33-parametros-sdk-update](../../../03-historias-usuario/updates/101-PedidosWeb/HU-101-068-cc33-parametros-sdk-update.md) |
-| **Estado** | **Pendiente de Revisión** (D/E/F 02/12/2026 — smoke manual unificado CC #30–#32) |
+| **SPEC** | [SPEC-101-27-adopcion-sdk-framework](../../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) |
+| **HU** | [HU-101-068-adopcion-sdk-parametros-cc33](../../03-historias-usuario/101-PedidosWeb/HU-101-068-adopcion-sdk-parametros-cc33.md) |
+| **Cierre I** | [I-SPEC-101-28-35](I-SPEC-101-28-35-cierre-formal.md) |
+| **Estado** | **Finalizado (Parte I 04/12/2026)** |
 
 ## Objetivo técnico
 

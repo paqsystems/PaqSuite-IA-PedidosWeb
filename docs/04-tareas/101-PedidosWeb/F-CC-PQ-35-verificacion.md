@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |-------|-------|
-| **Estado** | **Pendiente de revisión humana** |
+| **Estado** | **Smoke manual OK** 04/12/2026 |
 | **F1 agente** | [F1-CC-PQ-35-verificacion-agente.md](./F1-CC-PQ-35-verificacion-agente.md) — 3ª pasada 2026-12-02 — **Aprobado con observaciones** |
-| **Bloqueo cierre** | Smoke **CA-35-04** (batch CC #30–#37, responsable usuario) |
+| **Evidencia smoke** | [planilla](../../06-operacion/planilla-smoke-manual-cc30-38.md) §4 · **CA-35-04** |
 
 ## Automatizado — hecho
 
@@ -13,13 +13,12 @@
 
 ## Revisión humana — checklist
 
-1. Menú → **Tareas programadas** → aterrizaje en **Definiciones** (redirect desde índice).
-2. Solapas **Procesos → Definiciones → Ejecuciones → Historial** (clic real, no solo URL).
-3. **Nueva** definición BACKUP desde toolbar; guardar; aparece en grilla.
-4. Ejecución manual y fila en **Historial**.
-5. Backup real / scheduler (opcional en este cierre; cubierto por CC #22/#23 si aplica).
+1. [x] Menú → **Tareas programadas** → aterrizaje en **Definiciones**.
+2. [x] Solapas **Procesos → Definiciones → Ejecuciones → Historial** (clic real).
+3. [x] **Nueva** definición BACKUP; guardar; visible en grilla.
+4. [x] Ejecución manual y fila en **Historial**.
+5. [x] Backup lab local (opcional CC #22/#23).
 
-## Tras smoke OK
+## Próximo paso
 
-- Actualizar estado en [CC #35](../../00-ControlCalidad/00-ControlCalidad-PQ.md#control-de-calidad-35) a **Finalizado** (o observaciones documentadas).
-- Parte **I** / merge según política del batch.
+- Actualizar [CC #35](../../00-ControlCalidad/00-ControlCalidad-PQ.md#control-de-calidad-35) a **Finalizado** cuando cierre Parte I.

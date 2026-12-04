@@ -1,12 +1,13 @@
-# TR-SPEC-101-28-update CC #31 — Grillas de carga de pedidos con SDK
+﻿# CC #31 — Grillas de carga de pedidos con SDK
 
 Jira: [PIAPEDWEB-70](https://paqsystems.atlassian.net/browse/PIAPEDWEB-70)
 
 | Campo | Valor |
 |-------|-------|
-| **SPEC** | [SPEC-101-28-cc31-carga-pedidos-sdk-update](../../../05-open-spec/updates/101-PedidosWeb/SPEC-101-28-cc31-carga-pedidos-sdk-update.md) |
-| **HU** | [HU-101-066-cc31-carga-pedidos-sdk-update](../../../03-historias-usuario/updates/101-PedidosWeb/HU-101-066-cc31-carga-pedidos-sdk-update.md) |
-| **Estado** | **Especificado** |
+| **SPEC** | [SPEC-101-27-adopcion-sdk-framework](../../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) |
+| **HU** | [HU-101-066-adopcion-sdk-carga-grillas-cc31](../../03-historias-usuario/101-PedidosWeb/HU-101-066-adopcion-sdk-carga-grillas-cc31.md) |
+| **Cierre I** | [I-SPEC-101-28-35](I-SPEC-101-28-35-cierre-formal.md) |
+| **Estado** | **Finalizado (Parte I 04/12/2026)** |
 | **Superficie** | Web + mobile exclusion + GEN-11 |
 
 ## Objetivo técnico

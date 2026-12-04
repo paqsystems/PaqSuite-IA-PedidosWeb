@@ -85,12 +85,12 @@ Specs: CC #20 (solapas, navegación, alta BACKUP, historial) + CC #22 (flags nom
 
 ## Pendientes explícitos
 
-- [ ] **Smoke CA-35-04** — responsable usuario (batch #30–#37).
-- [ ] **Parte F / cierre CC** — tras smoke OK, marcar `Finalizado` en CC y promover Jira si aplica.
+- [x] **Smoke CA-35-04** — **OK** 04/12/2026 ([planilla](../../06-operacion/planilla-smoke-manual-cc30-38.md) §4).
+- [ ] **Parte F / cierre CC** — Parte I / `Finalizado` según política del equipo.
 - [ ] Opcional: fix outlet + quitar fallbacks `goto` en E2E.
 
 ---
 
 ## Recomendación final
 
-El CC #35 cumple **alcance D/E/F1 automatizado**: cableado GEN-13 usable, tests verdes, documentación enlazada. **Siguiente paso SDD:** revisión humana ([F-CC-PQ-35-verificacion.md](./F-CC-PQ-35-verificacion.md)) centrada en **CA-35-04**; mantener **Aprobado con observaciones** hasta ese smoke.
+El CC #35 cumple **alcance D/E/F1 automatizado** y **smoke CA-35-04 OK** 04/12/2026. **Siguiente paso SDD:** Parte I / cierre formal en PQ y Jira si aplica.

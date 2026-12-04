@@ -1,13 +1,14 @@
-# TR-SPEC-101-27-update CC #28 — Menú y pie del shell
+# TR-SPEC-101-27 — CC #28 Menú y pie del shell
 
 Jira: [PIAPEDWEB-67](https://paqsystems.atlassian.net/browse/PIAPEDWEB-67)
 
 | Campo | Valor |
 |-------|--------|
-| **TR origen** | [TR-SPEC-101-27-slice-a2-shell](../../101-PedidosWeb/TR-SPEC-101-27-slice-a2-shell.md) |
-| **HU update** | [HU-101-063-cc28-shell-menu-footer-update](../../../../03-historias-usuario/updates/101-PedidosWeb/HU-101-063-cc28-shell-menu-footer-update.md) |
-| **SPEC update** | [SPEC-101-27-cc28-shell-menu-footer-update](../../../../05-open-spec/updates/101-PedidosWeb/SPEC-101-27-cc28-shell-menu-footer-update.md) |
-| **Estado** | **Pendiente de Revisión** — Parte D 30/11/2026 |
+| **TR origen** | [TR-SPEC-101-27-slice-a2-shell](TR-SPEC-101-27-slice-a2-shell.md) |
+| **HU** | [HU-101-071-shell-menu-footer-cc28](../../03-historias-usuario/101-PedidosWeb/HU-101-071-shell-menu-footer-cc28.md) |
+| **SPEC** | [SPEC-101-27-adopcion-sdk-framework](../../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) |
+| **Cierre I** | [I-CC-PQ-28-30-38](I-CC-PQ-28-30-38-cierre-formal.md) |
+| **Estado** | **Finalizado (Parte I 04/12/2026)** |
 | **Implementación** | Host: wrapper de footer. Framework: corrección `MenuSidebar` |
 
 ## Alcance D

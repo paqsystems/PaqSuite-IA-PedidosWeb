@@ -20,6 +20,12 @@ describe('GEN-06 host wiring CC #37', () => {
     expect(source).toContain('registerPermisosAdminI18nResources');
   });
 
+  it('ShellLayout cablea menu con openInNewTab false y openShellProcess', () => {
+    const source = readFileSync(join(dir, '..', '..', '..', 'app', 'layout', 'ShellLayout.tsx'), 'utf8');
+    expect(source).toContain('openInNewTab={false}');
+    expect(source).toContain('openShellProcess');
+  });
+
   it('ShellLayout oculta preferencias/apariencia en avatar', () => {
     const source = readFileSync(join(dir, '..', '..', '..', 'app', 'layout', 'ShellLayout.tsx'), 'utf8');
     expect(source).toContain('showPreferences={false}');

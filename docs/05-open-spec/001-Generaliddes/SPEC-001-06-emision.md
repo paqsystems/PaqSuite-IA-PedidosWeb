@@ -63,3 +63,7 @@ Subcarpeta: `docs/00-contexto/_mono/emision/`
 
 - Flujo de emisión MVP documentado con secuencia clara.
 - Dependencias externas identificadas y trazables.
+
+## Adopción host PedidosWeb — diseñador (CC #34, Parte I 04/12/2026)
+
+Unifica `SPEC-101-31-cc34-emission-designer-sdk-update`: ruta `/general/diseniador-reportes` monta `EmissionReportDesignerPage`; diseño DX vía `DxReportDesignerPanel` host; reporte estándar `<Original>`; mobile excluido; smoke CA-34-04 OK. Emisión desde consultas y delta CC #19 siguen en `SPEC-001-06-emision-update` (pendiente). Evidencia: [I-SPEC-101-28-35](../../04-tareas/101-PedidosWeb/I-SPEC-101-28-35-cierre-formal.md).

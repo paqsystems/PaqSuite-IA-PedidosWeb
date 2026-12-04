@@ -2,11 +2,8 @@
 
 ## Estado
 
-**Pendiente de revisión humana / smoke manual.**
+**Smoke manual OK** — 04/12/2026 ([planilla](../../06-operacion/planilla-smoke-manual-cc30-38.md) §7).
 
-La implementación y las verificaciones automatizadas están completas con
-resultado aprobado con observaciones. El cierre formal queda pendiente de que
-el usuario pruebe web y native, incluyendo credenciales, preferencias,
-dictado, adjuntos, envío, acciones, consultas, permisos y testids públicos.
+Implementación y F1 aprobado con observaciones. Smoke web/native cerrado en batch PQ.
 
-No se declara Finalizado ni se inicia el CC #33 hasta completar ese smoke.
+Cierre formal (Parte I) según política del equipo.

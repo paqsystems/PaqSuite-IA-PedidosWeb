@@ -1,13 +1,15 @@
-# HU-101-063-update CC #28 — Presentación del shell
+# HU-101-071 — CC #28 Presentación del shell (menú / pie)
 
 Jira: [PIAPEDWEB-67](https://paqsystems.atlassian.net/browse/PIAPEDWEB-67)
 
 | Campo | Valor |
 |-------|--------|
-| **HU origen** | [HU-101-063-adopcion-sdk-slice-a2-shell](../../101-PedidosWeb/HU-101-063-adopcion-sdk-slice-a2-shell.md) |
-| **SPEC update** | [SPEC-101-27-cc28-shell-menu-footer-update](../../../05-open-spec/updates/101-PedidosWeb/SPEC-101-27-cc28-shell-menu-footer-update.md) |
-| **Estado** | **Especificado** — Parte G 30/11/2026 |
-| **Fuera de alcance** | Avatar e idiomas |
+| **HU relacionada** | [HU-101-063-adopcion-sdk-slice-a2-shell](HU-101-063-adopcion-sdk-slice-a2-shell.md) |
+| **SPEC** | [SPEC-101-27-adopcion-sdk-framework](../../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) |
+| **TR** | [TR-SPEC-101-27-cc28-shell-menu-footer](../../04-tareas/101-PedidosWeb/TR-SPEC-101-27-cc28-shell-menu-footer.md) |
+| **Cierre I** | [I-CC-PQ-28-30-38](../../04-tareas/101-PedidosWeb/I-CC-PQ-28-30-38-cierre-formal.md) |
+| **Estado** | **Finalizado (Parte I 04/12/2026)** |
+| **Fuera de alcance** | Avatar e idiomas (Framework) |
 
 ## Necesidad actualizada
 

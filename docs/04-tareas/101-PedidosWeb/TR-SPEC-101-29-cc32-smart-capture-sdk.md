@@ -1,12 +1,13 @@
-# TR-SPEC-101-29-update CC #32 — Smart Capture con SDK
+﻿# CC #32 — Smart Capture con SDK
 
 Jira: [PIAPEDWEB-73](https://paqsystems.atlassian.net/browse/PIAPEDWEB-73)
 
 | Campo | Valor |
 |-------|-------|
-| **SPEC** | [SPEC-101-29-cc32-smart-capture-sdk-update](../../../05-open-spec/updates/101-PedidosWeb/SPEC-101-29-cc32-smart-capture-sdk-update.md) |
-| **HU** | [HU-101-067-cc32-smart-capture-sdk-update](../../../03-historias-usuario/updates/101-PedidosWeb/HU-101-067-cc32-smart-capture-sdk-update.md) |
-| **Estado** | **Apta para D1** |
+| **SPEC** | [SPEC-101-27-adopcion-sdk-framework](../../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) |
+| **HU** | [HU-101-067-adopcion-sdk-smart-capture-cc32](../../03-historias-usuario/101-PedidosWeb/HU-101-067-adopcion-sdk-smart-capture-cc32.md) |
+| **Cierre I** | [I-SPEC-101-28-35](I-SPEC-101-28-35-cierre-formal.md) |
+| **Estado** | **Finalizado (Parte I 04/12/2026)** |
 | **Superficie** | Web + GEN-03/GEN-16 + mobile policy |
 
 ## Objetivo técnico

@@ -19,5 +19,5 @@ Ver [E-CC-PQ-35-tests.md](./E-CC-PQ-35-tests.md). Cierre automatizado 3ª pasada
 
 | Campo | Valor |
 |-------|-------|
-| **Estado TR** | [Pendiente de Revisión](../updates/101-PedidosWeb/TR-SPEC-101-32-cc35-tareas-programadas-sdk-update.md) |
+| **Estado TR** | [Finalizado (Parte I)](TR-SPEC-101-32-cc35-tareas-programadas-sdk.md) |
 | **F1** | [F1-CC-PQ-35-verificacion-agente.md](./F1-CC-PQ-35-verificacion-agente.md) |

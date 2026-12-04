@@ -46,9 +46,9 @@ Cobertura de la suite (referencia): flag off → 404 admin; CRUD roles; atributo
 - Sin Feature dedicado `GET/PUT /api/v1/admin/empresas` ni `AdminUsuariosGenController` en tests propios (API cubierta indirectamente si existe integración futura).
 - Sin Playwright E2E admin SDK.
 
-## Smoke manual (sigue en F)
+## Smoke manual
 
-- **CA-37-06:** menú + procesos admin en entorno Forge/preview con `ADMIN_SECURITY_UI_ENABLED` / parámetro MVP.
+- **CA-37-06:** **OK** 04/12/2026 — [planilla](../../06-operacion/planilla-smoke-manual-cc30-38.md) §1 · [F-CC-PQ-37](F-CC-PQ-37-verificacion-agente.md) vía PQ.
 
 ## Comandos rápidos post-fix
 

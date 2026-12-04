@@ -9,7 +9,7 @@
 
 ## Resultado
 
-**Aprobado con observaciones** — cableado GEN-06/08 alineado al CC; **smoke CA-37-06** pendiente; **Parte E** con tests unitarios desactualizados y sin suite backend ejecutada en esta pasada.
+**Aprobado con observaciones** — cableado GEN-06/08 alineado al CC; **smoke CA-37-06 OK** 04/12/2026 ([planilla](../../06-operacion/planilla-smoke-manual-cc30-38.md) §1).
 
 ---
 
@@ -22,7 +22,7 @@
 | **CA-37-03** `tenancyMode="single"` | Cumple | Empresas + Permisos con `tenancyMode="single"`; `defaultEmpresaId={1}` en permisos. `useGenAdminSdkProps` fija `tenancy: 'single'`. |
 | **CA-37-04** Avatar sin Apariencias | Cumple | `ShellLayout.tsx` `showPreferences={false}`; sin `ThemeSelectorModal` en shell (Vitest `gen06HostWiring`). |
 | **CA-37-05** Menú + mobile | Cumple con observación | Mobile: `pedidosWebMobilePolicy` + tests excluyen `/admin/*`. FE: `adminSecurityMenu.ts` cubre roles/permisos/empresas/usuarios. **BE:** `AuthorizedMenuBuilder` solo bloquea roles/permisos si `securityAdminEnabled=false`; no lista `pw_adminempresas` / `/admin/empresas` (coherente con MVP sin ítems de menú empresas/usuarios). |
-| **CA-37-06** Smoke menú + admin | Pendiente | Catálogo MVP (`paqsuite_mvp.php`) incluye solo **roles** y **permisos** bajo `grp_seguridad`; **no** hay seed de empresas/usuarios en menú MVP — rutas existen pero acceso típico vía URL directa o catálogo futuro. |
+| **CA-37-06** Smoke menú + admin | **OK** 04/12/2026 | Planilla §1; catálogo MVP sigue sin ítems menú empresas/usuarios (rutas por URL directa). |
 
 ---
 
@@ -91,10 +91,10 @@ Ninguno que impida smoke en entorno con `ADMIN_SECURITY_UI_ENABLED` y SP despleg
 
 ## Pendientes
 
-- [ ] **CA-37-06** smoke manual (avatar, 4 procesos admin, edición empresa MONO sin alta/baja).
+- [x] **CA-37-06** smoke manual — **OK** 04/12/2026.
 - [ ] Parte **E**: arreglar `adminSecurityMenu.test.ts` + ejecutar `AdminSecurityFeatureTest`.
-- [ ] Parte **F** humana + actualizar PQ a **Finalizado** solo tras smoke.
+- [ ] Parte **I** / PQ **Finalizado** según política del equipo (smoke cerrado).
 
 ## Recomendación final
 
-**Continuar con Parte E** (tests menú + PHPUnit) y **smoke CA-37-06**. No marcar CC **Finalizado** sin smoke. Veredicto F1: **Aprobado con observaciones**.
+Smoke **CA-37-06** cerrado 04/12/2026. Veredicto F1: **Aprobado con observaciones**.

@@ -1,13 +1,13 @@
-# TR-SPEC-101-27-update CC #29 — Acceso de negocio por SP/gateway
+# TR-SPEC-101-27 — CC #29 Acceso de negocio por SP/gateway
 
 Jira: [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68)
 
 | Campo | Valor |
 |-------|--------|
-| **TR origen** | Nueva TR derivada de [SPEC-101-27-cc29-acceso-sp-agente-update](../../../05-open-spec/updates/101-PedidosWeb/SPEC-101-27-cc29-acceso-sp-agente-update.md) |
-| **HU relacionada** | [HU-101-064-cc29-acceso-sp-agente-update](../../../03-historias-usuario/updates/101-PedidosWeb/HU-101-064-cc29-acceso-sp-agente-update.md) |
-| **SPEC update** | [SPEC-101-27-cc29-acceso-sp-agente-update](../../../05-open-spec/updates/101-PedidosWeb/SPEC-101-27-cc29-acceso-sp-agente-update.md) |
-| **Estado** | **Pendiente de Revisión** — D 01/12/2026 |
+| **HU** | [HU-101-064-adopcion-audit-sp-gateway-cc29](../../03-historias-usuario/101-PedidosWeb/HU-101-064-adopcion-audit-sp-gateway-cc29.md) |
+| **SPEC** | [SPEC-101-27-adopcion-sdk-framework](../../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) |
+| **Cierre I** | [I-CC-PQ-28-30-38](I-CC-PQ-28-30-38-cierre-formal.md) — PQ **no** Finalizado |
+| **Estado** | **Pendiente de Revisión** (F1 no aprobado; inventario 258 hallazgos) |
 | **Prioridad** | Must |
 
 ## 1) Objetivo técnico

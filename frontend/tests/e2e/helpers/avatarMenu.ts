@@ -10,9 +10,24 @@ export async function clickAvatarMenuItem(page: Page, testId: string) {
     await clickAvatarMenuChatAssistant(page);
     return;
   }
+  if (testId === 'userMenu.logout') {
+    await clickAvatarMenuLogout(page);
+    return;
+  }
   await openAvatarMenu(page);
   const byTestId = page.locator(`[data-testid="${testId}"]`);
   await byTestId.first().click({ force: true });
+}
+
+/** DevExtreme DropDownButton: teclado evita ítem detached al hacer clic. */
+export async function clickAvatarMenuLogout(page: Page) {
+  await page.getByTestId('userMenu.trigger').click();
+  await expect(page.getByTestId('userAvatarMenu')).toBeVisible();
+  // Web PedidosWeb: chat → openInNewTab → changePassword → logout
+  for (let i = 0; i < 4; i += 1) {
+    await page.keyboard.press('ArrowDown');
+  }
+  await page.keyboard.press('Enter');
 }
 
 /**

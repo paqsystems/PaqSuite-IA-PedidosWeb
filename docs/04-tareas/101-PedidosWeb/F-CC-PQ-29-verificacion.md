@@ -5,9 +5,10 @@ Jira: [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68)
 | Campo | Valor |
 |-------|--------|
 | **CC** | [Control de Calidad #29](../../00-ControlCalidad/00-ControlCalidad-PQ.md#control-de-calidad-29) |
-| **SPEC** | [SPEC-101-27-cc29-acceso-sp-agente-update](../../05-open-spec/updates/101-PedidosWeb/SPEC-101-27-cc29-acceso-sp-agente-update.md) |
-| **HU** | [HU-101-064-cc29-acceso-sp-agente-update](../../03-historias-usuario/updates/101-PedidosWeb/HU-101-064-cc29-acceso-sp-agente-update.md) |
-| **TR** | [TR-SPEC-101-27-cc29-acceso-sp-agente-update](../updates/101-PedidosWeb/TR-SPEC-101-27-cc29-acceso-sp-agente-update.md) |
+| **SPEC** | [SPEC-101-27](../../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) § CC #29 |
+| **HU** | [HU-101-064](../../03-historias-usuario/101-PedidosWeb/HU-101-064-adopcion-audit-sp-gateway-cc29.md) |
+| **TR** | [TR-SPEC-101-27-cc29](TR-SPEC-101-27-cc29-acceso-sp-agente.md) |
+| **I** | [I-CC-PQ-28-30-38](I-CC-PQ-28-30-38-cierre-formal.md) — PQ sin Finalizado |
 | **F1** | [F1-CC-PQ-29-verificacion-agente](F1-CC-PQ-29-verificacion-agente.md) |
 | **Resultado** | **No aprobado para cierre funcional** |
 | **Fecha** | 01/12/2026 |

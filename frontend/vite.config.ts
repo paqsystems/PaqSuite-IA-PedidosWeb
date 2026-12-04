@@ -46,6 +46,8 @@ export default defineConfig(({ mode }) => {
       dedupe: [
         'react',
         'react-dom',
+        'react-router',
+        'react-router-dom',
         'devextreme',
         'devextreme-react',
         'devexpress-reporting',
@@ -56,6 +58,8 @@ export default defineConfig(({ mode }) => {
     },
     optimizeDeps: {
       include: [
+        'react-router',
+        'react-router-dom',
         'jquery',
         'knockout',
         'ace-builds',

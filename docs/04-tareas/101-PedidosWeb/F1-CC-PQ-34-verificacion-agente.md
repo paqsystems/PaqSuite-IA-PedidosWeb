@@ -15,9 +15,9 @@ No **No aprobado** porque el contrato GEN-15 está cableado desde CC #19 y la TR
 | Artefacto | Ruta |
 |-----------|------|
 | CC PQ | `docs/00-ControlCalidad/00-ControlCalidad-PQ.md` §#34 |
-| SPEC | `docs/05-open-spec/updates/101-PedidosWeb/SPEC-101-31-cc34-emission-designer-sdk-update.md` |
-| HU | `docs/03-historias-usuario/updates/101-PedidosWeb/HU-101-069-cc34-emission-designer-sdk-update.md` |
-| TR | `docs/04-tareas/updates/101-PedidosWeb/TR-SPEC-101-31-cc34-emission-designer-sdk-update.md` |
+| SPEC | [SPEC-001-06](../../05-open-spec/001-Generaliddes/SPEC-001-06-emision.md) (+ SPEC-101-27) |
+| HU | [HU-101-069-adopcion-sdk-emission-designer-cc34](../../03-historias-usuario/101-PedidosWeb/HU-101-069-adopcion-sdk-emission-designer-cc34.md) |
+| TR | [TR-SPEC-101-31-cc34-emission-designer-sdk](TR-SPEC-101-31-cc34-emission-designer-sdk.md) |
 | D / D1 | `D-CC-PQ-34-emission-designer-sdk.md`, `D1-PLAN-CC-PQ-34.md` |
 | E | `E-CC-PQ-34-tests.md` |
 | Commit oleada | `d5c4e9a` (SDD #33+#34; #34 = test Vitest + documentación, BE ya existente) |
@@ -96,7 +96,7 @@ php artisan test tests/Feature/Emission/PedidosWebEmissionPilotApiTest.php
 
 ## Pendientes
 
-- [ ] Smoke SM-01 (humano, batch #30–#34).
+- [x] Smoke SM-01 — **OK** 04/12/2026 ([planilla](../../06-operacion/planilla-smoke-manual-cc30-38.md) §3).
 - [x] `PedidosWebEmissionPilotApiTest` completo (02/12/2026 en RDS demo).
 - [ ] Marcar CA en `00-ControlCalidad-PQ.md` solo cuando smoke cierre (política PQ).
 

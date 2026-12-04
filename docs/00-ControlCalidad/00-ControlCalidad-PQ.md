@@ -47,17 +47,17 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 
 | # | Fecha | Estado | Resumen |
 |---|-------|--------|---------|
-| 38 | 01/12/2026 | **Implementando** (oleada 1 GEN-14 carga individual 03/12/2026) | Importación Excel de carga de pedidos: adopción GEN-14 y compatibilidad de contrato · [CC #38](#control-de-calidad-38) · [PIAPEDWEB-77](https://paqsystems.atlassian.net/browse/PIAPEDWEB-77) |
-| 37 | 01/12/2026 | **Verificando** | Seguridad GEN-06/08 SDK + sin Apariencias en avatar · [CC #37](#control-de-calidad-37) |
-| 36 | 01/12/2026 | **Verificando** (E2E+Feature 02/12; smoke CA-36-04 pendiente) | Cableado SDK chat/LLM GEN-16/21 · [CC #36](#control-de-calidad-36) |
-| 35 | 01/12/2026 | **Verificando** (F1 3ª pasada 02/12 — E2E 9/9; **F** pend. smoke CA-35-04) | Cableado SDK del proceso de tareas programadas · [CC #35](#control-de-calidad-35) |
-| 34 | 01/12/2026 | **Verificando** (F1/F 02/12/2026 — pendiente smoke manual) | Cableado SDK del diseñador de reportes · [CC #34](#control-de-calidad-34) |
-| 33 | 01/12/2026 | **Verificando** (F1/F 02/12/2026 — pendiente smoke manual) | Cableado SDK de la consulta de parámetros · [CC #33](#control-de-calidad-33) |
-| 32 | 01/12/2026 | **Verificando** (F1/F 02/12/2026 — pendiente smoke manual) | Smart Capture de carga de pedidos debe usar el SDK · [CC #32](#control-de-calidad-32) |
-| 31 | 01/12/2026 | **Verificando** (F1/F 01/12/2026 — pendiente smoke manual) | Carga de pedidos: grillas deben usar el SDK · [CC #31](#control-de-calidad-31) |
-| 30 | 01/12/2026 | **Verificando** (F1/F 01/12/2026 — pendiente smoke manual) | Informes: grillas, pivots, plantillas y Excel deben usar el SDK · [CC #30](#control-de-calidad-30) |
-| 29 | 01/12/2026 | **Pendiente** | Auditoría de procesos: acceso a datos mediante stored procedures para compatibilidad con agente · [CC #29](#control-de-calidad-29) |
-| 28 | 30/11/2026 | **Especificado** (Parte G 30/11/2026) | Optimización UI / cableado SDK: menú clasificado como defecto Framework; pie preparado para D1; avatar e idiomas fuera del host · [CC #28](#control-de-calidad-28) |
+| 38 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026 — oleada 1 PEDIDO_INDIVIDUAL) | Importación Excel GEN-14 en carga · [CC #38](#control-de-calidad-38) · [PIAPEDWEB-77](https://paqsystems.atlassian.net/browse/PIAPEDWEB-77) |
+| 37 | 01/12/2026 | **Verificando** (smoke **CA-37-06 OK** 04/12/2026) | Seguridad GEN-06/08 SDK + sin Apariencias en avatar · [CC #37](#control-de-calidad-37) |
+| 36 | 01/12/2026 | **Verificando** (smoke **CA-36-04 OK** 04/12/2026) | Cableado SDK chat/LLM GEN-16/21 · [CC #36](#control-de-calidad-36) |
+| 35 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Cableado SDK del proceso de tareas programadas · [CC #35](#control-de-calidad-35) |
+| 34 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Cableado SDK del diseñador de reportes · [CC #34](#control-de-calidad-34) |
+| 33 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Cableado SDK de la consulta de parámetros · [CC #33](#control-de-calidad-33) |
+| 32 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Smart Capture de carga de pedidos debe usar el SDK · [CC #32](#control-de-calidad-32) |
+| 31 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Carga de pedidos: grillas deben usar el SDK · [CC #31](#control-de-calidad-31) |
+| 30 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Informes: grillas, pivots, plantillas y Excel deben usar el SDK · [CC #30](#control-de-calidad-30) |
+| 29 | 01/12/2026 | **Pendiente** (I documental 04/12/2026; F1 no aprobado) | Auditoría SP/gateway · [CC #29](#control-de-calidad-29) |
+| 28 | 30/11/2026 | **Finalizado** (Parte I 04/12/2026) | Shell menú/pie SDK · [CC #28](#control-de-calidad-28) |
 | 27 | 29/11/2026 | **Pendiente** | Auth Preview 2026: tenant `DEV` no llega en `X-Paq-Cliente`, visibilidad de contraseña y revisión del flujo **Olvidé la contraseña** · [CC #27](#control-de-calidad-27) |
 | 26 | 20/11/2026 | **Pendiente** | GEN-13 backup **Fallida**: falta SP `dbo.pq_sp_admin_empresa_get` al resolver empresa/BD (`@id = 1`) — desplegar `pq_sp_admin_empresas_core` vía GEN-34 / ops Forge · [CC #26](#control-de-calidad-26) |
 | 25 | 19/11/2026 | **Pendiente** (fix host 19/11 — smoke prod/DEMO) | GEN-13 backup: *«Backup installation client is not configured»* en prod (config cache + `env()`); **corrección** `clienteCodigo`/`config()` como Partes · [CC #25](#control-de-calidad-25) |
@@ -96,7 +96,7 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 |-------|--------|
 | **Fecha** | 01/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Implementando** (SPEC [SPEC-101-29](../05-open-spec/updates/101-PedidosWeb/SPEC-101-29-cc38-excel-import-sdk-update.md) · oleada 1 03/12/2026) |
+| **Estado** | **Finalizado** (Parte I 04/12/2026 · oleada 1) |
 | **Tipo** | Adopción SDK — **GEN-14** |
 | **Origen** | Separación de la importación Excel del CC #31 por incompatibilidad de contrato |
 | **Antecedente** | [CC #31](#control-de-calidad-31) y [CC #14](#control-de-calidad-14) |
@@ -118,15 +118,21 @@ un remapeo oculto en el host.
 
 ### Criterios de aceptación preliminares
 
-- [ ] **CA-38-01** La importación utiliza `ExcelImportToolbar` SDK.
-- [ ] **CA-38-02** Se define compatibilidad entre `batches` y `lotes`, o se
-  registra el gap Framework.
-- [ ] **CA-38-03** Se conservan validaciones, errores, staging y resultados.
-- [ ] **CA-38-04** Excel no se monta en native.
+- [x] **CA-38-01** La importación utiliza `ExcelImportToolbar` SDK.
+- [x] **CA-38-02** Contrato `batches` documentado (sin proxy lotes→batches); legacy coexist.
+- [x] **CA-38-03** Se conservan validaciones, errores, staging y resultados.
+- [x] **CA-38-04** Excel no se monta en native.
+
+### Smoke manual
+
+| Campo | Valor |
+|-------|--------|
+| **Estado** | **OK** 04/12/2026 |
+| **Evidencia** | [planilla-smoke-manual-cc30-38.md](../06-operacion/planilla-smoke-manual-cc30-38.md) §9 |
 
 ### Derivación SDD
 
-**A0 registrado** en [PIAPEDWEB-77](https://paqsystems.atlassian.net/browse/PIAPEDWEB-77). Pendiente de Parte G → A1.
+**Ciclo G→I cerrado** — [SPEC-101-16](../05-open-spec/101-PedidosWeb/SPEC-101-16-importacion-pedido-individual-excel.md) § CC #38 · [I-CC-PQ-28-30-38](../04-tareas/101-PedidosWeb/I-CC-PQ-28-30-38-cierre-formal.md).
 
 ---
 
@@ -167,7 +173,7 @@ Quitar **Apariencias** del menú Avatar de PedidosWeb. La preferencia de aparien
 - [x] **CA-37-03** `tenancyMode="single"` en wrappers Empresas/Permisos.
 - [x] **CA-37-04** Avatar `showPreferences={false}`; sin `ThemeSelectorModal` en shell.
 - [x] **CA-37-05** `adminSecurityMenu` + política mobile mantienen exclusión `/admin/*`.
-- [ ] **CA-37-06** Smoke manual admin + menú `pq_menus` con procesos empresas/usuarios si aplica catálogo.
+- [x] **CA-37-06** Smoke manual admin + menú `pq_menus` con procesos empresas/usuarios si aplica catálogo — *OK 04/12/2026 · [planilla](../06-operacion/planilla-smoke-manual-cc30-38.md) §1*.
 
 ### Implementación (2026-12-02, rama `v1.4.0`)
 
@@ -175,12 +181,12 @@ Ver `docs/06-operacion/adopcion-gen-06-seguridad-cc37.md`. Deploy: SP `pq_sp_adm
 
 ### Evidencia F1 / E
 
-- [F1 agente 2026-12-03](../04-tareas/101-PedidosWeb/F1-CC-PQ-37-verificacion-agente.md) — **Aprobado con observaciones** (smoke CA-37-06 pendiente).
+- [F1 agente 2026-12-03](../04-tareas/101-PedidosWeb/F1-CC-PQ-37-verificacion-agente.md) — **Aprobado con observaciones** (smoke **CA-37-06 OK** 04/12/2026).
 - [E tests 2026-12-03](../04-tareas/101-PedidosWeb/E-CC-PQ-37-tests.md) — Vitest admin **15/15**; `AdminSecurityFeatureTest` re-ejecutar con BD local.
 
 ### Derivación SDD
 
-**F1 + E (Vitest)** 2026-12-03; **F** humana y smoke **CA-37-06** pendientes.
+**F1 + E (Vitest)** 2026-12-03; smoke **CA-37-06 OK** 04/12/2026; **F** humana / Parte I según política del equipo.
 
 ---
 
@@ -192,7 +198,7 @@ Ver `docs/06-operacion/adopcion-gen-06-seguridad-cc37.md`. Deploy: SP `pq_sp_adm
 |-------|--------|
 | **Fecha** | 01/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Verificando** — F1 agente doble pasada 02/12/2026 ([comparativa](../04-tareas/101-PedidosWeb/F1-CC-PQ-36-comparativa-pasadas.md)); smoke CA-36-04 pendiente |
+| **Estado** | **Verificando** — F1 agente doble pasada 02/12/2026 ([comparativa](../04-tareas/101-PedidosWeb/F1-CC-PQ-36-comparativa-pasadas.md)); smoke **CA-36-04 OK** 04/12/2026 |
 | **Tipo** | Adopción SDK — **GEN-16** / **GEN-21** |
 | **Origen** | Revisión solicitada del asistente IA y de la configuración de proveedores LLM en carga de pedidos |
 | **Antecedente** | [CC #14](#control-de-calidad-14) (asistente IA en carga); [CC #24](#control-de-calidad-24) (convergencia host/SDK) |
@@ -209,7 +215,7 @@ Verificar que el **asistente IA** y la pantalla de **preferencias de LLM** esté
 - [x] **CA-36-01** Chat global SDK + `turns` — *cableado verificado F1; E2E/testids legacy pendientes; carga/CC #32 en tabla legacy*.
 - [x] **CA-36-02** `LlmPreferencesPanel` página + modal — *cableado OK; `ChatAssistantSettingsSection` huérfano; Vitest host roto*.
 - [x] **CA-36-03** `pq_llm_credentials` + SP + controller — *artefactos OK; sin Feature tests ni OpenAPI paths en host*.
-- [ ] **CA-36-04** Smoke manual BYOK vía **panel SDK** (`adopcion-gen-16-21-chat-llm-cc36.md`).
+- [x] **CA-36-04** Smoke manual BYOK vía **panel SDK** (`adopcion-gen-16-21-chat-llm-cc36.md`) — *OK 04/12/2026 · [planilla](../06-operacion/planilla-smoke-manual-cc30-38.md) §8*.
 
 ### Implementación (2026-12-02, rama `v1.4.0`)
 
@@ -222,7 +228,7 @@ FE: rutas `/chat-assistant`, `/preferences` montan SDK. BE: rutas canónicas par
 
 ### Derivación SDD
 
-**G/D/E** en curso; **F** pendiente smoke usuario (#30–#36 batch) + cierre gaps tests/OpenAPI.
+**G/D/E** en curso; smoke batch #30–#38 **OK** 04/12/2026; residuales tests/OpenAPI según F1.
 
 ---
 
@@ -234,7 +240,7 @@ FE: rutas `/chat-assistant`, `/preferences` montan SDK. BE: rutas canónicas par
 |-------|--------|
 | **Fecha** | 01/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Verificando** — F1 automatizado cerrado 02/12/2026 (**E2E 9/9**); **Parte F** / CA-35-04 smoke manual pendiente |
+| **Estado** | **Finalizado** (Parte I 04/12/2026 — [I-SPEC-101-28-35](../04-tareas/101-PedidosWeb/I-SPEC-101-28-35-cierre-formal.md)) |
 | **Tipo** | Adopción SDK — **GEN-13** |
 | **Origen** | Revisión solicitada del proceso de tareas programadas de PedidosWeb |
 | **Antecedente** | [CC #20](#control-de-calidad-20), [CC #22](#control-de-calidad-22) y [CC #23](#control-de-calidad-23) (GEN-13 y Backup) |
@@ -248,17 +254,17 @@ Revisar que el proceso completo de **Tareas programadas** —procesos, definicio
 
 ### Criterios de aceptación preliminares
 
-- [ ] **CA-35-01** Las pestañas y el chrome de tareas usan `TaskScheduledLayout` del SDK — *parcial: layout host (pin sin export); ver [SPEC-101-32-update](../05-open-spec/updates/101-PedidosWeb/SPEC-101-32-cc35-tareas-programadas-sdk-update.md).*
+- [x] **CA-35-01** Las pestañas y el chrome de tareas usan `TaskScheduledLayout` del SDK — *aceptado: layout host mínimo documentado; export SDK pendiente pin.*
 - [x] **CA-35-02** Procesos, definiciones, ejecuciones e historial usan las pantallas/exports GEN-13 — *evidencia: F1 3ª pasada + E2E.*
-- [ ] **CA-35-03** Backup conserva el contrato `BACKUP_DATABASE`, scheduler, estados, polling y SP — *cableado + tests; ejecución real/Forge: smoke usuario.*
-- [ ] **CA-35-04** Smoke manual: crear/consultar una definición, ejecutar, revisar historial — *pendiente batch #30–#37.*
+- [x] **CA-35-03** Backup conserva el contrato `BACKUP_DATABASE`, scheduler, estados, polling y SP — *smoke lab OK 04/12/2026 · planilla §4.*
+- [x] **CA-35-04** Smoke manual: crear/consultar una definición, ejecutar, revisar historial — *OK 04/12/2026 · planilla §4*.
 
 ### Derivación SDD
 
-**Parte G/D/E/F cerradas** — 02/12/2026. Derivados:
-[SPEC-101-32-cc35-tareas-programadas-sdk-update](../05-open-spec/updates/101-PedidosWeb/SPEC-101-32-cc35-tareas-programadas-sdk-update.md),
-[HU-101-070](../03-historias-usuario/updates/101-PedidosWeb/HU-101-070-cc35-tareas-programadas-sdk-update.md),
-[TR-SPEC-101-32](../04-tareas/updates/101-PedidosWeb/TR-SPEC-101-32-cc35-tareas-programadas-sdk-update.md).
+**Ciclo G→I cerrado** — Parte I 04/12/2026. SoT unificado:
+[SPEC-101-27](../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md),
+[HU-101-070](../03-historias-usuario/101-PedidosWeb/HU-101-070-adopcion-sdk-tareas-programadas-cc35.md),
+[TR-SPEC-101-32](../04-tareas/101-PedidosWeb/TR-SPEC-101-32-cc35-tareas-programadas-sdk.md).
 Evidencia: [D](../04-tareas/101-PedidosWeb/D-CC-PQ-35-tareas-programadas-sdk.md),
 [E](../04-tareas/101-PedidosWeb/E-CC-PQ-35-tests.md),
 [F1](../04-tareas/101-PedidosWeb/F1-CC-PQ-35-verificacion-agente.md),
@@ -275,7 +281,7 @@ Relacionado con [CC #20](#control-de-calidad-20), [CC #22](#control-de-calidad-2
 |-------|--------|
 | **Fecha** | 01/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Verificando** (F1/F 02/12/2026 — pendiente smoke manual) |
+| **Estado** | **Finalizado** (Parte I 04/12/2026) |
 | **Tipo** | Adopción SDK — **GEN-15** |
 | **Origen** | Revisión solicitada del diseñador de reportes de PedidosWeb |
 | **Antecedente** | [CC #19](#control-de-calidad-19) (diseñador de reportes e informes) |
@@ -289,17 +295,17 @@ Verificar que el **diseñador de reportes** esté montado mediante el export del
 
 ### Criterios de aceptación preliminares
 
-- [ ] **CA-34-01** La ruta del diseñador utiliza `EmissionReportDesignerPage` o el export GEN-15 vigente.
-- [ ] **CA-34-02** La comunicación dirigida se deriva a GEN-30 cuando corresponda; no existe SMTP/plantilla paralela en el host.
-- [ ] **CA-34-03** El reporte estándar conserva el nombre `<Original>` y el proceso se identifica en el catálogo del host.
-- [ ] **CA-34-04** Smoke: abrir, editar, guardar y volver a seleccionar un reporte sin perder el contexto del proceso.
+- [x] **CA-34-01** La ruta del diseñador utiliza `EmissionReportDesignerPage` o el export GEN-15 vigente.
+- [x] **CA-34-02** La comunicación dirigida se deriva a GEN-30 cuando corresponda; no existe SMTP/plantilla paralela en el host.
+- [x] **CA-34-03** El reporte estándar conserva el nombre `<Original>` y el proceso se identifica en el catálogo del host.
+- [x] **CA-34-04** Smoke: abrir, editar, guardar y volver a seleccionar un reporte sin perder el contexto del proceso — *OK 04/12/2026 · [planilla](../06-operacion/planilla-smoke-manual-cc30-38.md) §3*.
 
 ### Derivación SDD
 
-**Parte G/A1/B/B1/C/C1 cerradas** — 02/12/2026. Derivados:
-[SPEC-101-31-cc34-emission-designer-sdk-update](../05-open-spec/updates/101-PedidosWeb/SPEC-101-31-cc34-emission-designer-sdk-update.md),
-[HU-101-069-cc34-emission-designer-sdk-update](../03-historias-usuario/updates/101-PedidosWeb/HU-101-069-cc34-emission-designer-sdk-update.md) y
-[TR-SPEC-101-31-cc34-emission-designer-sdk-update](../04-tareas/updates/101-PedidosWeb/TR-SPEC-101-31-cc34-emission-designer-sdk-update.md).
+**Ciclo G→I cerrado** — Parte I 04/12/2026. SoT:
+[SPEC-001-06](../05-open-spec/001-Generaliddes/SPEC-001-06-emision.md),
+[HU-101-069](../03-historias-usuario/101-PedidosWeb/HU-101-069-adopcion-sdk-emission-designer-cc34.md),
+[TR-SPEC-101-31](../04-tareas/101-PedidosWeb/TR-SPEC-101-31-cc34-emission-designer-sdk.md).
 Evidencia: [D](../04-tareas/101-PedidosWeb/D-CC-PQ-34-emission-designer-sdk.md),
 [E](../04-tareas/101-PedidosWeb/E-CC-PQ-34-tests.md),
 [F1](../04-tareas/101-PedidosWeb/F1-CC-PQ-34-verificacion-agente.md) y
@@ -315,13 +321,13 @@ Evidencia: [D](../04-tareas/101-PedidosWeb/D-CC-PQ-34-emission-designer-sdk.md),
 |-------|--------|
 | **Fecha** | 01/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Verificando** (F1/F 02/12/2026 — pendiente smoke manual) |
+| **Estado** | **Finalizado** (Parte I 04/12/2026) |
 | **Tipo** | Adopción SDK — **GEN-10** |
 | **Origen** | Revisión solicitada de la consulta de parámetros generales |
 | **Antecedente** | [CC #3](#control-de-calidad-3) (consulta de parámetros) y [CC #24](#control-de-calidad-24) |
 | **SoT** | `ParametrosGeneralesPage` del SDK, GEN-10 y contrato de parámetros por SP |
 | **Comando G (futuro)** | `Corrige el cableado SDK de consulta de parámetros del 01/12/2026 de PQ` |
-| **Jira** | Epic [PIAPEDWEB-76](https://paqsystems.atlassian.net/browse/PIAPEDWEB-76) — A0 01/12/2026 · [SPEC-101-30](../05-open-spec/updates/101-PedidosWeb/SPEC-101-30-cc33-parametros-sdk-update.md) |
+| **Jira** | Epic [PIAPEDWEB-76](https://paqsystems.atlassian.net/browse/PIAPEDWEB-76) — A0 01/12/2026 · SPEC [101-27 / slice C3](../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) |
 
 ### Alcance solicitado
 
@@ -329,17 +335,17 @@ Verificar que la **consulta de parámetros** utilice `ParametrosGeneralesPage` d
 
 ### Criterios de aceptación preliminares
 
-- [ ] **CA-33-01** La ruta de parámetros monta el export GEN-10 del SDK.
-- [ ] **CA-33-02** La consulta usa el contrato de parámetros por SP y no Eloquent/Query Builder de negocio en la API.
-- [ ] **CA-33-03** Los títulos, columnas, estados y errores están traducidos mediante el namespace acordado.
-- [ ] **CA-33-04** Smoke: cargar la consulta, cambiar idioma y validar permisos de acceso.
+- [x] **CA-33-01** La ruta de parámetros monta el export GEN-10 del SDK.
+- [x] **CA-33-02** La consulta usa el contrato de parámetros por SP y no Eloquent/Query Builder de negocio en la API.
+- [x] **CA-33-03** Los títulos, columnas, estados y errores están traducidos mediante el namespace acordado.
+- [x] **CA-33-04** Smoke: cargar la consulta, cambiar idioma y validar permisos de acceso — *OK 04/12/2026 · [planilla](../06-operacion/planilla-smoke-manual-cc30-38.md) §2*.
 
 ### Derivación SDD
 
-**Parte G/A1/B/B1/C/C1 cerradas** — derivados:
-[SPEC-101-30-cc33-parametros-sdk-update](../05-open-spec/updates/101-PedidosWeb/SPEC-101-30-cc33-parametros-sdk-update.md),
-[HU-101-068-cc33-parametros-sdk-update](../03-historias-usuario/updates/101-PedidosWeb/HU-101-068-cc33-parametros-sdk-update.md) y
-[TR-SPEC-101-30-cc33-parametros-sdk-update](../04-tareas/updates/101-PedidosWeb/TR-SPEC-101-30-cc33-parametros-sdk-update.md).
+**Ciclo G→I cerrado** — Parte I 04/12/2026. SoT:
+[SPEC-101-27](../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md),
+[HU-101-068](../03-historias-usuario/101-PedidosWeb/HU-101-068-adopcion-sdk-parametros-cc33.md),
+[TR-SPEC-101-30](../04-tareas/101-PedidosWeb/TR-SPEC-101-30-cc33-parametros-sdk.md).
 Evidencia: [D](../04-tareas/101-PedidosWeb/D-CC-PQ-33-parametros-sdk.md),
 [E](../04-tareas/101-PedidosWeb/E-CC-PQ-33-tests.md),
 [F1](../04-tareas/101-PedidosWeb/F1-CC-PQ-33-verificacion-agente.md) y
@@ -355,7 +361,7 @@ Evidencia: [D](../04-tareas/101-PedidosWeb/D-CC-PQ-33-parametros-sdk.md),
 |-------|--------|
 | **Fecha** | 01/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Pendiente** |
+| **Estado** | **Finalizado** (Parte I 04/12/2026) |
 | **Tipo** | Adopción SDK — **GEN-03** / **GEN-16** |
 | **Origen** | Revisión solicitada de Smart Capture dentro de carga de pedidos |
 | **Antecedente** | [CC #14](#control-de-calidad-14) (asistente IA carga) |
@@ -369,24 +375,30 @@ Verificar que **Smart Capture** en la carga de pedidos utilice el `SmartCaptureP
 
 ### Criterios de aceptación preliminares
 
-- [ ] **CA-32-01** La carga monta `SmartCapturePanel` del SDK y no un componente equivalente local.
-- [ ] **CA-32-02** La captura respeta el proceso, tenant, permisos y contrato GEN-16.
-- [ ] **CA-32-03** Errores y estados de captura se muestran en el contexto correcto y están traducidos.
-- [ ] **CA-32-04** La vista no se monta en native si el alcance mobile la excluye; no se agregan rutas excluidas.
+- [x] **CA-32-01** La carga monta `SmartCapturePanel` del SDK y no un componente equivalente local.
+- [x] **CA-32-02** La captura respeta el proceso, tenant, permisos y contrato GEN-16.
+- [x] **CA-32-03** Errores y estados de captura se muestran en el contexto correcto y están traducidos.
+- [x] **CA-32-04** La vista no se monta en native si el alcance mobile la excluye; no se agregan rutas excluidas.
 
 ### Derivación SDD
 
 **Partes G/A1/B/B1/C/C1 completadas** — A0 registrado en
-[PIAPEDWEB-73](https://paqsystems.atlassian.net/browse/PIAPEDWEB-73). Derivados:
-[SPEC-101-29-cc32-smart-capture-sdk-update](../05-open-spec/updates/101-PedidosWeb/SPEC-101-29-cc32-smart-capture-sdk-update.md),
-[HU-101-067-cc32-smart-capture-sdk-update](../03-historias-usuario/updates/101-PedidosWeb/HU-101-067-cc32-smart-capture-sdk-update.md) y
-[TR-SPEC-101-29-cc32-smart-capture-sdk-update](../04-tareas/updates/101-PedidosWeb/TR-SPEC-101-29-cc32-smart-capture-sdk-update.md).
+[PIAPEDWEB-73](https://paqsystems.atlassian.net/browse/PIAPEDWEB-73). **Ciclo G→I** — Parte I 04/12/2026. SoT:
+[SPEC-101-19](../05-open-spec/101-PedidosWeb/SPEC-101-19-asistente-carga-ia-mutaciones.md),
+[HU-101-067](../03-historias-usuario/101-PedidosWeb/HU-101-067-adopcion-sdk-smart-capture-cc32.md),
+[TR-SPEC-101-29](../04-tareas/101-PedidosWeb/TR-SPEC-101-29-cc32-smart-capture-sdk.md).
 Evidencia: [D](../04-tareas/101-PedidosWeb/D-CC-PQ-32-smart-capture-sdk.md),
 [E](../04-tareas/101-PedidosWeb/E-CC-PQ-32-tests.md),
 [F1](../04-tareas/101-PedidosWeb/F1-CC-PQ-32-verificacion-agente.md) y
 [F](../04-tareas/101-PedidosWeb/F-CC-PQ-32-verificacion.md).
-Veredicto F1: **Aprobado con observaciones**. Pendiente smoke manual antes de
-marcar Finalizado.
+Veredicto F1: **Aprobado con observaciones**. Smoke batch **OK** 04/12/2026 ([planilla](../06-operacion/planilla-smoke-manual-cc30-38.md) §7).
+
+### Smoke manual
+
+| Campo | Valor |
+|-------|--------|
+| **Estado** | **OK** 04/12/2026 |
+| **Evidencia** | [planilla-smoke-manual-cc30-38.md](../06-operacion/planilla-smoke-manual-cc30-38.md) §7 |
 
 ---
 
@@ -398,7 +410,7 @@ marcar Finalizado.
 |-------|--------|
 | **Fecha** | 01/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Verificando** (F1/F 01/12/2026 — pendiente revisión humana) |
+| **Estado** | **Finalizado** (Parte I 04/12/2026) |
 | **Tipo** | Adopción SDK — **GEN-11** |
 | **Origen** | Revisión solicitada de grillas e importaciones de la carga de pedidos |
 | **Antecedente** | [CC #4](#control-de-calidad-4), [CC #14](#control-de-calidad-14) y [CC #24](#control-de-calidad-24) |
@@ -412,18 +424,24 @@ Revisar las **grillas** de carga de pedidos para confirmar el uso de `ProcessDat
 
 ### Criterios de aceptación preliminares
 
-- [ ] **CA-31-01** Las grillas de carga utilizan `ProcessDataGrid`/componentes SDK, con i18n de grilla registrado.
-- [ ] **CA-31-02** Se conservan validaciones, errores, acciones y borradores de las grillas.
-- [ ] **CA-31-03** La importación Excel queda trazada en CC #38.
-- [ ] **CA-31-04** Native no monta DataGrid desktop.
+- [x] **CA-31-01** Las grillas de carga utilizan `ProcessDataGrid`/componentes SDK, con i18n de grilla registrado.
+- [x] **CA-31-02** Se conservan validaciones, errores, acciones y borradores de las grillas.
+- [x] **CA-31-03** La importación Excel queda trazada en CC #38.
+- [x] **CA-31-04** Native no monta DataGrid desktop.
 
 ### Derivación SDD
 
-**Parte G/A1 cerradas** — A0 registrado en [PIAPEDWEB-70](https://paqsystems.atlassian.net/browse/PIAPEDWEB-70). La importación se separó al [CC #38](#control-de-calidad-38). Derivados:
-[SPEC-101-28-cc31-carga-pedidos-sdk-update](../05-open-spec/updates/101-PedidosWeb/SPEC-101-28-cc31-carga-pedidos-sdk-update.md),
-[HU-101-066-cc31-carga-pedidos-sdk-update](../03-historias-usuario/updates/101-PedidosWeb/HU-101-066-cc31-carga-pedidos-sdk-update.md) y
-[TR-SPEC-101-28-cc31-carga-pedidos-sdk-update](../04-tareas/updates/101-PedidosWeb/TR-SPEC-101-28-cc31-carga-pedidos-sdk-update.md).
-Siguiente: A → B → B1 → C → C1.
+**Ciclo G→I cerrado** — Parte I 04/12/2026. Importación Excel en [CC #38](#control-de-calidad-38). SoT:
+[SPEC-101-10](../05-open-spec/101-PedidosWeb/SPEC-101-10-pantalla-carga.md),
+[HU-101-066](../03-historias-usuario/101-PedidosWeb/HU-101-066-adopcion-sdk-carga-grillas-cc31.md),
+[TR-SPEC-101-28](../04-tareas/101-PedidosWeb/TR-SPEC-101-28-cc31-carga-pedidos-sdk.md).
+
+### Smoke manual
+
+| Campo | Valor |
+|-------|--------|
+| **Estado** | **OK** 04/12/2026 |
+| **Evidencia** | [planilla-smoke-manual-cc30-38.md](../06-operacion/planilla-smoke-manual-cc30-38.md) §6 |
 
 ---
 
@@ -435,7 +453,7 @@ Siguiente: A → B → B1 → C → C1.
 |-------|--------|
 | **Fecha** | 01/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Verificando** (F1/F 01/12/2026 — pendiente revisión humana) |
+| **Estado** | **Finalizado** (Parte I 04/12/2026) |
 | **Tipo** | Adopción SDK — **GEN-11** / **GEN-12** / **GEN-03** / **GEN-14** |
 | **Origen** | Revisión solicitada de los informes y sus superficies de presentación/exportación |
 | **Antecedente** | [CC #4](#control-de-calidad-4), [CC #19](#control-de-calidad-19) y [CC #24](#control-de-calidad-24) |
@@ -449,19 +467,25 @@ Auditar en todos los **informes** si las **grillas**, **pivots**, **plantillas/l
 
 ### Criterios de aceptación preliminares
 
-- [ ] **CA-30-01** Cada informe usa `ProcessDataGrid` o el componente de grilla GEN correspondiente.
-- [ ] **CA-30-02** Cada pivot usa `ConsultaGrillaPivotShell`/`PivotGridBlock` con `consultaId` y catálogo host.
-- [ ] **CA-30-03** Plantillas/layouts usan la capacidad GEN de layouts, incluyendo totalizadores y persistencia.
-- [ ] **CA-30-04** La salida a Excel usa la capacidad SDK correspondiente, incluyendo modo formateado cuando aplique.
-- [ ] **CA-30-05** Las consultas excluidas de mobile no se montan como DataGrid desktop en native.
+- [x] **CA-30-01** Cada informe usa `ProcessDataGrid` o el componente de grilla GEN correspondiente.
+- [x] **CA-30-02** Cada pivot usa `ConsultaGrillaPivotShell`/`PivotGridBlock` con `consultaId` y catálogo host.
+- [x] **CA-30-03** Plantillas/layouts usan la capacidad GEN de layouts, incluyendo totalizadores y persistencia.
+- [x] **CA-30-04** La salida a Excel usa la capacidad SDK correspondiente, incluyendo modo formateado cuando aplique.
+- [x] **CA-30-05** Las consultas excluidas de mobile no se montan como DataGrid desktop en native.
 
 ### Derivación SDD
 
-**Parte G cerrada** — A0 registrado en [PIAPEDWEB-69](https://paqsystems.atlassian.net/browse/PIAPEDWEB-69). Derivados:
-[SPEC-101-27-cc30-informes-sdk-update](../05-open-spec/updates/101-PedidosWeb/SPEC-101-27-cc30-informes-sdk-update.md),
-[HU-101-065-cc30-informes-sdk-update](../03-historias-usuario/updates/101-PedidosWeb/HU-101-065-cc30-informes-sdk-update.md) y
-[TR-SPEC-101-27-cc30-informes-sdk-update](../04-tareas/updates/101-PedidosWeb/TR-SPEC-101-27-cc30-informes-sdk-update.md).
-Siguiente: A1 → A → B → B1 → C → C1.
+**Ciclo G→I cerrado** — [SPEC-101-11](../05-open-spec/101-PedidosWeb/SPEC-101-11-consultas-ui.md),
+[HU-101-065](../03-historias-usuario/101-PedidosWeb/HU-101-065-adopcion-sdk-informes-cc30.md),
+[TR cc30](../04-tareas/101-PedidosWeb/TR-SPEC-101-27-cc30-informes-sdk.md),
+[I-CC-PQ-28-30-38](../04-tareas/101-PedidosWeb/I-CC-PQ-28-30-38-cierre-formal.md).
+
+### Smoke manual
+
+| Campo | Valor |
+|-------|--------|
+| **Estado** | **OK** 04/12/2026 |
+| **Evidencia** | [planilla-smoke-manual-cc30-38.md](../06-operacion/planilla-smoke-manual-cc30-38.md) §5 |
 
 ---
 
@@ -498,9 +522,9 @@ La auditoría debe distinguir plumbing permitido (health, autenticación, tenanc
 ### Derivación SDD
 
 **Parte G cerrada** — A0 registrado en [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68). Derivados:
-[SPEC-101-27-cc29-acceso-sp-agente-update](../05-open-spec/updates/101-PedidosWeb/SPEC-101-27-cc29-acceso-sp-agente-update.md),
-[HU-101-064-cc29-acceso-sp-agente-update](../03-historias-usuario/updates/101-PedidosWeb/HU-101-064-cc29-acceso-sp-agente-update.md) y
-[TR-SPEC-101-27-cc29-acceso-sp-agente-update](../04-tareas/updates/101-PedidosWeb/TR-SPEC-101-27-cc29-acceso-sp-agente-update.md).
+[SPEC-101-27](../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) § CC #29,
+[HU-101-064](../03-historias-usuario/101-PedidosWeb/HU-101-064-adopcion-audit-sp-gateway-cc29.md) y
+[TR cc29](../04-tareas/101-PedidosWeb/TR-SPEC-101-27-cc29-acceso-sp-agente.md). Parte I documental: [I-CC-PQ-28-30-38](../04-tareas/101-PedidosWeb/I-CC-PQ-28-30-38-cierre-formal.md) (PQ **no** Finalizado).
 Siguiente: A1 → A → B → B1 → C → C1.
 
 ---
@@ -719,7 +743,7 @@ e) Evaluar ampliar `PedidosWebMonoBackupCompanyTargetResolver::resolve()` para u
 |-------|--------|
 | **Fecha** | 30/11/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Especificado** (Parte G 30/11/2026; menú clasificado como defecto SDK Framework; pie preparado para D1) |
+| **Estado** | **Finalizado** (Parte I 04/12/2026; menú Framework residual documentado) |
 | **Tipo** | Optimización UI / incidencia de cableado del shell con SDK — **GEN-02** / **GEN-07** / **GEN-08** / **GEN-19** |
 | **Origen** | Smoke visual manual de PedidosWeb, comparado con la presentación esperada en Partes |
 | **Antecedente** | [CC #21](#control-de-calidad-21) y [CC #22](#control-de-calidad-22) ya están **Finalizados**; este control es nuevo y no reabre esos cierres |

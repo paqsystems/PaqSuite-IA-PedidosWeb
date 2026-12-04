@@ -6,9 +6,9 @@
 
 ## Evidencia revisada
 
-- [SPEC-101-30-cc33-parametros-sdk-update](../../05-open-spec/updates/101-PedidosWeb/SPEC-101-30-cc33-parametros-sdk-update.md) — C1 apto.
-- [HU-101-068](../../03-historias-usuario/updates/101-PedidosWeb/HU-101-068-cc33-parametros-sdk-update.md).
-- [TR-SPEC-101-30](../../04-tareas/updates/101-PedidosWeb/TR-SPEC-101-30-cc33-parametros-sdk-update.md).
+- [SPEC-101-27](../../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) slice CC #33 — C1 apto.
+- [HU-101-068](../../03-historias-usuario/101-PedidosWeb/HU-101-068-adopcion-sdk-parametros-cc33.md).
+- [TR-SPEC-101-30](TR-SPEC-101-30-cc33-parametros-sdk.md).
 - Implementación: `ParametrosConsultaPage`, `GenParametrosController`, `PedidosWebSpParametroRepository`, `pq_sp_pedidosweb_parametros_core.sql`.
 - [D-CC-PQ-33-parametros-sdk](D-CC-PQ-33-parametros-sdk.md).
 - [E-CC-PQ-33-tests](E-CC-PQ-33-tests.md) — evidencia de comandos 2026-12-02.
@@ -24,7 +24,7 @@
 | 5 Frontend | SDK + CSS read-only; kardex mobile con `fetchParametrosConsulta` → `/config/parametros`. |
 | 6 Tests | FE OK; BE auth GEN+legacy OK; unit service OK; feature 403 pendiente BD dev. |
 | 7 Documentación | OpenAPI legacy `/config/parametros`; ampliar anotación `GET /api/v1/parametros` si se expone públicamente. |
-| 8 Trazabilidad | Cadena SPEC/HU/TR/D/E presente; smoke F humano pendiente. |
+| 8 Trazabilidad | Cadena SPEC/HU/TR/D/E presente; smoke **CA-33-04 OK** 04/12/2026. |
 
 ## Advertencias
 

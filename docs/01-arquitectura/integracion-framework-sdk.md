@@ -79,5 +79,6 @@ Host: `PAQSUITE_DEPLOY_MODE`, `PaqTenantStackMiddleware`, `bootstrapPedidosWebCl
 | A0 plataforma | **Parcial (F pendiente)** | Remap auth `5101`/`5102`; health + tenant → envelope core |
 | A1 login (GEN-04) | **Parcial (2026-11-28 D)** | Layouts SDK en login/forgot/reset/**change-password**; `authApi.ts` + `changePasswordApi.ts` vía `apiRequest` (login, logout, me, forgot, reset, change); `AuthController` → `PaqSuite\LaravelCore\Http\Responses\ApiResponse` |
 | A2 shell/menú | **Parcial (2026-11-28 D)** | `ShellLayout` + `MenuSidebar` + `UserAvatarMenu` + `LanguageSelector` SDK; `MenuAuthProvider`; API menú `resultado.items` + `routeName`; idle `startIdleSession`; E2E testids SDK en smoke/avatar/menú. Fork local header/sidebar/avatar sin cablear (retiro en F). |
+| Oleada C CC #31–#35 | **Cerrado doc. I 04/12/2026** | GEN-11 carga, GEN-03 Smart Capture, GEN-10 params RO, GEN-15 diseñador, GEN-13 tareas — ver [I-SPEC-101-28-35](../04-tareas/101-PedidosWeb/I-SPEC-101-28-35-cierre-formal.md) |
 
 FE ritual GEN-02: `registerGridI18nResources(i18n)` en `frontend/src/features/i18n/i18n.ts`.
