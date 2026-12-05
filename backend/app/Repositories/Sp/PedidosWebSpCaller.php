@@ -144,6 +144,9 @@ final class PedidosWebSpCaller
             'pq_sp_pedidosweb_cliente_get' => $this->sqliteClienteGet($params),
             'pq_sp_pedidosweb_cliente_direcciones_list' => $this->sqliteClienteDireccionesList($params),
             'pq_sp_pedidosweb_visible_clientes_search' => $this->sqliteVisibleClientesSearch($params),
+            'pq_sp_pedidosweb_dashboard_kpis_get' => $this->sqliteDashboardKpisGet(),
+            'pq_sp_pedidosweb_dashboard_top_cliente_get' => [],
+            'pq_sp_pedidosweb_dashboard_mes_en_curso_list' => [],
             default => null,
         };
 
@@ -1184,5 +1187,23 @@ final class PedidosWebSpCaller
             'disponible_neto' => $row->disponible_neto ?? 0,
             'disponible_neto_base' => $row->disponible_neto_base ?? null,
         ])->all();
+    }
+
+    /**
+     * @return list<object>
+     */
+    private function sqliteDashboardKpisGet(): array
+    {
+        return [(object) [
+            'presupuesto_cantidad' => 0,
+            'presupuesto_importe' => 0,
+            'presupuesto_unidades' => 0,
+            'ingresados_cantidad' => 0,
+            'ingresados_importe' => 0,
+            'ingresados_unidades' => 0,
+            'pendientes_cantidad' => 0,
+            'pendientes_importe' => 0,
+            'pendientes_unidades' => 0,
+        ]];
     }
 }

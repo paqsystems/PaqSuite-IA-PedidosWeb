@@ -38,7 +38,7 @@ CC.
 | Consultas (slice A) | Servicios CC29 → `Repositories/Sp/*` (incl. `ConsultaListadoService` listados comprobante) | **Migrado slice A** — ver filas A-1…A-7 |
 | Carga | `PedidoService`, `PedidoDetalleRepository`, `CabeceraInicialService`, `ComprobanteGrabacionValidator` | Requieren contrato SP transaccional |
 | Catálogos/asistente | `ArticuloRepository`, `ArticuloCargaLookupService`, `CargaAsistente/*`, parámetros | Requieren adapter compartido |
-| Dashboard/visibilidad | `DashboardOperativoService`, `VisibilityDataService`, resolvers | Requieren SP con JOIN/EXISTS |
+| Dashboard/visibilidad (restante) | `VisibilityDataService`, resolvers legacy | Requieren SP slice **D-2** |
 | Integración | `TransaccionSpRepository`, `MaestroSpRepository`, `StoredProcedureExportComprobantesRepository` | SP existentes; verificar gateway y tests |
 | Logs integración (slice 0) | `LogIntegracionService` → `PedidosWebSpLogIntegracionRepository` | **Migrado** — ver [D slice](D-CC-PQ-29-slice-log-integracion-sp.md) |
 | Deuda (slice A-1) | `DeudaConsultaService` → `PedidosWebSpDeudaConsultaRepository` | **Migrado** — [D A-1](D-CC-PQ-29-slice-A-1-deuda-sp.md) |
@@ -55,6 +55,7 @@ CC.
 | Grabación cabecera/detalle (slice B-5) | `PedidoRepository` / `PedidoDetalleRepository` writes → `PedidosWebSpPedidoWriteRepository` | **Migrado** — [D B-5](D-CC-PQ-29-slice-B-5-pedido-write-sp.md) |
 | Orquestación carga (slice B-6) | `PedidoService` sin query directa a `pq_pedidosweb_pedidoscabecera`; nro_visible/cierre SP | **Migrado** — [D B-6](D-CC-PQ-29-slice-B-6-pedido-service-sp-wiring.md) |
 | Artículo unitario (slice C-1) | `ArticuloRepository` → `PedidosWebSpArticuloRepository` | **Migrado** — [D C-1](D-CC-PQ-29-slice-C-1-articulo-repository-sp.md) |
+| Dashboard operativo (slice D-1) | `DashboardOperativoService` → `PedidosWebSpDashboardRepository` | **Migrado** — [D D-1](D-CC-PQ-29-slice-D-1-dashboard-sp.md) |
 | GEN | `PedidosWebGenCapabilitiesServiceProvider` | Mantener bindings del SDK; no duplicar |
 
 ## Decisión de implementación

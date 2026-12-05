@@ -1,6 +1,6 @@
 # Checklist deploy — CC #29 en release `v1.4.0` (PedidosWeb)
 
-Usar en **Preview (Forge)** y **producción** al promover la rama que incluye slices A–C migrados hasta **260000**.
+Usar en **Preview (Forge)** y **producción** al promover la rama que incluye slices A–D (parcial) migrados hasta **270000** (dashboard D-1).
 
 Jira: [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68)
 
@@ -13,7 +13,7 @@ Jira: [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68)
 ## 1) Código y artefactos
 
 - [ ] Merge PR a `develop` y tag/release `v1.4.0` (o la versión acordada del host).
-- [ ] Manifiesto instalación: `backend/database/manifest/pedidosweb-1.3.18-beta.40.json` (incluye migraciones SP hasta **260000**).
+- [ ] Manifiesto instalación: `backend/database/manifest/pedidosweb-1.3.18-beta.40.json` (incluye migraciones SP hasta **270000**).
 
 ## 2) SQL Server — migraciones deploy SP (orden)
 
@@ -40,6 +40,7 @@ Migraciones CC #29 **2026_12_05_*** (crean/alteran SP; no DDL de tablas de negoc
 | `240000` | Artículo carga lookup (búsqueda paginada) |
 | `250000` | Cliente + direcciones |
 | `260000` | Búsqueda clientes visibles (asistente) |
+| `270000` | Dashboard operativo (KPI, top cliente, mes en curso) |
 
 - [ ] `php artisan migrate --force` sin errores.
 - [ ] Opcional GEN-34: `php artisan paqsuite:installation:update --cliente={cliente} --proyecto={proyecto} --non-interactive` si el runbook del sitio lo exige tras merge.
