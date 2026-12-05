@@ -8,7 +8,7 @@ Jira: [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68)
 | **HU** | [HU-101-064-adopcion-audit-sp-gateway-cc29](../../03-historias-usuario/101-PedidosWeb/HU-101-064-adopcion-audit-sp-gateway-cc29.md) |
 | **D1 global** | [D1-PLAN-CC-PQ-29](D1-PLAN-CC-PQ-29.md) |
 | **Visibilidad** | Reutiliza A-0 (`pq_sp_pedidosweb_assert_commercial_profile` / visible clientes) donde aplique |
-| **Estado** | **B-1 hecho** · B-2 pendiente — 05/12/2026 |
+| **Estado** | **B-1…B-2 hechos** · B-3 pendiente — 05/12/2026 |
 
 ## Alcance
 
@@ -32,7 +32,7 @@ Migrar lecturas y persistencia de **carga de comprobantes** desde Eloquent/Query
 | # | Entregable | SP / adapter | Estado |
 |---|------------|--------------|--------|
 | **B-1** | Catálogos referenciales carga (`listPerfiles`, `listCondicionesVenta`, `listTransportes`, `listListasPrecios`, `listDireccionesEntrega`) | `pq_sp_pedidosweb_carga_*_list` · `PedidosWebSpCargaCatalogoRepository` | **D** — [evidencia](D-CC-PQ-29-slice-B-1-carga-catalogos-sp.md) |
-| **B-2** | Cabecera inicial por cliente (`buildForCliente` lectura maestro) | `pq_sp_pedidosweb_cabecera_inicial_cliente_get` | Pendiente |
+| **B-2** | Cabecera inicial por cliente (`buildForCliente` lectura maestro) | `pq_sp_pedidosweb_cabecera_inicial_cliente_get` · `PedidosWebSpCabeceraInicialRepository` | **D** — [evidencia](D-CC-PQ-29-slice-B-2-cabecera-inicial-cliente-sp.md) |
 | **B-3** | `ComprobanteGrabacionValidator` lecturas FK | SP de existencia por catálogo | Pendiente |
 | **B-4** | Lectura comprobante (`PedidoRepository::find*`) | SP get + detalle | Pendiente |
 | **B-5** | Alta/edición/baja cabecera y detalle | SP transaccionales grabación | Pendiente |

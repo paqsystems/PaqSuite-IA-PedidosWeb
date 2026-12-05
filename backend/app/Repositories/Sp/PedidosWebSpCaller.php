@@ -124,6 +124,7 @@ final class PedidosWebSpCaller
             'pq_sp_pedidosweb_carga_transportes_list' => $this->sqliteCargaTransportesList(),
             'pq_sp_pedidosweb_carga_listaprecios_list' => $this->sqliteCargaListapreciosList(),
             'pq_sp_pedidosweb_carga_direcciones_entrega_list' => $this->sqliteCargaDireccionesEntregaList($params),
+            'pq_sp_pedidosweb_cabecera_inicial_cliente_get' => $this->sqliteCabeceraInicialClienteGet($params),
             default => null,
         };
 
@@ -477,6 +478,89 @@ final class PedidosWebSpCaller
                 'incluye_iva' => (bool) ($row->incluye_iva ?? false),
             ])
             ->all();
+    }
+
+    /**
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    /**
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    private function sqliteCabeceraInicialClienteGet(array $params): array
+    {
+        if (! Schema::hasTable('pq_pedidosweb_clientes')) {
+            return [];
+        }
+
+        $codClient = trim((string) ($params['cod_client'] ?? ''));
+        if ($codClient === '') {
+            return [];
+        }
+
+        $cliente = DB::table('pq_pedidosweb_clientes')->where('cod_client', $codClient)->first();
+        if ($cliente === null) {
+            return [];
+        }
+
+        $vendedorNombre = '';
+        if (filled($cliente->cod_vended ?? null) && Schema::hasTable('pq_pedidosweb_vendedores')) {
+            $vendedorNombre = (string) (DB::table('pq_pedidosweb_vendedores')
+                ->where('cod_vended', $cliente->cod_vended)
+                ->value('nombre') ?? '');
+        }
+
+        $listaCliente = null;
+        $listaDefault = null;
+        if (Schema::hasTable('pq_pedidosweb_listaprecios')) {
+            $codLista = (int) ($cliente->lista_precios ?? 0);
+            if ($codLista > 0) {
+                $listaCliente = DB::table('pq_pedidosweb_listaprecios')->where('cod_lista', $codLista)->first();
+            }
+            $listaDefault = DB::table('pq_pedidosweb_listaprecios')->orderBy('cod_lista')->first();
+        }
+
+        $lista = $listaCliente ?? $listaDefault;
+
+        $idDe = null;
+        $direccion = '';
+        if (Schema::hasTable('pq_pedidosweb_clientesde')) {
+            $direccionRow = DB::table('pq_pedidosweb_clientesde')
+                ->where('cod_client', $codClient)
+                ->orderByDesc('habitual')
+                ->orderBy('direccion')
+                ->first();
+            if ($direccionRow !== null) {
+                $idDe = (int) ($direccionRow->id_de ?? 0);
+                $direccion = trim((string) ($direccionRow->direccion ?? ''));
+            }
+        }
+
+        return [(object) [
+            'cod_client' => (string) ($cliente->cod_client ?? ''),
+            'razon_soci' => (string) ($cliente->razon_soci ?? ''),
+            'nombre' => (string) ($cliente->nombre ?? ''),
+            'cod_vended' => $cliente->cod_vended ?? null,
+            'vendedor_nombre' => $vendedorNombre,
+            'cod_condvta' => (int) ($cliente->cod_condvta ?? 0),
+            'cod_transpor' => $cliente->cod_transpor ?? null,
+            'expreso' => $cliente->expreso ?? null,
+            'expreso_dire' => $cliente->expreso_dire ?? null,
+            'nivel' => (int) ($cliente->nivel ?? 0),
+            'bonificacion' => (float) ($cliente->bonificacion ?? 0),
+            'leyenda_1' => $cliente->leyenda_1 ?? null,
+            'leyenda_2' => $cliente->leyenda_2 ?? null,
+            'leyenda_3' => $cliente->leyenda_3 ?? null,
+            'leyenda_4' => $cliente->leyenda_4 ?? null,
+            'leyenda_5' => $cliente->leyenda_5 ?? null,
+            'lista_cod_lista' => $lista !== null ? (int) ($lista->cod_lista ?? 0) : null,
+            'lista_descripcion' => $lista !== null ? (string) ($lista->descripcion ?? '') : '',
+            'lista_moneda' => $lista !== null ? (int) ($lista->moneda ?? 1) : 1,
+            'lista_incluye_iva' => $lista !== null ? (bool) ($lista->incluye_iva ?? false) : false,
+            'id_de_habitual' => $idDe,
+            'direccion_habitual' => $direccion,
+        ]];
     }
 
     /**

@@ -27,6 +27,6 @@ php artisan test --filter=PedidosWebSpCargaCatalogoRepositoryTest
 php artisan test --filter=CabeceraInicialServicePerfilTest
 ```
 
-## Pendiente B-2
+## Relacionado
 
-`buildForCliente` sigue Eloquent (cliente + lista precios + dirección habitual).
+`buildForCliente` migrado en [B-2](D-CC-PQ-29-slice-B-2-cabecera-inicial-cliente-sp.md).
