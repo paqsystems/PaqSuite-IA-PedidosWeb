@@ -4,10 +4,10 @@ Jira: [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68)
 
 | Campo | Valor |
 |-------|--------|
-| **SPEC** | [SPEC-101-27-cc29-acceso-sp-agente-update](../../05-open-spec/updates/101-PedidosWeb/SPEC-101-27-cc29-acceso-sp-agente-update.md) |
-| **HU** | [HU-101-064-cc29-acceso-sp-agente-update](../../03-historias-usuario/updates/101-PedidosWeb/HU-101-064-cc29-acceso-sp-agente-update.md) |
-| **TR** | [TR-SPEC-101-27-cc29-acceso-sp-agente-update](../../04-tareas/updates/101-PedidosWeb/TR-SPEC-101-27-cc29-acceso-sp-agente-update.md) |
-| **Estado** | **Pendiente de Revisión** — D1 01/12/2026 |
+| **SPEC** | [SPEC-101-27-adopcion-sdk-framework](../../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) § CC #29 |
+| **HU** | [HU-101-064-adopcion-audit-sp-gateway-cc29](../../03-historias-usuario/101-PedidosWeb/HU-101-064-adopcion-audit-sp-gateway-cc29.md) |
+| **TR** | [TR-SPEC-101-27-cc29-acceso-sp-agente](TR-SPEC-101-27-cc29-acceso-sp-agente.md) |
+| **Estado** | **D1 actualizado** — 05/12/2026 (iteración 2 slice A) |
 
 ## Alcance entendido
 
@@ -101,7 +101,18 @@ familias de dominio sin contrato SP/gateway quedan como **gap explícito** y no
 se marca el CC como Finalizado hasta contar con el contrato y evidencia local +
 agente.
 
+## Iteración 2 — slice 0 (hecho) y slice A (plan)
+
+| Iteración | Entregable | Estado |
+|-----------|------------|--------|
+| Guard + inventario | `BusinessAccessAuditScanner`, comando audit | **D** hecho |
+| Slice 0 logs integración | [D-CC-PQ-29-slice-log-integracion-sp](D-CC-PQ-29-slice-log-integracion-sp.md) | **D** hecho |
+| **Slice A consultas** | [D1-CC-PQ-29-slice-A-consultas](D1-CC-PQ-29-slice-A-consultas.md) — contratos SP, visibilidad, orden A-0…A-6 | **D1 listo** → pendiente **D** por sub-slice |
+
+La tabla de contratos SP de la TR §4 queda **completada para slice A** en el
+documento slice A. Slices B–F siguen en gap hasta su propio D1.
+
 ## Estado
 
-D1 completado el 01/12/2026. La implementación queda en **Pendiente de
-Revisión** hasta completar los tests y la verificación F1/F.
+D1 global (01/12/2026) + **D1 slice A** (05/12/2026). Implementación slice A en
+**Pendiente de Revisión** hasta cerrar sub-slices y F1/F del CC completo.

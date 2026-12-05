@@ -4,7 +4,7 @@ Jira: [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68)
 
 | Campo | Valor |
 |-------|--------|
-| **TR** | [TR-SPEC-101-27-cc29-acceso-sp-agente-update](../updates/101-PedidosWeb/TR-SPEC-101-27-cc29-acceso-sp-agente-update.md) |
+| **TR** | [TR-SPEC-101-27-cc29-acceso-sp-agente](TR-SPEC-101-27-cc29-acceso-sp-agente.md) |
 | **D1** | [D1-PLAN-CC-PQ-29](D1-PLAN-CC-PQ-29.md) |
 | **Comando** | `php artisan pedidosweb:audit-business-access --json` |
 | **Fecha** | 01/12/2026 |
@@ -40,6 +40,7 @@ CC.
 | Catálogos/asistente | `ArticuloRepository`, `ArticuloCargaLookupService`, `CargaAsistente/*`, parámetros | Requieren adapter compartido |
 | Dashboard/visibilidad | `DashboardOperativoService`, `VisibilityDataService`, resolvers | Requieren SP con JOIN/EXISTS |
 | Integración | `TransaccionSpRepository`, `MaestroSpRepository`, `StoredProcedureExportComprobantesRepository` | SP existentes; verificar gateway y tests |
+| Logs integración (slice 0) | `LogIntegracionService` → `PedidosWebSpLogIntegracionRepository` | **Migrado** — ver [D slice](D-CC-PQ-29-slice-log-integracion-sp.md) |
 | GEN | `PedidosWebGenCapabilitiesServiceProvider` | Mantener bindings del SDK; no duplicar |
 
 ## Decisión de implementación

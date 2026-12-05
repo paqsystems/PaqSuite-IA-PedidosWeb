@@ -56,9 +56,9 @@ JOIN/EXISTS o filtros escalares, no con listas PHP de tamaño incierto.
 Antes de D, el plan técnico debe completar esta tabla con nombres y firmas
 concretas:
 
-| Familia | Operaciones mínimas |
-|---------|---------------------|
-| Consultas | `list`, `count`/metadatos cuando aplique, detalle y paginación |
+| Familia | Operaciones mínimas | D1 |
+|---------|---------------------|-----|
+| Consultas | `list`, `count`/metadatos cuando aplique, detalle y paginación | **Completado** — [D1-CC-PQ-29-slice-A-consultas](D1-CC-PQ-29-slice-A-consultas.md) |
 | Carga | lectura inicial, validación, alta, actualización y eliminación permitida |
 | Catálogos | búsqueda paginada por catálogo y resolución unitaria |
 | Asistente | cada tool debe reutilizar el adapter de su dominio |
