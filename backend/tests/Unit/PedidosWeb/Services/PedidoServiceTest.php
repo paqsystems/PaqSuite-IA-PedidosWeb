@@ -335,7 +335,7 @@ final class PedidoServiceTest extends TestCase
         $cierreService = new PresupuestoCierreService($pedidoRepository, $parameterService, $visibilityGuard, $schemaBootstrap);
         $mailService = new ComprobanteMailService($parameterService, $this->app->make(LogIntegracionService::class));
 
-        $cabeceraInicialService = new CabeceraInicialService($visibilityGuard, $parameterService);
+        $cabeceraInicialService = $this->app->make(CabeceraInicialService::class);
         $comprobanteGrabacionValidator = new ComprobanteGrabacionValidator($parameterService);
 
         return new PedidoService(

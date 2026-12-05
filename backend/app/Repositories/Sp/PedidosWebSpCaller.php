@@ -118,6 +118,19 @@ final class PedidosWebSpCaller
             };
         }
 
+        $cargaCatalogo = match ($procedure) {
+            'pq_sp_pedidosweb_carga_perfiles_list' => $this->sqliteCargaPerfilesList(),
+            'pq_sp_pedidosweb_carga_condventa_list' => $this->sqliteCargaCondventaList(),
+            'pq_sp_pedidosweb_carga_transportes_list' => $this->sqliteCargaTransportesList(),
+            'pq_sp_pedidosweb_carga_listaprecios_list' => $this->sqliteCargaListapreciosList(),
+            'pq_sp_pedidosweb_carga_direcciones_entrega_list' => $this->sqliteCargaDireccionesEntregaList($params),
+            default => null,
+        };
+
+        if ($cargaCatalogo !== null) {
+            return $cargaCatalogo;
+        }
+
         if (! Schema::hasTable('PQ_parametros_gral')) {
             return [];
         }
@@ -386,5 +399,112 @@ final class PedidosWebSpCaller
             'mensaje' => (string) $row->mensaje,
             'procesado' => (bool) $row->procesado,
         ])->all();
+    }
+
+    /**
+     * @return list<object>
+     */
+    private function sqliteCargaPerfilesList(): array
+    {
+        if (! Schema::hasTable('pq_pedidosweb_perfil')) {
+            return [];
+        }
+
+        return DB::table('pq_pedidosweb_perfil')
+            ->orderBy('descripcion')
+            ->get()
+            ->map(static fn (object $row): object => (object) [
+                'cod_perfil' => (string) ($row->cod_perfil ?? ''),
+                'descripcion' => (string) ($row->descripcion ?? ''),
+            ])
+            ->all();
+    }
+
+    /**
+     * @return list<object>
+     */
+    private function sqliteCargaCondventaList(): array
+    {
+        if (! Schema::hasTable('pq_pedidosweb_condventa')) {
+            return [];
+        }
+
+        return DB::table('pq_pedidosweb_condventa')
+            ->orderBy('descripcion')
+            ->get()
+            ->map(static fn (object $row): object => (object) [
+                'codigo' => (int) ($row->codigo ?? 0),
+                'descripcion' => (string) ($row->descripcion ?? ''),
+            ])
+            ->all();
+    }
+
+    /**
+     * @return list<object>
+     */
+    private function sqliteCargaTransportesList(): array
+    {
+        if (! Schema::hasTable('pq_pedidosweb_transportes')) {
+            return [];
+        }
+
+        return DB::table('pq_pedidosweb_transportes')
+            ->orderBy('descripcion')
+            ->get()
+            ->map(static fn (object $row): object => (object) [
+                'codigo' => (string) ($row->codigo ?? ''),
+                'descripcion' => (string) ($row->descripcion ?? ''),
+            ])
+            ->all();
+    }
+
+    /**
+     * @return list<object>
+     */
+    private function sqliteCargaListapreciosList(): array
+    {
+        if (! Schema::hasTable('pq_pedidosweb_listaprecios')) {
+            return [];
+        }
+
+        return DB::table('pq_pedidosweb_listaprecios')
+            ->orderBy('descripcion')
+            ->get()
+            ->map(static fn (object $row): object => (object) [
+                'cod_lista' => (int) ($row->cod_lista ?? 0),
+                'descripcion' => (string) ($row->descripcion ?? ''),
+                'moneda' => (int) ($row->moneda ?? 1),
+                'incluye_iva' => (bool) ($row->incluye_iva ?? false),
+            ])
+            ->all();
+    }
+
+    /**
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    private function sqliteCargaDireccionesEntregaList(array $params): array
+    {
+        if (! Schema::hasTable('pq_pedidosweb_clientesde')) {
+            return [];
+        }
+
+        $codClient = trim((string) ($params['cod_client'] ?? ''));
+        if ($codClient === '') {
+            return [];
+        }
+
+        return DB::table('pq_pedidosweb_clientesde')
+            ->where('cod_client', $codClient)
+            ->orderByDesc('habitual')
+            ->orderBy('direccion')
+            ->get()
+            ->map(static fn (object $row): object => (object) [
+                'id_de' => (int) ($row->id_de ?? 0),
+                'direccion' => (string) ($row->direccion ?? ''),
+                'localidad' => (string) ($row->localidad ?? ''),
+                'habitual' => $row->habitual ?? 0,
+            ])
+            ->all();
     }
 }

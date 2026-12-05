@@ -5,20 +5,17 @@ namespace App\Services\PedidosWeb;
 use App\Exceptions\PedidosWebBusinessException;
 use App\Models\PqPedidoswebCliente;
 use App\Models\PqPedidoswebClienteDireccionEntrega;
-use App\Models\PqPedidoswebCondicionVenta;
 use App\Models\PqPedidoswebListaPrecios;
-use App\Models\PqPedidoswebPerfil;
-use App\Models\PqPedidoswebTransporte;
 use App\Models\User;
+use App\Repositories\Sp\PedidosWebSpCargaCatalogoRepository;
 use App\Services\Visibility\PedidosWebVisibilityGuard;
 use App\Support\LeyendaCabeceraLimits;
-use App\Support\SqlSchemaPresence;
-
 final class CabeceraInicialService
 {
     public function __construct(
         private readonly PedidosWebVisibilityGuard $visibilityGuard,
         private readonly PedidosWebParameterService $parameterService,
+        private readonly PedidosWebSpCargaCatalogoRepository $cargaCatalogoRepository,
     ) {}
 
     /**
@@ -127,19 +124,7 @@ final class CabeceraInicialService
      */
     public function listPerfiles(): array
     {
-        if (! SqlSchemaPresence::hasTable('pq_pedidosweb_perfil')) {
-            return [];
-        }
-
-        return PqPedidoswebPerfil::query()
-            ->orderBy('descripcion')
-            ->get()
-            ->map(static fn ($row): array => [
-                'cod_perfil' => (string) $row->cod_perfil,
-                'descripcion' => (string) $row->descripcion,
-            ])
-            ->values()
-            ->all();
+        return $this->cargaCatalogoRepository->listPerfiles();
     }
 
     /**
@@ -147,19 +132,7 @@ final class CabeceraInicialService
      */
     public function listCondicionesVenta(): array
     {
-        if (! SqlSchemaPresence::hasTable('pq_pedidosweb_condventa')) {
-            return [];
-        }
-
-        return PqPedidoswebCondicionVenta::query()
-            ->orderBy('descripcion')
-            ->get()
-            ->map(static fn ($row): array => [
-                'codigo' => (int) $row->codigo,
-                'descripcion' => (string) $row->descripcion,
-            ])
-            ->values()
-            ->all();
+        return $this->cargaCatalogoRepository->listCondicionesVenta();
     }
 
     /**
@@ -167,19 +140,7 @@ final class CabeceraInicialService
      */
     public function listTransportes(): array
     {
-        if (! SqlSchemaPresence::hasTable('pq_pedidosweb_transportes')) {
-            return [];
-        }
-
-        return PqPedidoswebTransporte::query()
-            ->orderBy('descripcion')
-            ->get()
-            ->map(static fn ($row): array => [
-                'codigo' => (string) $row->codigo,
-                'descripcion' => (string) $row->descripcion,
-            ])
-            ->values()
-            ->all();
+        return $this->cargaCatalogoRepository->listTransportes();
     }
 
     /**
@@ -187,21 +148,7 @@ final class CabeceraInicialService
      */
     public function listListasPrecios(): array
     {
-        if (! SqlSchemaPresence::hasTable('pq_pedidosweb_listaprecios')) {
-            return [];
-        }
-
-        return PqPedidoswebListaPrecios::query()
-            ->orderBy('descripcion')
-            ->get()
-            ->map(static fn ($row): array => [
-                'cod_lista' => (int) $row->cod_lista,
-                'descripcion' => (string) $row->descripcion,
-                'moneda' => (int) $row->moneda,
-                'incluye_iva' => (bool) $row->incluye_iva,
-            ])
-            ->values()
-            ->all();
+        return $this->cargaCatalogoRepository->listListasPrecios();
     }
 
     /**
@@ -209,23 +156,7 @@ final class CabeceraInicialService
      */
     public function listDireccionesEntrega(string $codCliente): array
     {
-        if (! SqlSchemaPresence::hasTable('pq_pedidosweb_clientesde')) {
-            return [];
-        }
-
-        return PqPedidoswebClienteDireccionEntrega::query()
-            ->where('cod_client', $codCliente)
-            ->orderByDesc('habitual')
-            ->orderBy('direccion')
-            ->get()
-            ->map(static fn ($row): array => [
-                'id_de' => (int) $row->id_de,
-                'direccion' => trim((string) $row->direccion),
-                'localidad' => (string) ($row->localidad ?? ''),
-                'habitual' => PqPedidoswebClienteDireccionEntrega::isHabitualFlag($row->habitual),
-            ])
-            ->values()
-            ->all();
+        return $this->cargaCatalogoRepository->listDireccionesEntrega($codCliente);
     }
 
     /**

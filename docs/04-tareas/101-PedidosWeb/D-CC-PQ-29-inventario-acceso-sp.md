@@ -48,6 +48,7 @@ CC.
 | Comprobantes listado (slice A-5) | `ConsultaListadoService` (ingresados/pendientes/presupuesto) → `PedidosWebSpComprobanteConsultaRepository` | **Migrado** — [D A-5](D-CC-PQ-29-slice-A-5-comprobante-sp.md) |
 | Detalle pedidos (slice A-6) | `DetallePedidosConsultaService` → `PedidosWebSpDetallePedidosConsultaRepository` | **Migrado** — [D A-6](D-CC-PQ-29-slice-A-6-detalle-pedidos-sp.md) |
 | Limpieza slice A (A-7) | Eliminado `ConsultaRepository` Eloquent; sin `mapComprobanteItem` en `ConsultaListadoService` | **Hecho** — [D A-7](D-CC-PQ-29-slice-A-7-limpieza-consulta-repository.md) |
+| Carga catálogos (slice B-1) | `CabeceraInicialService` listados → `PedidosWebSpCargaCatalogoRepository` | **Migrado** — [D B-1](D-CC-PQ-29-slice-B-1-carga-catalogos-sp.md) |
 | GEN | `PedidosWebGenCapabilitiesServiceProvider` | Mantener bindings del SDK; no duplicar |
 
 ## Decisión de implementación

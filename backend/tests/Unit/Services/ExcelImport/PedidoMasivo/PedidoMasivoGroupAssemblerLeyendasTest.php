@@ -18,10 +18,7 @@ final class PedidoMasivoGroupAssemblerLeyendasTest extends TestCase
     {
         $assembler = new PedidoMasivoGroupAssembler(
             $this->createMock(PedidoMasivoClienteVendedorResolver::class),
-            new CabeceraInicialService(
-                $this->createMock(PedidosWebVisibilityGuard::class),
-                new PedidosWebParameterService(),
-            ),
+            $this->app->make(CabeceraInicialService::class),
         );
 
         $method = new ReflectionMethod(PedidoMasivoGroupAssembler::class, 'buildCabeceraFromRow');
