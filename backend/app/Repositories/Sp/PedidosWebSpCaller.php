@@ -125,6 +125,7 @@ final class PedidosWebSpCaller
             'pq_sp_pedidosweb_carga_listaprecios_list' => $this->sqliteCargaListapreciosList(),
             'pq_sp_pedidosweb_carga_direcciones_entrega_list' => $this->sqliteCargaDireccionesEntregaList($params),
             'pq_sp_pedidosweb_cabecera_inicial_cliente_get' => $this->sqliteCabeceraInicialClienteGet($params),
+            'pq_sp_pedidosweb_grabacion_cabecera_refs_check' => $this->sqliteGrabacionCabeceraRefsCheck($params),
             default => null,
         };
 
@@ -484,6 +485,82 @@ final class PedidosWebSpCaller
      * @param  array<string, mixed>  $params
      * @return list<object>
      */
+    /**
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    /**
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    private function sqliteGrabacionCabeceraRefsCheck(array $params): array
+    {
+        $codCliente = trim((string) ($params['cod_client'] ?? ''));
+        $codVended = trim((string) ($params['cod_vended'] ?? ''));
+        $codPerfil = trim((string) ($params['cod_perfil'] ?? ''));
+        $codCondvta = (int) ($params['cod_condvta'] ?? 0);
+        $codTranspor = trim((string) ($params['cod_transpor'] ?? ''));
+        $idDe = (int) ($params['id_de'] ?? 0);
+        $listaPrecios = (int) ($params['lista_precios'] ?? 0);
+
+        $clienteExists = true;
+        $clienteHabilitado = true;
+        $vendedorExists = true;
+        $perfilExists = true;
+        $condventaExists = true;
+        $transporteExists = true;
+        $direccionExists = true;
+        $listaExists = true;
+
+        if ($codCliente !== '' && Schema::hasTable('pq_pedidosweb_clientes')) {
+            $cliente = DB::table('pq_pedidosweb_clientes')->where('cod_client', $codCliente)->first();
+            if ($cliente === null) {
+                $clienteExists = false;
+                $clienteHabilitado = false;
+            } elseif (Schema::hasColumn('pq_pedidosweb_clientes', 'inhabilitado') && (bool) ($cliente->inhabilitado ?? false)) {
+                $clienteHabilitado = false;
+            }
+        }
+
+        if ($codVended !== '' && Schema::hasTable('pq_pedidosweb_vendedores')) {
+            $vendedorExists = DB::table('pq_pedidosweb_vendedores')->where('cod_vended', $codVended)->exists();
+        }
+
+        if ($codPerfil !== '' && Schema::hasTable('pq_pedidosweb_perfil')) {
+            $perfilExists = DB::table('pq_pedidosweb_perfil')->where('cod_perfil', $codPerfil)->exists();
+        }
+
+        if ($codCondvta > 0 && Schema::hasTable('pq_pedidosweb_condventa')) {
+            $condventaExists = DB::table('pq_pedidosweb_condventa')->where('codigo', $codCondvta)->exists();
+        }
+
+        if ($codTranspor !== '' && Schema::hasTable('pq_pedidosweb_transportes')) {
+            $transporteExists = DB::table('pq_pedidosweb_transportes')->where('codigo', $codTranspor)->exists();
+        }
+
+        if ($idDe > 0 && $codCliente !== '' && Schema::hasTable('pq_pedidosweb_clientesde')) {
+            $direccionExists = DB::table('pq_pedidosweb_clientesde')
+                ->where('cod_client', $codCliente)
+                ->where('id_de', $idDe)
+                ->exists();
+        }
+
+        if ($listaPrecios > 0 && Schema::hasTable('pq_pedidosweb_listaprecios')) {
+            $listaExists = DB::table('pq_pedidosweb_listaprecios')->where('cod_lista', $listaPrecios)->exists();
+        }
+
+        return [(object) [
+            'cliente_exists' => $clienteExists,
+            'cliente_habilitado' => $clienteHabilitado,
+            'vendedor_exists' => $vendedorExists,
+            'perfil_exists' => $perfilExists,
+            'condventa_exists' => $condventaExists,
+            'transporte_exists' => $transporteExists,
+            'direccion_exists' => $direccionExists,
+            'lista_exists' => $listaExists,
+        ]];
+    }
+
     /**
      * @param  array<string, mixed>  $params
      * @return list<object>

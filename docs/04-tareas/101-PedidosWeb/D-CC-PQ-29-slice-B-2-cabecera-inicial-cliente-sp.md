@@ -24,6 +24,6 @@ php artisan test --filter=CabeceraInicialServicePerfilTest
 php artisan test --filter=BusinessAccessAuditScannerTest
 ```
 
-## Siguiente B-3
+## Relacionado
 
-`ComprobanteGrabacionValidator` lecturas de catálogo/FK.
+Validación refs grabación: [B-3](D-CC-PQ-29-slice-B-3-grabacion-validacion-refs-sp.md).

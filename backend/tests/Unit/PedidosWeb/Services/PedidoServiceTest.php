@@ -336,7 +336,7 @@ final class PedidoServiceTest extends TestCase
         $mailService = new ComprobanteMailService($parameterService, $this->app->make(LogIntegracionService::class));
 
         $cabeceraInicialService = $this->app->make(CabeceraInicialService::class);
-        $comprobanteGrabacionValidator = new ComprobanteGrabacionValidator($parameterService);
+        $comprobanteGrabacionValidator = $this->app->make(ComprobanteGrabacionValidator::class);
 
         return new PedidoService(
             $pedidoRepository,

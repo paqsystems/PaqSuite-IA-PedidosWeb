@@ -50,6 +50,7 @@ CC.
 | Limpieza slice A (A-7) | Eliminado `ConsultaRepository` Eloquent; sin `mapComprobanteItem` en `ConsultaListadoService` | **Hecho** — [D A-7](D-CC-PQ-29-slice-A-7-limpieza-consulta-repository.md) |
 | Carga catálogos (slice B-1) | `CabeceraInicialService` listados → `PedidosWebSpCargaCatalogoRepository` | **Migrado** — [D B-1](D-CC-PQ-29-slice-B-1-carga-catalogos-sp.md) |
 | Cabecera inicial cliente (slice B-2) | `CabeceraInicialService::buildForCliente` → `PedidosWebSpCabeceraInicialRepository` | **Migrado** — [D B-2](D-CC-PQ-29-slice-B-2-cabecera-inicial-cliente-sp.md) |
+| Validación refs grabación (slice B-3) | `ComprobanteGrabacionValidator` → `PedidosWebSpGrabacionValidacionRepository` | **Migrado** — [D B-3](D-CC-PQ-29-slice-B-3-grabacion-validacion-refs-sp.md) |
 | GEN | `PedidosWebGenCapabilitiesServiceProvider` | Mantener bindings del SDK; no duplicar |
 
 ## Decisión de implementación

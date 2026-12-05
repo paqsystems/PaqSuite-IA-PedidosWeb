@@ -415,6 +415,14 @@
             "path": "database/migrations/2026_12_05_180000_deploy_pedidosweb_cabecera_inicial_sp.php",
             "checksum": "1ecd69978d2f28d4d2be4c2b3b09611e3919bbc857835108e02e4e50ab236c94",
             "dependsOn": []
+        },
+        {
+            "id": "pedidosweb-migration-2026_12_05_190000_deploy_pedidosweb_grabacion_cabecera_refs_sp",
+            "kind": "migration",
+            "target": "dictionary",
+            "path": "database/migrations/2026_12_05_190000_deploy_pedidosweb_grabacion_cabecera_refs_sp.php",
+            "checksum": "d14ac7b8688a095fd9c58c6d3681b90e452c57b7ec3f6cbac8be26d1fef6ace8",
+            "dependsOn": []
         }
     ]
 }
