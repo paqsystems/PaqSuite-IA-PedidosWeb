@@ -72,8 +72,21 @@ final class PedidoRepository implements PedidoRepositoryInterface
         return $this->pedidoWriteRepository->deleteFisicoCabecera($codPedido);
     }
 
+    public function allocateNextNumeroVisible(): int
+    {
+        return $this->pedidoWriteRepository->allocateNextNumeroVisible();
+    }
+
     public function insertPresupuestoCierre(array $attributes): PqPedidoswebPresupuestoCierre
     {
-        return PqPedidoswebPresupuestoCierre::query()->create($attributes);
+        $attributes = $this->schemaBootstrap->filterAttributes('pq_pedidosweb_presupuestos_cierres', $attributes);
+
+        $cierre = $this->pedidoWriteRepository->insertPresupuestoCierre($attributes);
+
+        if ($cierre === null) {
+            throw new \RuntimeException('No se pudo registrar el cierre de presupuesto.');
+        }
+
+        return $cierre;
     }
 }

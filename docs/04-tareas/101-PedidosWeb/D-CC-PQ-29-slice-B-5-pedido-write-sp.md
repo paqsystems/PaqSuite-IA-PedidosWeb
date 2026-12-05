@@ -22,6 +22,6 @@ php artisan test --filter=PedidoRepositoryIntegrationTest
 php artisan test --filter=PedidoServiceTest
 ```
 
-## Siguiente B-6
+## Relacionado
 
-Orquestación residual en `PedidoService` (nro_visible, presupuesto cierre, `fresh` relaciones) + regresión E2E.
+Cierre slice B en service: [B-6](D-CC-PQ-29-slice-B-6-pedido-service-sp-wiring.md).

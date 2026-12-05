@@ -26,6 +26,8 @@ interface PedidoRepositoryInterface
     /** Eliminación física cabecera (detalle debe eliminarse aparte o vía service). */
     public function deleteFisicoCabecera(string $codPedido): int;
 
+    public function allocateNextNumeroVisible(): int;
+
     /**
      * @param array<string, mixed> $attributes
      */

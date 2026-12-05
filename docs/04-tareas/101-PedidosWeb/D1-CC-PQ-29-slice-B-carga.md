@@ -8,7 +8,7 @@ Jira: [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68)
 | **HU** | [HU-101-064-adopcion-audit-sp-gateway-cc29](../../03-historias-usuario/101-PedidosWeb/HU-101-064-adopcion-audit-sp-gateway-cc29.md) |
 | **D1 global** | [D1-PLAN-CC-PQ-29](D1-PLAN-CC-PQ-29.md) |
 | **Visibilidad** | Reutiliza A-0 (`pq_sp_pedidosweb_assert_commercial_profile` / visible clientes) donde aplique |
-| **Estado** | **B-1…B-5 implementados** · B-6 pendiente — 05/12/2026 |
+| **Estado** | **Slice B completo (B-1…B-6)** — 05/12/2026 |
 
 ## Alcance
 
@@ -36,7 +36,7 @@ Migrar lecturas y persistencia de **carga de comprobantes** desde Eloquent/Query
 | **B-3** | `ComprobanteGrabacionValidator` lecturas FK | `pq_sp_pedidosweb_grabacion_cabecera_refs_check` · `PedidosWebSpGrabacionValidacionRepository` | **D** — [evidencia](D-CC-PQ-29-slice-B-3-grabacion-validacion-refs-sp.md) |
 | **B-4** | Lectura comprobante (`PedidoRepository::find*`) | `pq_sp_pedidosweb_pedido_*_get/list` · `PedidosWebSpPedidoReadRepository` | **D** — [evidencia](D-CC-PQ-29-slice-B-4-pedido-read-sp.md) |
 | **B-5** | Alta/edición/baja cabecera y detalle | `pq_sp_pedidosweb_pedido_*` write · `PedidosWebSpPedidoWriteRepository` | **D** — [evidencia](D-CC-PQ-29-slice-B-5-pedido-write-sp.md) |
-| **B-6** | `PedidoService` orquestación sin Eloquent residual en rutas migradas | Wiring + tests regresión | Pendiente |
+| **B-6** | `PedidoService` orquestación sin Eloquent residual en rutas migradas | nro_visible + cierre presupuesto SP · reload mail | **D** — [evidencia](D-CC-PQ-29-slice-B-6-pedido-service-sp-wiring.md) |
 
 Cada sub-slice: SQL + migración deploy + repo + service + tests + inventario + doc `D-CC-PQ-29-slice-B-*`.
 

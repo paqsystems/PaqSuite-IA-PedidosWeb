@@ -134,6 +134,8 @@ final class PedidosWebSpCaller
             'pq_sp_pedidosweb_pedido_cabecera_delete' => $this->sqlitePedidoCabeceraDelete($params),
             'pq_sp_pedidosweb_pedido_detalle_sync' => $this->sqlitePedidoDetalleSync($params),
             'pq_sp_pedidosweb_pedido_detalle_delete' => $this->sqlitePedidoDetalleDelete($params),
+            'pq_sp_pedidosweb_pedido_nro_visible_next' => $this->sqlitePedidoNroVisibleNext(),
+            'pq_sp_pedidosweb_presupuesto_cierre_insert' => $this->sqlitePresupuestoCierreInsert($params),
             default => null,
         };
 
@@ -851,5 +853,52 @@ final class PedidosWebSpCaller
             ->delete();
 
         return [(object) ['deleted_rows' => $deleted]];
+    }
+
+    /**
+     * @return list<object>
+     */
+    private function sqlitePedidoNroVisibleNext(): array
+    {
+        if (! Schema::hasTable('pq_pedidosweb_pedidoscabecera')) {
+            return [(object) ['next_nro_visible' => 1]];
+        }
+
+        if (Schema::hasColumn('pq_pedidosweb_pedidoscabecera', 'nro_visible')) {
+            $max = (int) (DB::table('pq_pedidosweb_pedidoscabecera')->max('nro_visible') ?? 0);
+
+            return [(object) ['next_nro_visible' => $max + 1]];
+        }
+
+        $count = (int) DB::table('pq_pedidosweb_pedidoscabecera')->count();
+
+        return [(object) ['next_nro_visible' => $count + 1]];
+    }
+
+    /**
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    private function sqlitePresupuestoCierreInsert(array $params): array
+    {
+        if (! Schema::hasTable('pq_pedidosweb_presupuestos_cierres')) {
+            return [];
+        }
+
+        $json = (string) ($params['payload_json'] ?? '');
+        if ($json === '') {
+            return [];
+        }
+
+        $attributes = json_decode($json, true);
+        if (! is_array($attributes)) {
+            return [];
+        }
+
+        $id = DB::table('pq_pedidosweb_presupuestos_cierres')->insertGetId($attributes);
+
+        $row = DB::table('pq_pedidosweb_presupuestos_cierres')->where('id_cierre', $id)->first();
+
+        return $row !== null ? [$row] : [];
     }
 }

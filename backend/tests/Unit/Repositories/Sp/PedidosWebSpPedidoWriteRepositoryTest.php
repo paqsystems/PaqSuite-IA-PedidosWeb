@@ -35,4 +35,13 @@ final class PedidosWebSpPedidoWriteRepositoryTest extends TestCase
 
         self::assertTrue(true);
     }
+
+    public function testAllocateNextNumeroVisibleDefaultsWhenTableMissing(): void
+    {
+        Schema::shouldReceive('hasTable')->with('pq_pedidosweb_pedidoscabecera')->andReturn(false);
+
+        $repo = $this->app->make(PedidosWebSpPedidoWriteRepository::class);
+
+        self::assertSame(1, $repo->allocateNextNumeroVisible());
+    }
 }
