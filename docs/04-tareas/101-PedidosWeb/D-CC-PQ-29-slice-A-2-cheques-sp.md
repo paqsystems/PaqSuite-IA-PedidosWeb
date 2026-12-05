@@ -26,4 +26,4 @@ php artisan test --filter=BusinessAccessAuditScannerTest
 
 ## Siguiente
 
-Slice **A-3 historial ventas** — `pq_sp_pedidosweb_historial_ventas_list`.
+Slice **A-3 historial ventas** — cerrado en [D A-3](D-CC-PQ-29-slice-A-3-historial-ventas-sp.md).

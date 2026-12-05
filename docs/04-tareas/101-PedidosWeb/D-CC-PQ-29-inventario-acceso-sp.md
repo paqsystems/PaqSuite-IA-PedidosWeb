@@ -43,6 +43,7 @@ CC.
 | Logs integración (slice 0) | `LogIntegracionService` → `PedidosWebSpLogIntegracionRepository` | **Migrado** — ver [D slice](D-CC-PQ-29-slice-log-integracion-sp.md) |
 | Deuda (slice A-1) | `DeudaConsultaService` → `PedidosWebSpDeudaConsultaRepository` | **Migrado** — [D A-1](D-CC-PQ-29-slice-A-1-deuda-sp.md) |
 | Cheques (slice A-2) | `ChequesConsultaService` → `PedidosWebSpChequesConsultaRepository` | **Migrado** — [D A-2](D-CC-PQ-29-slice-A-2-cheques-sp.md) |
+| Historial ventas (slice A-3) | `HistorialVentasConsultaService` → `PedidosWebSpHistorialVentasConsultaRepository` | **Migrado** — [D A-3](D-CC-PQ-29-slice-A-3-historial-ventas-sp.md) |
 | GEN | `PedidosWebGenCapabilitiesServiceProvider` | Mantener bindings del SDK; no duplicar |
 
 ## Decisión de implementación
