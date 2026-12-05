@@ -15,7 +15,7 @@ final class BusinessAccessAuditScannerTest extends TestCase
 
         $pendingFindings = array_filter(
             $findings,
-            static fn (array $finding): bool => $finding['path'] === 'Services/PedidosWeb/DetallePedidosConsultaService.php'
+            static fn (array $finding): bool => $finding['path'] === 'Services/PedidosWeb/ConsultaListadoService.php'
                 && $finding['status'] === 'review',
         );
 
@@ -94,6 +94,19 @@ final class BusinessAccessAuditScannerTest extends TestCase
         $directAccess = array_filter(
             $findings,
             static fn (array $finding): bool => $finding['path'] === 'Services/PedidosWeb/StockConsultaService.php'
+                && $finding['status'] === 'review',
+        );
+
+        self::assertSame([], array_values($directAccess));
+    }
+
+    public function testDetallePedidosConsultaServiceNoLongerUsesDirectQueryBuilder(): void
+    {
+        $findings = app(BusinessAccessAuditScanner::class)->scan(app_path());
+
+        $directAccess = array_filter(
+            $findings,
+            static fn (array $finding): bool => $finding['path'] === 'Services/PedidosWeb/DetallePedidosConsultaService.php'
                 && $finding['status'] === 'review',
         );
 

@@ -391,6 +391,14 @@
             "path": "database/migrations/2026_12_05_150000_deploy_pedidosweb_comprobante_consulta_sp.php",
             "checksum": "f7b4c8eb3fbab419c8a39df823371ac8e311e7e062f1340636a0d15a4f5764ac",
             "dependsOn": []
+        },
+        {
+            "id": "pedidosweb-migration-2026_12_05_160000_deploy_pedidosweb_detalle_pedidos_consulta_sp",
+            "kind": "migration",
+            "target": "dictionary",
+            "path": "database/migrations/2026_12_05_160000_deploy_pedidosweb_detalle_pedidos_consulta_sp.php",
+            "checksum": "85262cce5f2f2b2c585a1f7f3c0bb368320adb0657fffea2bfc548687d0066cb",
+            "dependsOn": []
         }
     ]
 }

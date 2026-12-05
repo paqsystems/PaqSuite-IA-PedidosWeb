@@ -25,4 +25,4 @@ php artisan test --filter=PedidosWebSpComprobanteConsultaRepositoryTest
 
 ## Siguiente
 
-Slice **A-6 detalle pedidos** — `pq_sp_pedidosweb_detalle_pedidos_list`.
+Slice **A-6 detalle pedidos** — cerrado en [D A-6](D-CC-PQ-29-slice-A-6-detalle-pedidos-sp.md).

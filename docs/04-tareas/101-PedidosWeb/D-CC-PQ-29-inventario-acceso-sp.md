@@ -46,6 +46,7 @@ CC.
 | Historial ventas (slice A-3) | `HistorialVentasConsultaService` → `PedidosWebSpHistorialVentasConsultaRepository` | **Migrado** — [D A-3](D-CC-PQ-29-slice-A-3-historial-ventas-sp.md) |
 | Stock (slice A-4) | `StockConsultaService` → `PedidosWebSpStockConsultaRepository` | **Migrado** — [D A-4](D-CC-PQ-29-slice-A-4-stock-sp.md) |
 | Comprobantes listado (slice A-5) | `ConsultaListadoService` (ingresados/pendientes/presupuesto) → `PedidosWebSpComprobanteConsultaRepository` | **Migrado** — [D A-5](D-CC-PQ-29-slice-A-5-comprobante-sp.md) |
+| Detalle pedidos (slice A-6) | `DetallePedidosConsultaService` → `PedidosWebSpDetallePedidosConsultaRepository` | **Migrado** — [D A-6](D-CC-PQ-29-slice-A-6-detalle-pedidos-sp.md) |
 | GEN | `PedidosWebGenCapabilitiesServiceProvider` | Mantener bindings del SDK; no duplicar |
 
 ## Decisión de implementación
