@@ -2,7 +2,6 @@
 
 namespace App\Services\ExcelImport\Gen;
 
-use App\Models\PqExcelProceso;
 use App\Models\User;
 use App\Repositories\Sp\ExcelImport\PedidosWebSpExcelImportRepository;
 use App\Services\ExcelImport\Dto\ExcelRowError;
@@ -36,10 +35,7 @@ final class PedidoIndividualGenExcelImportHandler implements ExcelImportHandler
             ]);
         }
 
-        $proceso = PqExcelProceso::query()
-            ->where('codigo_proceso', $context->processCode)
-            ->where('activo', true)
-            ->first();
+        $proceso = $this->excelRepository->findActiveProcesoWithCampos($context->processCode);
         if ($proceso === null) {
             return new RowValidationResult([], [
                 new ExcelImportRowError($rowNumber, 'process', 'excelImport.error.4609'),

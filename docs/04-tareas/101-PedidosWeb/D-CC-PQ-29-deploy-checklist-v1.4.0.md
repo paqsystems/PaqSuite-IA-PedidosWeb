@@ -1,6 +1,6 @@
 # Checklist deploy — CC #29 en release `v1.4.0` (PedidosWeb)
 
-Usar en **Preview (Forge)** y **producción** al promover la rama que incluye slice **D** completo migrado hasta **280000**.
+Usar en **Preview (Forge)** y **producción** al promover la rama que incluye slices **A–F** del CC #29 (migraciones SP hasta **280000**; slices **E–F** sin migración nueva).
 
 Jira: [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68)
 

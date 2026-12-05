@@ -144,23 +144,21 @@ final class PedidosWebParameterServiceTest extends TestCase
     {
         config()->set('paqsuite_pedidosweb.readFromErp', true);
 
-        $canonical = new \App\Models\PqParametrosGral();
-        $canonical->Clave = 'ArticulosSinPrecio';
-        $canonical->tipo_valor = 'B';
-        $canonical->Valor_Bool = false;
-
-        $legacy = new \App\Models\PqParametrosGral();
-        $legacy->Clave = 'Articulossinprecio';
-        $legacy->tipo_valor = 'B';
-        $legacy->Valor_Bool = true;
-
         $service = new PedidosWebParameterService();
         $reflection = new \ReflectionClass($service);
         $property = $reflection->getProperty('parametrosPorClave');
         $property->setAccessible(true);
         $property->setValue($service, [
-            'ArticulosSinPrecio' => $canonical,
-            'Articulossinprecio' => $legacy,
+            'ArticulosSinPrecio' => [
+                'clave' => 'ArticulosSinPrecio',
+                'tipoValor' => 'B',
+                'valor' => false,
+            ],
+            'Articulossinprecio' => [
+                'clave' => 'Articulossinprecio',
+                'tipoValor' => 'B',
+                'valor' => true,
+            ],
         ]);
 
         $this->assertFalse($service->getArticulosSinPrecio());

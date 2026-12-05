@@ -2,9 +2,8 @@
 
 namespace App\Services\ExcelImport\Gen;
 
-use App\Models\PqExcelProceso;
+use App\Repositories\Sp\ExcelImport\PedidosWebSpExcelImportRepository;
 use App\Services\ExcelImport\ExcelColumnI18nResolver;
-use Illuminate\Support\Facades\DB;
 use PaqSuite\LaravelCore\ExcelImport\Contracts\ExcelImportAuditPort;
 use PaqSuite\LaravelCore\ExcelImport\Contracts\ExcelImportRepository;
 use PaqSuite\LaravelCore\ExcelImport\Contracts\ExcelWorkbookParser;
@@ -48,15 +47,12 @@ final class PedidosWebExcelImportValidationOrchestrator
             throw ExcelImportException::fromCode(4609);
         }
 
-        $proceso = PqExcelProceso::query()
-            ->where('codigo_proceso', $processCode)
-            ->where('activo', true)
-            ->first();
+        $proceso = $this->resolveActiveProcesoWithCampos($processCode);
         if ($proceso === null) {
             throw ExcelImportException::fromCode(4609);
         }
 
-        $campos = $proceso->campos()->where('activo', true)->orderBy('orden_campo')->get();
+        $campos = $proceso->campos;
         $handler = $this->handlers->resolve($processCode);
         $batchId = self::uuid();
         $fileSize = is_file($path) ? (int) filesize($path) : 0;
@@ -115,14 +111,9 @@ final class PedidosWebExcelImportValidationOrchestrator
 
             if ($processCode === 'PEDIDO_INDIVIDUAL') {
                 $this->batchLotValidator->applyPedidoIndividual($batchId);
-                $validRows = (int) DB::table('pq_excel_batch_rows')
-                    ->where('batch_id', $batchId)
-                    ->where('is_valid', true)
-                    ->count();
-                $errorRows = (int) DB::table('pq_excel_batch_rows')
-                    ->where('batch_id', $batchId)
-                    ->where('is_valid', false)
-                    ->count();
+                $counts = $this->countStagedRowsByValidity($batchId);
+                $validRows = $counts['valid'];
+                $errorRows = $counts['invalid'];
             }
 
             $fields = [
@@ -170,6 +161,27 @@ final class PedidosWebExcelImportValidationOrchestrator
             $this->repository->transition($batchId, 'validating', 'invalid');
             throw ExcelImportException::fromCode(4606);
         }
+    }
+
+    private function resolveActiveProcesoWithCampos(string $processCode): ?\App\Models\PqExcelProceso
+    {
+        if ($this->repository instanceof PedidosWebSpExcelImportRepository) {
+            return $this->repository->findActiveProcesoWithCampos($processCode);
+        }
+
+        return null;
+    }
+
+    /**
+     * @return array{valid: int, invalid: int}
+     */
+    private function countStagedRowsByValidity(string $batchId): array
+    {
+        if ($this->repository instanceof PedidosWebSpExcelImportRepository) {
+            return $this->repository->countStagedRowsByValidity($batchId);
+        }
+
+        return ['valid' => 0, 'invalid' => 0];
     }
 
     /**

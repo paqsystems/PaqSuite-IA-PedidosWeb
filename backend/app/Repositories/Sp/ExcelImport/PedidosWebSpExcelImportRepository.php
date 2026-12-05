@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Sp\ExcelImport;
 
+use App\Models\PqExcelProceso;
 use Illuminate\Support\Facades\DB;
 use PaqSuite\LaravelCore\ExcelImport\Contracts\ExcelImportRepository;
 use PaqSuite\LaravelCore\ExcelImport\Dto\ExcelImportBatch;
@@ -18,6 +19,39 @@ final class PedidosWebSpExcelImportRepository implements ExcelImportRepository
 {
     public function __construct(private readonly ParametroRepository $parametros)
     {
+    }
+
+    /**
+     * Modelo legacy con relación `campos` para servicios estructurales del host (GEN-14).
+     */
+    public function findActiveProcesoWithCampos(string $processCode): ?PqExcelProceso
+    {
+        return PqExcelProceso::query()
+            ->where('codigo_proceso', $processCode)
+            ->where('activo', true)
+            ->with([
+                'campos' => static fn ($query) => $query
+                    ->where('activo', true)
+                    ->orderBy('orden_campo'),
+            ])
+            ->first();
+    }
+
+    /**
+     * @return array{valid: int, invalid: int}
+     */
+    public function countStagedRowsByValidity(string $batchId): array
+    {
+        $valid = (int) DB::table('pq_excel_batch_rows')
+            ->where('batch_id', $batchId)
+            ->where('is_valid', true)
+            ->count();
+        $invalid = (int) DB::table('pq_excel_batch_rows')
+            ->where('batch_id', $batchId)
+            ->where('is_valid', false)
+            ->count();
+
+        return ['valid' => $valid, 'invalid' => $invalid];
     }
 
     public function findProcess(string $processCode): ?ExcelImportProcess
