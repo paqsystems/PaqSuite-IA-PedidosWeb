@@ -2,24 +2,19 @@
 
 namespace App\Services\PedidosWeb;
 
-use App\Contracts\PedidosWeb\ConsultaRepositoryInterface;
 use App\Models\PqPedidoswebClienteDireccionEntrega;
 use App\Models\PqPedidoswebPedidoCabecera;
 use App\Models\User;
+use App\Repositories\Sp\PedidosWebSpComprobanteConsultaRepository;
 use App\Services\Visibility\PedidosWebVisibilityGuard;
-use App\Services\Visibility\VisibleClientsResolver;
 use App\Services\Visibility\VisibilityPermissionGuard;
 use App\Support\ConsultaFechaProcesoFormatter;
 use App\Support\ConsultaPaginacion;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Schema;
 
 final class ConsultaListadoService
 {
     public function __construct(
-        private readonly VisibleClientsResolver $visibleClientsResolver,
-        private readonly ConsultaRepositoryInterface $consultaRepository,
         private readonly PedidosWebParameterService $parameterService,
         private readonly PedidosWebVisibilityGuard $pedidosWebVisibilityGuard,
         private readonly VisibilityPermissionGuard $visibilityPermissionGuard,
@@ -27,6 +22,7 @@ final class ConsultaListadoService
         private readonly DeudaConsultaService $deudaConsultaService,
         private readonly ChequesConsultaService $chequesConsultaService,
         private readonly HistorialVentasConsultaService $historialVentasConsultaService,
+        private readonly PedidosWebSpComprobanteConsultaRepository $comprobanteConsultaRepository,
     ) {}
 
     /**
@@ -35,25 +31,24 @@ final class ConsultaListadoService
      */
     public function pedidosIngresados(User $user, array $filters): array
     {
-        $query = $this->baseComprobantesQuery($user)
-            ->whereIn('estado', [0, -1])
-            ->orderByDesc('fecha');
-        $this->applyCodClienteFilter($user, $query, $filters);
-
+        $pageData = $this->listComprobantes($user, $filters, 'ingresados', null, 'codPedido');
         $permisos = $this->resolveCargaPermisos($user);
         $noModifica = $this->parameterService->getNoModificaPedido();
         $noElimina = $this->parameterService->getNoEliminaPedido();
 
-        return $this->paginate($query, $filters, function (PqPedidoswebPedidoCabecera $item) use ($permisos, $noModifica, $noElimina): array {
-            $estado = (int) $item->estado;
+        return [
+            ...$pageData,
+            'items' => array_map(function (array $item) use ($permisos, $noModifica, $noElimina): array {
+                $estado = (int) $item['estado'];
 
-            return [
-                ...$this->mapComprobanteItem($item, 'codPedido'),
-                'puedeEditar' => $permisos['modi'] && ! $noModifica && in_array($estado, [0, -1], true),
-                'puedeEliminar' => $permisos['baja'] && ! $noElimina && $estado === 0,
-                'puedeCopiar' => $permisos['alta'],
-            ];
-        });
+                return [
+                    ...$item,
+                    'puedeEditar' => $permisos['modi'] && ! $noModifica && in_array($estado, [0, -1], true),
+                    'puedeEliminar' => $permisos['baja'] && ! $noElimina && $estado === 0,
+                    'puedeCopiar' => $permisos['alta'],
+                ];
+            }, $pageData['items']),
+        ];
     }
 
     /**
@@ -62,19 +57,18 @@ final class ConsultaListadoService
      */
     public function pedidosPendientes(User $user, array $filters): array
     {
-        $query = $this->baseComprobantesQuery($user)
-            ->where('estado', 1)
-            ->orderByDesc('fecha');
-        $this->applyCodClienteFilter($user, $query, $filters);
-
+        $pageData = $this->listComprobantes($user, $filters, 'pendientes', null, 'codPedido');
         $permisos = $this->resolveCargaPermisos($user);
 
-        return $this->paginate($query, $filters, fn (PqPedidoswebPedidoCabecera $item): array => [
-            ...$this->mapComprobanteItem($item, 'codPedido'),
-            'puedeEditar' => false,
-            'puedeEliminar' => false,
-            'puedeCopiar' => $permisos['alta'],
-        ]);
+        return [
+            ...$pageData,
+            'items' => array_map(fn (array $item): array => [
+                ...$item,
+                'puedeEditar' => false,
+                'puedeEliminar' => false,
+                'puedeCopiar' => $permisos['alta'],
+            ], $pageData['items']),
+        ];
     }
 
     /**
@@ -84,32 +78,32 @@ final class ConsultaListadoService
     public function presupuestos(User $user, array $filters): array
     {
         $estado = (int) ($filters['estado'] ?? 99);
-
-        $query = $this->baseComprobantesQuery($user)
-            ->where('estado', $estado)
-            ->with(['presupuestoCierre.motivo'])
-            ->orderByDesc('fecha');
-        $this->applyCodClienteFilter($user, $query, $filters);
-
+        $pageData = $this->listComprobantes($user, $filters, 'presupuesto', $estado, 'codPresupuesto');
         $permisos = $this->resolveCargaPermisos($user);
         $noModifica = $this->parameterService->getNoModificaPedido();
         $esActivo = $estado === 99;
 
-        return $this->paginate($query, $filters, function (PqPedidoswebPedidoCabecera $item) use ($permisos, $noModifica, $esActivo): array {
-            $row = [
-                ...$this->mapComprobanteItem($item, 'codPresupuesto'),
-                'puedeEditar' => $esActivo && $permisos['modi'] && ! $noModifica,
-                'puedeConvertir' => $esActivo && $permisos['alta'],
-                'puedeCerrar' => $esActivo && $permisos['modi'],
-                'puedeCopiar' => $esActivo && $permisos['alta'],
-            ];
+        return [
+            ...$pageData,
+            'items' => array_map(function (array $item) use ($permisos, $noModifica, $esActivo): array {
+                $cierre = $item['cierre'] ?? null;
+                unset($item['cierre']);
 
-            if (! $esActivo) {
-                $row['cierre'] = $this->mapPresupuestoCierre($item);
-            }
+                $row = [
+                    ...$item,
+                    'puedeEditar' => $esActivo && $permisos['modi'] && ! $noModifica,
+                    'puedeConvertir' => $esActivo && $permisos['alta'],
+                    'puedeCerrar' => $esActivo && $permisos['modi'],
+                    'puedeCopiar' => $esActivo && $permisos['alta'],
+                ];
 
-            return $row;
-        });
+                if (! $esActivo && is_array($cierre)) {
+                    $row['cierre'] = $cierre;
+                }
+
+                return $row;
+            }, $pageData['items']),
+        ];
     }
 
     /**
@@ -131,10 +125,6 @@ final class ConsultaListadoService
     }
 
     /**
-     * Consulta de cheques — join clientes y columnas ERP/legacy.
-     *
-     * @see docs/02-producto/PedidosWeb/consulta-cheques.md
-     *
      * @param  array<string, mixed>  $filters
      * @return array<string, mixed>
      */
@@ -144,10 +134,6 @@ final class ConsultaListadoService
     }
 
     /**
-     * Consulta historial de ventas — columnas ERP ventadetallada.
-     *
-     * @see docs/02-producto/PedidosWeb/consulta-historial-ventas.md
-     *
      * @param  array<string, mixed>  $filters
      * @return array<string, mixed>
      */
@@ -166,52 +152,54 @@ final class ConsultaListadoService
 
     /**
      * @param  array<string, mixed>  $filters
-     * @return array<string, mixed>
+     * @return array{
+     *   items: list<array<string, mixed>>,
+     *   page: int,
+     *   page_size: int,
+     *   total: int,
+     *   total_pages: int,
+     *   metadata: array{fecha_proceso: string}
+     * }
      */
-    private function paginate(Builder $query, array $filters, callable $mapper): array
-    {
-        $page = ConsultaPaginacion::resolvePage($filters['page'] ?? null);
-        $pageSize = ConsultaPaginacion::resolvePageSize($filters['page_size'] ?? null);
-
-        /** @var LengthAwarePaginator $paginator */
-        $paginator = $query->paginate($pageSize, ['*'], 'page', $page);
-
-        return [
-            'items' => collect($paginator->items())->map($mapper)->values()->all(),
-            'page' => (int) $paginator->currentPage(),
-            'page_size' => (int) $paginator->perPage(),
-            'total' => (int) $paginator->total(),
-            'total_pages' => (int) $paginator->lastPage(),
-            'metadata' => [
-                'fecha_proceso' => ConsultaFechaProcesoFormatter::now(),
-            ],
-        ];
-    }
-
-    /**
-     * @param  list<object>  $items
-     * @return array<string, mixed>
-     */
-    private function paginateCollection(
-        array $items,
+    private function listComprobantes(
+        User $user,
         array $filters,
-        callable $mapper,
-        ?string $fechaProceso = null
+        string $listado,
+        ?int $estado,
+        string $codigoKey,
     ): array {
         $page = ConsultaPaginacion::resolvePage($filters['page'] ?? null);
         $pageSize = ConsultaPaginacion::resolvePageSize($filters['page_size'] ?? null);
-        $total = count($items);
-        $offset = ($page - 1) * $pageSize;
-        $slice = array_slice($items, $offset, $pageSize);
+
+        if (! Schema::hasTable('pq_pedidosweb_pedidoscabecera')) {
+            return [
+                'items' => [],
+                'page' => $page,
+                'page_size' => $pageSize,
+                'total' => 0,
+                'total_pages' => 0,
+                'metadata' => [
+                    'fecha_proceso' => ConsultaFechaProcesoFormatter::now(),
+                ],
+            ];
+        }
+
+        $codCliente = $this->resolveCodCliente($user, $filters);
+
+        $pageData = $this->comprobanteConsultaRepository->listPaginated(
+            (int) $user->id,
+            $listado,
+            $estado,
+            $codCliente,
+            $page,
+            $pageSize,
+            $codigoKey,
+        );
 
         return [
-            'items' => array_values(array_map($mapper, $slice)),
-            'page' => $page,
-            'page_size' => $pageSize,
-            'total' => $total,
-            'total_pages' => (int) ceil($total / $pageSize),
+            ...$pageData,
             'metadata' => [
-                'fecha_proceso' => ConsultaFechaProcesoFormatter::format($fechaProceso) ?? ConsultaFechaProcesoFormatter::now(),
+                'fecha_proceso' => ConsultaFechaProcesoFormatter::now(),
             ],
         ];
     }
@@ -225,38 +213,10 @@ final class ConsultaListadoService
             return null;
         }
 
-        $codCliente = (string) $filters['cod_cliente'];
+        $codCliente = trim((string) $filters['cod_cliente']);
         $this->pedidosWebVisibilityGuard->ensureCodClienteVisible($user, $codCliente);
 
         return $codCliente;
-    }
-
-    private function baseComprobantesQuery(User $user): Builder
-    {
-        return PqPedidoswebPedidoCabecera::query()
-            ->with([
-                'cliente',
-                'vendedor',
-                'condicionVenta',
-                'transporte',
-                'listaPrecios',
-                'perfil',
-            ])
-            ->whereIn('cod_cliente', $this->visibleClientsResolver->visibleClientsForUser($user)->select('cod_client'));
-    }
-
-    /**
-     * @param  array<string, mixed>  $filters
-     */
-    private function applyCodClienteFilter(User $user, Builder $query, array $filters): void
-    {
-        if (! filled($filters['cod_cliente'] ?? null)) {
-            return;
-        }
-
-        $codCliente = (string) $filters['cod_cliente'];
-        $this->pedidosWebVisibilityGuard->ensureCodClienteVisible($user, $codCliente);
-        $query->where('cod_cliente', $codCliente);
     }
 
     /**
@@ -347,22 +307,5 @@ final class ConsultaListadoService
             ->where('cod_client', $item->cod_cliente)
             ->where('id_de', $item->id_de)
             ->value('direccion') ?? '');
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function mapPresupuestoCierre(PqPedidoswebPedidoCabecera $item): array
-    {
-        $cierre = $item->presupuestoCierre;
-
-        return [
-            'tipoCierre' => (string) ($cierre?->tipo_cierre ?? ''),
-            'idMotivo' => $cierre?->id_motivo,
-            'motivoDescripcion' => (string) ($cierre?->motivo?->descripcion ?? ''),
-            'fechaCierre' => optional($cierre?->fecha_cierre)?->toIso8601String(),
-            'codPedidoGenerado' => $cierre?->cod_pedido_generado,
-            'observacion' => (string) ($cierre?->observacion ?? ''),
-        ];
     }
 }

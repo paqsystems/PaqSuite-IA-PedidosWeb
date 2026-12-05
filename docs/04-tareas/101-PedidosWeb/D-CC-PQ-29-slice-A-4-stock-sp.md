@@ -27,4 +27,4 @@ php artisan test --filter=BusinessAccessAuditScannerTest
 
 ## Siguiente
 
-Slice **A-5 comprobantes** — `pq_sp_pedidosweb_comprobante_list`.
+Slice **A-5 comprobantes** — cerrado en [D A-5](D-CC-PQ-29-slice-A-5-comprobante-sp.md).
