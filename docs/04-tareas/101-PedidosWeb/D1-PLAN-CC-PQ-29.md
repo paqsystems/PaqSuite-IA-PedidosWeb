@@ -107,7 +107,8 @@ agente.
 |-----------|------------|--------|
 | Guard + inventario | `BusinessAccessAuditScanner`, comando audit | **D** hecho |
 | Slice 0 logs integración | [D-CC-PQ-29-slice-log-integracion-sp](D-CC-PQ-29-slice-log-integracion-sp.md) | **D** hecho |
-| **Slice A consultas** | [D1-CC-PQ-29-slice-A-consultas](D1-CC-PQ-29-slice-A-consultas.md) — contratos SP, visibilidad, orden A-0…A-6 | **D1 listo** → pendiente **D** por sub-slice |
+| **Slice A-0 visibilidad** | [D-CC-PQ-29-slice-A-0-visible-clientes-sp](D-CC-PQ-29-slice-A-0-visible-clientes-sp.md) | **D** hecho |
+| **Slice A consultas** | [D1-CC-PQ-29-slice-A-consultas](D1-CC-PQ-29-slice-A-consultas.md) — A-1…A-6 pendientes | **D** en curso |
 
 La tabla de contratos SP de la TR §4 queda **completada para slice A** en el
 documento slice A. Slices B–F siguen en gap hasta su propio D1.
