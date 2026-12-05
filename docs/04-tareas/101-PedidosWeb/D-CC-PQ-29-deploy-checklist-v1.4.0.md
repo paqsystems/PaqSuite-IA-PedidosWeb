@@ -89,7 +89,8 @@ php artisan test --filter=PedidoRepositoryIntegrationTest
 ## 7) Pendiente explícito (no bloquea deploy slices A–C)
 
 - [ ] **Gateway agente** para `pq_pedidosweb_*`: gap documentado; instalaciones con `agent_id`+`client_id` siguen sin paridad hasta contrato Framework/Agente.
-- [ ] Slices D–F de la TR (p. ej. visibilidad/dashboard restante, parametros consulta) según D1 global.
+- [ ] Slice **F** (GEN adoptado) y **smokes** finales CC #29 (integración + consultas + dashboard).
+- [x] Slice **E** integración — adapters SP consolidados; sin migración nueva.
 - [ ] **Gateway agente** para `pq_pedidosweb_*` en instalaciones con agente (paridad runtime).
 
 ## Rollback

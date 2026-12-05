@@ -22,17 +22,56 @@ final class BusinessAccessAuditScannerTest extends TestCase
         self::assertSame([], array_values($directAccess));
     }
 
-    public function testItRecognizesExistingStoredProcedureAdapters(): void
+    public function testIntegracionMaestroSpRepositoryHasNoReviewFindings(): void
     {
         $findings = app(BusinessAccessAuditScanner::class)->scan(app_path());
 
-        $storedProcedureFindings = array_filter(
+        $directAccess = array_filter(
             $findings,
-            static fn (array $finding): bool => $finding['path'] === 'Services/PedidosWeb/Integracion/Transacciones/Repositories/TransaccionSpRepository.php'
-                && $finding['status'] === 'spAdapter',
+            static fn (array $finding): bool => $finding['path'] === 'Repositories/Sp/PedidosWebSpIntegracionMaestroRepository.php'
+                && $finding['status'] === 'review',
         );
 
-        self::assertNotEmpty($storedProcedureFindings);
+        self::assertSame([], array_values($directAccess));
+    }
+
+    public function testMaestroSpRepositoryFacadeHasNoDirectSqlAccess(): void
+    {
+        $findings = app(BusinessAccessAuditScanner::class)->scan(app_path());
+
+        $directAccess = array_filter(
+            $findings,
+            static fn (array $finding): bool => $finding['path'] === 'Services/PedidosWeb/Integracion/Maestros/Repositories/MaestroSpRepository.php'
+                && $finding['status'] === 'review',
+        );
+
+        self::assertSame([], array_values($directAccess));
+    }
+
+    public function testTransaccionSpRepositoryFacadeHasNoDirectSqlAccess(): void
+    {
+        $findings = app(BusinessAccessAuditScanner::class)->scan(app_path());
+
+        $directAccess = array_filter(
+            $findings,
+            static fn (array $finding): bool => $finding['path'] === 'Services/PedidosWeb/Integracion/Transacciones/Repositories/TransaccionSpRepository.php'
+                && $finding['status'] === 'review',
+        );
+
+        self::assertSame([], array_values($directAccess));
+    }
+
+    public function testExportComprobantesRepositoryFacadeHasNoDirectSqlAccess(): void
+    {
+        $findings = app(BusinessAccessAuditScanner::class)->scan(app_path());
+
+        $directAccess = array_filter(
+            $findings,
+            static fn (array $finding): bool => $finding['path'] === 'Services/PedidosWeb/Integracion/Export/StoredProcedureExportComprobantesRepository.php'
+                && $finding['status'] === 'review',
+        );
+
+        self::assertSame([], array_values($directAccess));
     }
 
     public function testLogIntegracionServiceNoLongerUsesEloquentQuery(): void

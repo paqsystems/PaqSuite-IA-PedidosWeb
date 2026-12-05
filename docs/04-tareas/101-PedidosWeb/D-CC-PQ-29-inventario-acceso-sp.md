@@ -39,7 +39,7 @@ CC.
 | Carga | `PedidoService`, `PedidoDetalleRepository`, `CabeceraInicialService`, `ComprobanteGrabacionValidator` | Requieren contrato SP transaccional |
 | Catálogos/asistente | `ArticuloRepository`, `ArticuloCargaLookupService`, `CargaAsistente/*`, parámetros | Requieren adapter compartido |
 | Visibilidad API (slice D-2) | `VisibilityDataService` → `PedidosWebSpVisibilityDataRepository` | **Migrado** — [D D-2](D-CC-PQ-29-slice-D-2-visibility-api-sp.md) |
-| Integración | `TransaccionSpRepository`, `MaestroSpRepository`, `StoredProcedureExportComprobantesRepository` | SP existentes; verificar gateway y tests |
+| Integración ERP (slice E) | `PedidosWebSpIntegracion*Repository` + fachadas maestros/transacciones/export | **Consolidado** — [D E](D-CC-PQ-29-slice-E-integracion.md); gap gateway documentado |
 | Logs integración (slice 0) | `LogIntegracionService` → `PedidosWebSpLogIntegracionRepository` | **Migrado** — ver [D slice](D-CC-PQ-29-slice-log-integracion-sp.md) |
 | Deuda (slice A-1) | `DeudaConsultaService` → `PedidosWebSpDeudaConsultaRepository` | **Migrado** — [D A-1](D-CC-PQ-29-slice-A-1-deuda-sp.md) |
 | Cheques (slice A-2) | `ChequesConsultaService` → `PedidosWebSpChequesConsultaRepository` | **Migrado** — [D A-2](D-CC-PQ-29-slice-A-2-cheques-sp.md) |

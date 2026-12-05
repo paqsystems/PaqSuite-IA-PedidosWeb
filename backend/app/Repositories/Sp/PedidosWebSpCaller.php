@@ -71,6 +71,39 @@ final class PedidosWebSpCaller
     }
 
     /**
+     * Integración ERP: SP dinámico por recurso (parámetros posicionales).
+     *
+     * @param  list<mixed>  $bindings
+     * @return list<object>
+     */
+    public function callProcedurePositional(string $procedure, array $bindings): array
+    {
+        $this->assertProcedureIdentifier($procedure);
+
+        $driver = DB::connection()->getDriverName();
+
+        if ($driver !== 'sqlsrv') {
+            return [];
+        }
+
+        if ($bindings === []) {
+            return DB::select('EXEC dbo.'.$procedure);
+        }
+
+        $placeholders = implode(', ', array_fill(0, count($bindings), '?'));
+        $sql = 'EXEC dbo.'.$procedure.' '.$placeholders;
+
+        return DB::select($sql, $bindings);
+    }
+
+    private function assertProcedureIdentifier(string $procedure): void
+    {
+        if (! preg_match('/^[A-Za-z0-9_]+$/', $procedure)) {
+            throw new \InvalidArgumentException('Stored procedure inválido.');
+        }
+    }
+
+    /**
      * @param  array<string, mixed>  $params
      * @return list<object>
      */
