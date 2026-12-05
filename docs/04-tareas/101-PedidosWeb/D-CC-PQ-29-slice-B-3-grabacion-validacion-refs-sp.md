@@ -20,6 +20,6 @@ php artisan test --filter=PedidosWebSpGrabacionValidacionRepositoryTest
 php artisan test --filter=BusinessAccessAuditScannerTest
 ```
 
-## Siguiente B-4
+## Relacionado
 
-Lectura comprobante (`PedidoRepository::find*`).
+Lectura comprobante: [B-4](D-CC-PQ-29-slice-B-4-pedido-read-sp.md).

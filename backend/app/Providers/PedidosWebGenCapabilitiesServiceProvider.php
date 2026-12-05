@@ -19,6 +19,7 @@ use App\Repositories\Sp\PedidosWebSpLogIntegracionRepository;
 use App\Repositories\Sp\PedidosWebSpComprobanteConsultaRepository;
 use App\Repositories\Sp\PedidosWebSpDetallePedidosConsultaRepository;
 use App\Repositories\Sp\PedidosWebSpGrabacionValidacionRepository;
+use App\Repositories\Sp\PedidosWebSpPedidoReadRepository;
 use App\Repositories\Sp\PedidosWebSpCabeceraInicialRepository;
 use App\Repositories\Sp\PedidosWebSpCargaCatalogoRepository;
 use App\Repositories\Sp\PedidosWebSpChequesConsultaRepository;
@@ -145,6 +146,7 @@ final class PedidosWebGenCapabilitiesServiceProvider extends ServiceProvider
         $this->app->singleton(PedidosWebSpLogIntegracionRepository::class);
         $this->app->singleton(PedidosWebSpVisibleClientsRepository::class);
         $this->app->singleton(PedidosWebSpGrabacionValidacionRepository::class);
+        $this->app->singleton(PedidosWebSpPedidoReadRepository::class);
         $this->app->singleton(PedidosWebSpCabeceraInicialRepository::class);
         $this->app->singleton(PedidosWebSpCargaCatalogoRepository::class);
         $this->app->singleton(PedidosWebSpDeudaConsultaRepository::class);

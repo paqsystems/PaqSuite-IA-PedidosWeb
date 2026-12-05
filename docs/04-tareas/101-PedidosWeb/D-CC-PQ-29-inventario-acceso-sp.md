@@ -51,6 +51,7 @@ CC.
 | Carga catálogos (slice B-1) | `CabeceraInicialService` listados → `PedidosWebSpCargaCatalogoRepository` | **Migrado** — [D B-1](D-CC-PQ-29-slice-B-1-carga-catalogos-sp.md) |
 | Cabecera inicial cliente (slice B-2) | `CabeceraInicialService::buildForCliente` → `PedidosWebSpCabeceraInicialRepository` | **Migrado** — [D B-2](D-CC-PQ-29-slice-B-2-cabecera-inicial-cliente-sp.md) |
 | Validación refs grabación (slice B-3) | `ComprobanteGrabacionValidator` → `PedidosWebSpGrabacionValidacionRepository` | **Migrado** — [D B-3](D-CC-PQ-29-slice-B-3-grabacion-validacion-refs-sp.md) |
+| Lectura comprobante carga (slice B-4) | `PedidoRepository::findWithDetalle` / `findByCodPedido` (sin lock) → `PedidosWebSpPedidoReadRepository` | **Migrado** — [D B-4](D-CC-PQ-29-slice-B-4-pedido-read-sp.md) |
 | GEN | `PedidosWebGenCapabilitiesServiceProvider` | Mantener bindings del SDK; no duplicar |
 
 ## Decisión de implementación

@@ -5,12 +5,14 @@ namespace App\Repositories\PedidosWeb;
 use App\Contracts\PedidosWeb\PedidoRepositoryInterface;
 use App\Models\PqPedidoswebPedidoCabecera;
 use App\Models\PqPedidoswebPresupuestoCierre;
+use App\Repositories\Sp\PedidosWebSpPedidoReadRepository;
 use App\Services\PedidosWeb\PedidosWebSchemaBootstrap;
 
 final class PedidoRepository implements PedidoRepositoryInterface
 {
     public function __construct(
         private readonly PedidosWebSchemaBootstrap $schemaBootstrap,
+        private readonly PedidosWebSpPedidoReadRepository $pedidoReadRepository,
     ) {}
 
     private function cabeceraTable(): string
@@ -19,21 +21,19 @@ final class PedidoRepository implements PedidoRepositoryInterface
     }
     public function findByCodPedido(string $codPedido, bool $withLock = false): ?PqPedidoswebPedidoCabecera
     {
-        $query = PqPedidoswebPedidoCabecera::query()->where('cod_pedido', $codPedido);
-
         if ($withLock) {
-            $query->lockForUpdate();
+            return PqPedidoswebPedidoCabecera::query()
+                ->where('cod_pedido', $codPedido)
+                ->lockForUpdate()
+                ->first();
         }
 
-        return $query->first();
+        return $this->pedidoReadRepository->findCabeceraByCodPedido($codPedido);
     }
 
     public function findWithDetalle(string $codPedido): ?PqPedidoswebPedidoCabecera
     {
-        return PqPedidoswebPedidoCabecera::query()
-            ->with(['detalles' => static fn ($query) => $query->orderBy('renglon')])
-            ->where('cod_pedido', $codPedido)
-            ->first();
+        return $this->pedidoReadRepository->findWithDetalle($codPedido);
     }
 
     public function insertCabecera(array $attributes): PqPedidoswebPedidoCabecera

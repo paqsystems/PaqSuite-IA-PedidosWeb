@@ -126,6 +126,8 @@ final class PedidosWebSpCaller
             'pq_sp_pedidosweb_carga_direcciones_entrega_list' => $this->sqliteCargaDireccionesEntregaList($params),
             'pq_sp_pedidosweb_cabecera_inicial_cliente_get' => $this->sqliteCabeceraInicialClienteGet($params),
             'pq_sp_pedidosweb_grabacion_cabecera_refs_check' => $this->sqliteGrabacionCabeceraRefsCheck($params),
+            'pq_sp_pedidosweb_pedido_cabecera_get' => $this->sqlitePedidoCabeceraGet($params),
+            'pq_sp_pedidosweb_pedido_detalle_list' => $this->sqlitePedidoDetalleList($params),
             default => null,
         };
 
@@ -666,6 +668,50 @@ final class PedidosWebSpCaller
                 'localidad' => (string) ($row->localidad ?? ''),
                 'habitual' => $row->habitual ?? 0,
             ])
+            ->all();
+    }
+
+    /**
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    private function sqlitePedidoCabeceraGet(array $params): array
+    {
+        if (! Schema::hasTable('pq_pedidosweb_pedidoscabecera')) {
+            return [];
+        }
+
+        $codPedido = trim((string) ($params['cod_pedido'] ?? ''));
+        if ($codPedido === '') {
+            return [];
+        }
+
+        $row = DB::table('pq_pedidosweb_pedidoscabecera')
+            ->where('cod_pedido', $codPedido)
+            ->first();
+
+        return $row !== null ? [$row] : [];
+    }
+
+    /**
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    private function sqlitePedidoDetalleList(array $params): array
+    {
+        if (! Schema::hasTable('pq_pedidosweb_pedidosdetalle')) {
+            return [];
+        }
+
+        $codPedido = trim((string) ($params['cod_pedido'] ?? ''));
+        if ($codPedido === '') {
+            return [];
+        }
+
+        return DB::table('pq_pedidosweb_pedidosdetalle')
+            ->where('cod_pedido', $codPedido)
+            ->orderBy('renglon')
+            ->get()
             ->all();
     }
 }
