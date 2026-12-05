@@ -35,7 +35,7 @@ CC.
 
 | Familia | Archivos observados | Estado |
 |---------|---------------------|--------|
-| Consultas | `StockConsultaService`, `DeudaConsultaService`, `ChequesConsultaService`, `HistorialVentasConsultaService`, `DetallePedidosConsultaService`, `ConsultaListadoService` | Requieren contrato SP/gateway |
+| Consultas (slice A) | Servicios CC29 → `Repositories/Sp/*` (incl. `ConsultaListadoService` listados comprobante) | **Migrado slice A** — ver filas A-1…A-7 |
 | Carga | `PedidoService`, `PedidoDetalleRepository`, `CabeceraInicialService`, `ComprobanteGrabacionValidator` | Requieren contrato SP transaccional |
 | Catálogos/asistente | `ArticuloRepository`, `ArticuloCargaLookupService`, `CargaAsistente/*`, parámetros | Requieren adapter compartido |
 | Dashboard/visibilidad | `DashboardOperativoService`, `VisibilityDataService`, resolvers | Requieren SP con JOIN/EXISTS |
@@ -47,6 +47,7 @@ CC.
 | Stock (slice A-4) | `StockConsultaService` → `PedidosWebSpStockConsultaRepository` | **Migrado** — [D A-4](D-CC-PQ-29-slice-A-4-stock-sp.md) |
 | Comprobantes listado (slice A-5) | `ConsultaListadoService` (ingresados/pendientes/presupuesto) → `PedidosWebSpComprobanteConsultaRepository` | **Migrado** — [D A-5](D-CC-PQ-29-slice-A-5-comprobante-sp.md) |
 | Detalle pedidos (slice A-6) | `DetallePedidosConsultaService` → `PedidosWebSpDetallePedidosConsultaRepository` | **Migrado** — [D A-6](D-CC-PQ-29-slice-A-6-detalle-pedidos-sp.md) |
+| Limpieza slice A (A-7) | Eliminado `ConsultaRepository` Eloquent; sin `mapComprobanteItem` en `ConsultaListadoService` | **Hecho** — [D A-7](D-CC-PQ-29-slice-A-7-limpieza-consulta-repository.md) |
 | GEN | `PedidosWebGenCapabilitiesServiceProvider` | Mantener bindings del SDK; no duplicar |
 
 ## Decisión de implementación

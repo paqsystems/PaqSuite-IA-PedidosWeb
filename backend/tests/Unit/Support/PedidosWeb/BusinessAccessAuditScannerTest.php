@@ -9,17 +9,17 @@ use Tests\TestCase;
 
 final class BusinessAccessAuditScannerTest extends TestCase
 {
-    public function testItClassifiesDirectDomainAccessForReview(): void
+    public function testConsultaListadoServiceNoLongerUsesDirectQueryBuilder(): void
     {
         $findings = app(BusinessAccessAuditScanner::class)->scan(app_path());
 
-        $pendingFindings = array_filter(
+        $directAccess = array_filter(
             $findings,
             static fn (array $finding): bool => $finding['path'] === 'Services/PedidosWeb/ConsultaListadoService.php'
                 && $finding['status'] === 'review',
         );
 
-        self::assertNotEmpty($pendingFindings);
+        self::assertSame([], array_values($directAccess));
     }
 
     public function testItRecognizesExistingStoredProcedureAdapters(): void

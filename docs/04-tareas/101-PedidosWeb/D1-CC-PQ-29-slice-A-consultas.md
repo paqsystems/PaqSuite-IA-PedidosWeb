@@ -9,7 +9,7 @@ Jira: [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68)
 | **SPEC** | [SPEC-101-27-adopcion-sdk-framework](../../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) § CC #29 |
 | **D1 base** | [D1-PLAN-CC-PQ-29](D1-PLAN-CC-PQ-29.md) |
 | **Piloto previo** | [D-CC-PQ-29-slice-log-integracion-sp](D-CC-PQ-29-slice-log-integracion-sp.md) (patrón repo + migración deploy) |
-| **Estado** | **D A-0…A-6 hechos** — 05/12/2026 · A-7 limpieza pendiente |
+| **Estado** | **D slice A completo (A-0…A-7)** — 05/12/2026 |
 
 ## Alcance entendido
 

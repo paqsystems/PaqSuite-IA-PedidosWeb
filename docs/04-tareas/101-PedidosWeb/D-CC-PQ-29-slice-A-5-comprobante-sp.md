@@ -15,7 +15,7 @@ Parámetros SP: `@user_id`, `@listado` (`ingresados` \| `pendientes` \| `presupu
 
 Joins maestros + `clientesde` + cierre presupuesto (estado 98) en SQL. Flags `puede*` y `metadata.fecha_proceso` (now) permanecen en PHP.
 
-`mapComprobanteForConsulta` / detalle: sigue Eloquent (A-6).
+Mapper canónico: `PedidosWebSpComprobanteConsultaRepository::mapComprobanteRow` (sin Eloquent en listado; limpieza A-7).
 
 ## Tests E (unitarios)
 

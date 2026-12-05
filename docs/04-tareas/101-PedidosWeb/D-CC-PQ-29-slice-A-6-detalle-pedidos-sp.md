@@ -23,4 +23,4 @@ php artisan test --filter=BusinessAccessAuditScannerTest
 
 ## Siguiente
 
-Slice **A-7** — revisar `ConsultaRepository` / limpieza residual slice A.
+Slice **A-7** — [limpieza](D-CC-PQ-29-slice-A-7-limpieza-consulta-repository.md).

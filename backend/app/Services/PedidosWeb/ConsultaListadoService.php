@@ -2,8 +2,6 @@
 
 namespace App\Services\PedidosWeb;
 
-use App\Models\PqPedidoswebClienteDireccionEntrega;
-use App\Models\PqPedidoswebPedidoCabecera;
 use App\Models\User;
 use App\Repositories\Sp\PedidosWebSpComprobanteConsultaRepository;
 use App\Services\Visibility\PedidosWebVisibilityGuard;
@@ -143,14 +141,6 @@ final class ConsultaListadoService
     }
 
     /**
-     * @return array<string, mixed>
-     */
-    public function mapComprobanteForConsulta(PqPedidoswebPedidoCabecera $item, string $codigoKey = 'codPedido'): array
-    {
-        return $this->mapComprobanteItem($item, $codigoKey);
-    }
-
-    /**
      * @param  array<string, mixed>  $filters
      * @return array{
      *   items: list<array<string, mixed>>,
@@ -231,81 +221,5 @@ final class ConsultaListadoService
             'modi' => $this->visibilityPermissionGuard->hasPermission($user, $procedimiento, 'modi'),
             'baja' => $this->visibilityPermissionGuard->hasPermission($user, $procedimiento, 'baja'),
         ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function mapComprobanteItem(PqPedidoswebPedidoCabecera $item, string $codigoKey): array
-    {
-        return [
-            $codigoKey => (string) $item->cod_pedido,
-            'codCliente' => (string) $item->cod_cliente,
-            'razonSocial' => (string) ($item->cliente?->nombre ?? ''),
-            'nombreFantasia' => $this->resolveNombreFantasia($item),
-            'fecha' => optional($item->fecha)?->toIso8601String(),
-            'nivel' => $item->nivel !== null ? (int) $item->nivel : null,
-            'observaciones' => (string) ($item->observaciones ?? ''),
-            'incluyeIva' => (bool) $item->incluye_iva,
-            'moneda' => (int) ($item->moneda ?? 1),
-            'estado' => (int) $item->estado,
-            'fechaModif' => optional($item->fecha_modif)?->toIso8601String(),
-            'total' => (float) $item->total,
-            'totalIva' => (float) ($item->total_iva ?? 0),
-            'leyenda1' => (string) ($item->leyenda_1 ?? ''),
-            'leyenda2' => (string) ($item->leyenda_2 ?? ''),
-            'leyenda3' => (string) ($item->leyenda_3 ?? ''),
-            'leyenda4' => (string) ($item->leyenda_4 ?? ''),
-            'leyenda5' => (string) ($item->leyenda_5 ?? ''),
-            'descuento' => (float) ($item->descuento ?? 0),
-            'bonif1' => (float) ($item->bonif_1 ?? 0),
-            'bonif2' => (float) ($item->bonif_2 ?? 0),
-            'bonif3' => (float) ($item->bonif_3 ?? 0),
-            'codPerfil' => (string) ($item->cod_perfil ?? ''),
-            'perfilDescripcion' => (string) ($item->perfil?->descripcion ?? ''),
-            'codVended' => (string) ($item->cod_vended ?? ''),
-            'vendedorDescripcion' => (string) ($item->vendedor?->nombre ?? ''),
-            'codCondvta' => $item->cod_condvta !== null ? (int) $item->cod_condvta : null,
-            'condicionVentaDescripcion' => (string) ($item->condicionVenta?->descripcion ?? ''),
-            'idDe' => $item->id_de !== null ? (int) $item->id_de : null,
-            'direccionEntregaDescripcion' => $this->resolveDireccionEntregaDescripcion($item),
-            'codTranspor' => (string) ($item->cod_transpor ?? ''),
-            'transporteDescripcion' => (string) ($item->transporte?->descripcion ?? ''),
-            'listaPrecios' => $item->lista_precios !== null ? (int) $item->lista_precios : null,
-            'listaPreciosDescripcion' => (string) ($item->listaPrecios?->descripcion ?? ''),
-            'expreso' => (string) ($item->expreso ?? ''),
-            'expresoDire' => (string) ($item->expreso_dire ?? ''),
-            'fechaEntrega' => optional($item->fecha_entrega)?->toIso8601String(),
-            'usuarioCreacion' => (string) ($item->usuario_creacion ?? ''),
-            'fechaCreacion' => optional($item->fecha_creacion)?->toIso8601String(),
-            'usuarioModificacion' => (string) ($item->usuario_modificacion ?? ''),
-            'fechahoraInicioProceso' => optional($item->fechahora_inicio_proceso)?->toIso8601String(),
-            'fechahoraUltimaActividad' => optional($item->fechahora_ultima_actividad)?->toIso8601String(),
-            'numeroVisible' => (int) ($item->nro_visible ?? 0),
-            'guidSufijo' => strtoupper(substr((string) $item->cod_pedido, -6)),
-        ];
-    }
-
-    private function resolveNombreFantasia(PqPedidoswebPedidoCabecera $item): string
-    {
-        $fantasia = trim((string) ($item->cliente?->fantasia ?? ''));
-
-        if ($fantasia !== '') {
-            return $fantasia;
-        }
-
-        return (string) ($item->cliente?->nombre ?? '');
-    }
-
-    private function resolveDireccionEntregaDescripcion(PqPedidoswebPedidoCabecera $item): string
-    {
-        if ($item->id_de === null || ! filled($item->cod_cliente)) {
-            return '';
-        }
-
-        return (string) (PqPedidoswebClienteDireccionEntrega::query()
-            ->where('cod_client', $item->cod_cliente)
-            ->where('id_de', $item->id_de)
-            ->value('direccion') ?? '');
     }
 }
