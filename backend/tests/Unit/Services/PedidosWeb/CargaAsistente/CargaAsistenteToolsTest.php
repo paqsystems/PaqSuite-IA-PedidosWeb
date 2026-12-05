@@ -20,7 +20,7 @@ final class CargaAsistenteToolsTest extends TestCase
     public function testMutateRemoveAmbiguousRenglonesReturnsChoiceFromDraftOnly(): void
     {
         $tool = new CargaAsistenteArticuloTool(
-            new ArticuloCargaLookupService(),
+            $this->app->make(ArticuloCargaLookupService::class),
             new PedidosWebParameterService(),
         );
 
@@ -57,7 +57,7 @@ final class CargaAsistenteToolsTest extends TestCase
     public function testMutateNotFoundUsesConQReplyKeyAndPayload(): void
     {
         $tool = new CargaAsistenteArticuloTool(
-            new ArticuloCargaLookupService(),
+            $this->app->make(ArticuloCargaLookupService::class),
             new PedidosWebParameterService(),
         );
 
@@ -83,7 +83,7 @@ final class CargaAsistenteToolsTest extends TestCase
     public function testMutateUpdateDeniedForClienteProfile(): void
     {
         $tool = new CargaAsistenteArticuloTool(
-            new ArticuloCargaLookupService(),
+            $this->app->make(ArticuloCargaLookupService::class),
             new PedidosWebParameterService(),
         );
 
@@ -113,7 +113,7 @@ final class CargaAsistenteToolsTest extends TestCase
     public function testAddRenglonDeniedForClienteWhenPrecioOverride(): void
     {
         $tool = new CargaAsistenteArticuloTool(
-            new ArticuloCargaLookupService(),
+            $this->app->make(ArticuloCargaLookupService::class),
             new PedidosWebParameterService(),
         );
 
@@ -132,7 +132,7 @@ final class CargaAsistenteToolsTest extends TestCase
     public function testAddRenglonDeniedForClienteWhenBonifOverride(): void
     {
         $tool = new CargaAsistenteArticuloTool(
-            new ArticuloCargaLookupService(),
+            $this->app->make(ArticuloCargaLookupService::class),
             new PedidosWebParameterService(),
         );
 
@@ -195,7 +195,7 @@ final class CargaAsistenteToolsTest extends TestCase
         config()->set('paqsuite_pedidosweb.defaults.CargaUnidadesVenta', 1);
 
         $tool = new CargaAsistenteArticuloTool(
-            new ArticuloCargaLookupService(),
+            $this->app->make(ArticuloCargaLookupService::class),
             new PedidosWebParameterService(),
         );
 
@@ -253,7 +253,7 @@ final class CargaAsistenteToolsTest extends TestCase
     public function testPreferCloserArticuloCandidatesSortsWithoutCollapsing(): void
     {
         $tool = new CargaAsistenteArticuloTool(
-            new ArticuloCargaLookupService(),
+            $this->app->make(ArticuloCargaLookupService::class),
             new PedidosWebParameterService(),
         );
 

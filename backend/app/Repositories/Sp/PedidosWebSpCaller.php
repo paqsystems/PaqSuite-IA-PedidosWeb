@@ -140,6 +140,7 @@ final class PedidosWebSpCaller
             'pq_sp_pedidosweb_articulo_precio_lista_get' => $this->sqliteArticuloPrecioListaGet($params),
             'pq_sp_pedidosweb_articulo_stock_get' => $this->sqliteArticuloStockGet($params),
             'pq_sp_pedidosweb_articulo_descuento_cantidad_get' => $this->sqliteArticuloDescuentoCantidadGet($params),
+            'pq_sp_pedidosweb_articulo_carga_lookup_list' => $this->sqliteArticuloCargaLookupList($params),
             default => null,
         };
 
@@ -1011,5 +1012,93 @@ final class PedidosWebSpCaller
         }
 
         return $row !== null ? [$row] : [];
+    }
+
+    /**
+     * Fallback sqlite — misma forma de filas que el SP de carga (sin OPENJSON).
+     *
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    private function sqliteArticuloCargaLookupList(array $params): array
+    {
+        if (! Schema::hasTable('pq_pedidosweb_articulos')) {
+            return [];
+        }
+
+        $pageSize = min(10000, max(1, (int) ($params['page_size'] ?? 20)));
+        $codLista = (int) ($params['cod_lista'] ?? 0);
+        $soloCatalogo = (int) ($params['solo_catalogo'] ?? 0) === 1;
+        $q = filled($params['q'] ?? null) ? trim((string) $params['q']) : null;
+
+        $codigos = [];
+        $codigosJson = $params['codigos_json'] ?? null;
+        if (is_string($codigosJson) && $codigosJson !== '' && $codigosJson !== '[]') {
+            $decoded = json_decode($codigosJson, true);
+            if (is_array($decoded)) {
+                $codigos = array_values(array_unique(array_filter(array_map(
+                    static fn (mixed $c): string => trim((string) $c),
+                    $decoded
+                ), static fn (string $c): bool => $c !== '')));
+            }
+        }
+
+        $hasStock = ! $soloCatalogo && Schema::hasTable('pq_pedidosweb_stock');
+        $hasLista = $codLista > 0 && Schema::hasTable('pq_pedidosweb_listaprecios_articulos');
+
+        $query = DB::table('pq_pedidosweb_articulos as a');
+
+        if ($hasStock) {
+            $query->leftJoin('pq_pedidosweb_stock as s', 's.cod_articulo', '=', 'a.codigo');
+        }
+
+        if ($hasLista) {
+            $query->leftJoin('pq_pedidosweb_listaprecios_articulos as lp', function ($join) use ($codLista): void {
+                $join->on('lp.cod_articulo', '=', 'a.codigo')->where('lp.cod_lista', '=', $codLista);
+            });
+        }
+
+        if ($codigos !== []) {
+            $query->whereIn('a.codigo', $codigos);
+        }
+
+        if ($q !== null && $q !== '') {
+            $search = '%'.$q.'%';
+            $query->whereRaw(
+                "(IFNULL(a.codigo, '') || IFNULL(a.descripcion, '')) LIKE ?",
+                [$search],
+            );
+        }
+
+        $rows = $query
+            ->orderBy('a.descripcion')
+            ->limit($pageSize)
+            ->get([
+                'a.codigo',
+                'a.descripcion',
+                'a.porc_iva',
+                'a.bonificacion',
+                'a.equivalencia_ventas',
+                'a.stockeable',
+                'a.especial',
+                DB::raw($hasLista ? 'IFNULL(lp.precio, 0) AS precio' : '0 AS precio'),
+                DB::raw($hasStock
+                    ? '(IFNULL(s.stock, 0) - IFNULL(s.comprometido, 0)) AS disponible_neto'
+                    : '0 AS disponible_neto'),
+                DB::raw('NULL AS disponible_neto_base'),
+            ]);
+
+        return $rows->map(static fn (object $row): object => (object) [
+            'codigo' => $row->codigo,
+            'descripcion' => $row->descripcion,
+            'porc_iva' => $row->porc_iva,
+            'bonificacion' => $row->bonificacion,
+            'equivalencia_ventas' => $row->equivalencia_ventas ?? 1,
+            'stockeable' => $row->stockeable ?? 1,
+            'especial' => $row->especial ?? 0,
+            'precio' => $row->precio ?? 0,
+            'disponible_neto' => $row->disponible_neto ?? 0,
+            'disponible_neto_base' => $row->disponible_neto_base ?? null,
+        ])->all();
     }
 }
