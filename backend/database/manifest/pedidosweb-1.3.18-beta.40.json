@@ -359,6 +359,14 @@
             "path": "database/migrations/2026_12_05_110000_deploy_pedidosweb_deuda_consulta_sp.php",
             "checksum": "7185dc8b64850b0b1c8d06bf0431afd8b9492d3be610798778ecca8a60f6284b",
             "dependsOn": []
+        },
+        {
+            "id": "pedidosweb-migration-2026_12_05_120000_deploy_pedidosweb_cheques_consulta_sp",
+            "kind": "migration",
+            "target": "dictionary",
+            "path": "database/migrations/2026_12_05_120000_deploy_pedidosweb_cheques_consulta_sp.php",
+            "checksum": "eb6bc6f1d815145c01be62fcc4c51f8d009ce6983cd3c91a5f7634e22a4a78d5",
+            "dependsOn": []
         }
     ]
 }

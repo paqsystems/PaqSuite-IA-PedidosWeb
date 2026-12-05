@@ -60,4 +60,17 @@ final class BusinessAccessAuditScannerTest extends TestCase
 
         self::assertSame([], array_values($directAccess));
     }
+
+    public function testChequesConsultaServiceNoLongerUsesDirectQueryBuilder(): void
+    {
+        $findings = app(BusinessAccessAuditScanner::class)->scan(app_path());
+
+        $directAccess = array_filter(
+            $findings,
+            static fn (array $finding): bool => $finding['path'] === 'Services/PedidosWeb/ChequesConsultaService.php'
+                && $finding['status'] === 'review',
+        );
+
+        self::assertSame([], array_values($directAccess));
+    }
 }

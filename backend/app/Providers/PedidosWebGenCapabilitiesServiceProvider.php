@@ -16,6 +16,7 @@ use App\Services\ExcelImport\SyncNoopExcelImportTaskDispatcher;
 use App\Repositories\PedidosWebUserPreferencesRepository;
 use App\Repositories\Sp\PedidosWebSpCaller;
 use App\Repositories\Sp\PedidosWebSpLogIntegracionRepository;
+use App\Repositories\Sp\PedidosWebSpChequesConsultaRepository;
 use App\Repositories\Sp\PedidosWebSpDeudaConsultaRepository;
 use App\Repositories\Sp\PedidosWebSpVisibleClientsRepository;
 use App\Repositories\Sp\PedidosWebSpLlmCredentialRepository;
@@ -137,6 +138,7 @@ final class PedidosWebGenCapabilitiesServiceProvider extends ServiceProvider
         $this->app->singleton(PedidosWebSpLogIntegracionRepository::class);
         $this->app->singleton(PedidosWebSpVisibleClientsRepository::class);
         $this->app->singleton(PedidosWebSpDeudaConsultaRepository::class);
+        $this->app->singleton(PedidosWebSpChequesConsultaRepository::class);
         $this->app->singleton(PedidosWebSpLlmCredentialRepository::class);
         $this->app->singleton(LlmCredentialRepository::class, PedidosWebSpLlmCredentialRepository::class);
         $this->app->singleton(ActiveLlmCredentialPreferenceRepository::class, PedidosWebSpLlmCredentialRepository::class);

@@ -24,4 +24,4 @@ php artisan test --filter=BusinessAccessAuditScannerTest
 
 ## Siguiente
 
-Slice **A-2 cheques** — `pq_sp_pedidosweb_cheques_list`.
+Slice **A-2 cheques** — cerrado en [D A-2](D-CC-PQ-29-slice-A-2-cheques-sp.md).
