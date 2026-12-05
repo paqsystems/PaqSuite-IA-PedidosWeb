@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Services\PedidosWeb\CargaAsistente;
 
+use App\Repositories\Sp\PedidosWebSpCargaCatalogoRepository;
 use App\Services\PedidosWeb\ArticuloCargaLookupService;
 use App\Services\PedidosWeb\CargaAsistente\CargaAsistenteConsultaFormatting;
 use App\Services\PedidosWeb\CargaAsistente\Tools\CargaAsistenteArticuloTool;
@@ -150,7 +151,7 @@ final class CargaAsistenteToolsTest extends TestCase
 
     public function testCabeceraBonifDeniedForClienteProfile(): void
     {
-        $tool = new CargaAsistenteCabeceraTool(new PedidosWebParameterService());
+        $tool = $this->cabeceraTool();
         $result = $tool->setCampoLibre('bonif1', 5, [
             'perfilUsuario' => 'C',
             'readOnly' => false,
@@ -167,7 +168,7 @@ final class CargaAsistenteToolsTest extends TestCase
 
     public function testSetCampoLibreRecortaLeyendaASesentaSinValidationError(): void
     {
-        $tool = new CargaAsistenteCabeceraTool(new PedidosWebParameterService());
+        $tool = $this->cabeceraTool();
         $largo = str_repeat('L', 61);
 
         $result = $tool->setCampoLibre('leyenda1', $largo, $this->draftWithRenglones([], 'V'));
@@ -181,7 +182,7 @@ final class CargaAsistenteToolsTest extends TestCase
 
     public function testSetCampoLibreConservaLeyendaDeSesenta(): void
     {
-        $tool = new CargaAsistenteCabeceraTool(new PedidosWebParameterService());
+        $tool = $this->cabeceraTool();
         $exacto = str_repeat('K', 60);
 
         $result = $tool->setCampoLibre('leyenda2', $exacto, $this->draftWithRenglones([], 'V'));
@@ -298,6 +299,14 @@ final class CargaAsistenteToolsTest extends TestCase
      *     codLista: int
      * }
      */
+    private function cabeceraTool(): CargaAsistenteCabeceraTool
+    {
+        return new CargaAsistenteCabeceraTool(
+            new PedidosWebParameterService(),
+            $this->app->make(PedidosWebSpCargaCatalogoRepository::class),
+        );
+    }
+
     private function draftWithRenglones(array $renglones, string $perfilUsuario): array
     {
         return [

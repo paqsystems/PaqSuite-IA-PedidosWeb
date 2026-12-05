@@ -143,6 +143,7 @@ final class PedidosWebSpCaller
             'pq_sp_pedidosweb_articulo_carga_lookup_list' => $this->sqliteArticuloCargaLookupList($params),
             'pq_sp_pedidosweb_cliente_get' => $this->sqliteClienteGet($params),
             'pq_sp_pedidosweb_cliente_direcciones_list' => $this->sqliteClienteDireccionesList($params),
+            'pq_sp_pedidosweb_visible_clientes_search' => $this->sqliteVisibleClientesSearch($params),
             default => null,
         };
 
@@ -1022,6 +1023,41 @@ final class PedidosWebSpCaller
      * @param  array<string, mixed>  $params
      * @return list<object>
      */
+    /**
+     * Fallback sqlite — sin fn de visibilidad; solo para tests locales.
+     *
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    private function sqliteVisibleClientesSearch(array $params): array
+    {
+        if (! Schema::hasTable('pq_pedidosweb_clientes')) {
+            return [];
+        }
+
+        $q = trim((string) ($params['q'] ?? ''));
+        if ($q === '') {
+            return [];
+        }
+
+        $limit = min(100, max(1, (int) ($params['page_size'] ?? 11)));
+        $like = '%'.$q.'%';
+
+        $query = DB::table('pq_pedidosweb_clientes')
+            ->where(function ($builder) use ($like, $q): void {
+                $builder->where('cod_client', 'like', $like)
+                    ->orWhere('nombre', 'like', $like)
+                    ->orWhere('cod_client', $q);
+                if (Schema::hasColumn('pq_pedidosweb_clientes', 'razon_soci')) {
+                    $builder->orWhere('razon_soci', 'like', $like);
+                }
+            })
+            ->orderBy('cod_client')
+            ->limit($limit);
+
+        return $query->get(['cod_client', 'razon_soci', 'nombre'])->all();
+    }
+
     /**
      * @param  array<string, mixed>  $params
      * @return list<object>

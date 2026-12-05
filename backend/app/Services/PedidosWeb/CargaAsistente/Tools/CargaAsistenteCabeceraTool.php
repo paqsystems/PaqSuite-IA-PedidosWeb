@@ -2,16 +2,12 @@
 
 namespace App\Services\PedidosWeb\CargaAsistente\Tools;
 
-use App\Models\PqPedidoswebClienteDireccionEntrega;
-use App\Models\PqPedidoswebCondicionVenta;
-use App\Models\PqPedidoswebListaPrecios;
-use App\Models\PqPedidoswebPerfil;
-use App\Models\PqPedidoswebTransporte;
+use App\Repositories\Sp\PedidosWebSpCargaCatalogoRepository;
 use App\Services\PedidosWeb\PedidosWebParameterService;
 use App\Support\LeyendaCabeceraLimits;
+use App\Support\SqlSchemaPresence;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Schema;
 
 final class CargaAsistenteCabeceraTool
 {
@@ -40,6 +36,7 @@ final class CargaAsistenteCabeceraTool
 
     public function __construct(
         private readonly PedidosWebParameterService $parameterService,
+        private readonly PedidosWebSpCargaCatalogoRepository $cargaCatalogoRepository,
     ) {}
 
     /**
@@ -123,17 +120,9 @@ final class CargaAsistenteCabeceraTool
             table: 'pq_pedidosweb_transportes',
             notFoundKey: 'pedidos.carga.asistente.transporteNoEncontrado',
             chooseKey: 'pedidos.carga.asistente.elegirTransporte',
-            fetch: function (string $like, string $exact): Collection {
-                return PqPedidoswebTransporte::query()
-                    ->where(function ($query) use ($like, $exact): void {
-                        $query->where('codigo', $exact)
-                            ->orWhere('codigo', 'like', $like)
-                            ->orWhere('descripcion', 'like', $like);
-                    })
-                    ->orderBy('descripcion')
-                    ->limit(11)
-                    ->get(['codigo', 'descripcion']);
-            },
+            fetch: fn (string $like, string $exact): Collection => $this->catalogRows(
+                $this->cargaCatalogoRepository->searchTransportes($exact, 11),
+            ),
             mapOption: static fn ($row): array => [
                 'code' => (string) $row->codigo,
                 'label' => trim((string) $row->codigo.' — '.(string) $row->descripcion),
@@ -164,19 +153,9 @@ final class CargaAsistenteCabeceraTool
             table: 'pq_pedidosweb_condventa',
             notFoundKey: 'pedidos.carga.asistente.condicionNoEncontrada',
             chooseKey: 'pedidos.carga.asistente.elegirCondicion',
-            fetch: function (string $like, string $exact): Collection {
-                $query = PqPedidoswebCondicionVenta::query()
-                    ->where(function ($builder) use ($like, $exact): void {
-                        $builder->where('descripcion', 'like', $like);
-                        if (is_numeric($exact)) {
-                            $builder->orWhere('codigo', (int) $exact);
-                        }
-                    })
-                    ->orderBy('descripcion')
-                    ->limit(11);
-
-                return $query->get(['codigo', 'descripcion']);
-            },
+            fetch: fn (string $like, string $exact): Collection => $this->catalogRows(
+                $this->cargaCatalogoRepository->searchCondicionesVenta($exact, 11),
+            ),
             mapOption: static fn ($row): array => [
                 'code' => (string) $row->codigo,
                 'label' => trim((string) $row->codigo.' — '.(string) $row->descripcion),
@@ -205,17 +184,9 @@ final class CargaAsistenteCabeceraTool
             table: 'pq_pedidosweb_perfil',
             notFoundKey: 'pedidos.carga.asistente.perfilNoEncontrado',
             chooseKey: 'pedidos.carga.asistente.elegirPerfil',
-            fetch: function (string $like, string $exact): Collection {
-                return PqPedidoswebPerfil::query()
-                    ->where(function ($query) use ($like, $exact): void {
-                        $query->where('cod_perfil', $exact)
-                            ->orWhere('cod_perfil', 'like', $like)
-                            ->orWhere('descripcion', 'like', $like);
-                    })
-                    ->orderBy('descripcion')
-                    ->limit(11)
-                    ->get(['cod_perfil', 'descripcion']);
-            },
+            fetch: fn (string $like, string $exact): Collection => $this->catalogRows(
+                $this->cargaCatalogoRepository->searchPerfiles($exact, 11),
+            ),
             mapOption: static fn ($row): array => [
                 'code' => (string) $row->cod_perfil,
                 'label' => trim((string) $row->cod_perfil.' — '.(string) $row->descripcion),
@@ -246,19 +217,9 @@ final class CargaAsistenteCabeceraTool
             table: 'pq_pedidosweb_listaprecios',
             notFoundKey: 'pedidos.carga.asistente.listaNoEncontrada',
             chooseKey: 'pedidos.carga.asistente.elegirLista',
-            fetch: function (string $like, string $exact): Collection {
-                $query = PqPedidoswebListaPrecios::query()
-                    ->where(function ($builder) use ($like, $exact): void {
-                        $builder->where('descripcion', 'like', $like);
-                        if (is_numeric($exact)) {
-                            $builder->orWhere('cod_lista', (int) $exact);
-                        }
-                    })
-                    ->orderBy('descripcion')
-                    ->limit(11);
-
-                return $query->get(['cod_lista', 'descripcion', 'moneda', 'incluye_iva']);
-            },
+            fetch: fn (string $like, string $exact): Collection => $this->catalogRows(
+                $this->cargaCatalogoRepository->searchListasPrecios($exact, 11),
+            ),
             mapOption: static fn ($row): array => [
                 'code' => (string) $row->cod_lista,
                 'label' => trim((string) $row->cod_lista.' — '.(string) $row->descripcion),
@@ -314,36 +275,35 @@ final class CargaAsistenteCabeceraTool
             notFoundKey: 'pedidos.carga.asistente.direccionNoEncontrada',
             chooseKey: 'pedidos.carga.asistente.elegirDireccion',
             fetch: function (string $like, string $exact) use ($codCliente): Collection {
-                $query = PqPedidoswebClienteDireccionEntrega::query()
-                    ->where('cod_client', $codCliente)
-                    ->where(function ($builder) use ($like, $exact): void {
-                        $builder->where('direccion', 'like', $like)
-                            ->orWhere('localidad', 'like', $like);
-                        if (is_numeric($exact)) {
-                            $builder->orWhere('id_de', (int) $exact);
-                        }
-                    })
-                    ->orderByDesc('habitual')
-                    ->orderBy('direccion')
-                    ->limit(11);
-
-                return $query->get(['id_de', 'direccion', 'localidad']);
+                return $this->catalogRows(
+                    $this->cargaCatalogoRepository->searchDireccionesEntrega($codCliente, $exact, 11),
+                );
             },
             mapOption: static function ($row): array {
                 $direccion = trim((string) $row->direccion);
                 $localidad = trim((string) ($row->localidad ?? ''));
                 $label = $localidad !== '' ? $direccion.' — '.$localidad : $direccion;
 
+                $idDe = (int) $row->id_de;
+
                 return [
-                    'code' => (string) $row->id_de,
+                    'code' => (string) $idDe,
                     'label' => $label,
                     'fields' => [
-                        'idDe' => (int) $row->id_de,
+                        'idDe' => $idDe,
                         'direccionEntrega' => $direccion,
                     ],
                 ];
             },
         );
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $rows
+     */
+    private function catalogRows(array $rows): Collection
+    {
+        return collect($rows)->map(static fn (array $row): object => (object) $row);
     }
 
     /**
@@ -437,7 +397,7 @@ final class CargaAsistenteCabeceraTool
             return $this->validationHelp();
         }
 
-        if (! Schema::hasTable($table)) {
+        if (! SqlSchemaPresence::hasTable($table)) {
             return $this->notFound($kind, $notFoundKey);
         }
 

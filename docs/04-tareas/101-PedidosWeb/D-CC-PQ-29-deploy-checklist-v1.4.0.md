@@ -1,6 +1,6 @@
 # Checklist deploy — CC #29 en release `v1.4.0` (PedidosWeb)
 
-Usar en **Preview (Forge)** y **producción** al promover la rama que incluye slices A–C migrados hasta **250000**.
+Usar en **Preview (Forge)** y **producción** al promover la rama que incluye slices A–C migrados hasta **260000**.
 
 Jira: [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68)
 
@@ -13,7 +13,7 @@ Jira: [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68)
 ## 1) Código y artefactos
 
 - [ ] Merge PR a `develop` y tag/release `v1.4.0` (o la versión acordada del host).
-- [ ] Manifiesto instalación: `backend/database/manifest/pedidosweb-1.3.18-beta.40.json` (incluye migraciones SP hasta **250000**).
+- [ ] Manifiesto instalación: `backend/database/manifest/pedidosweb-1.3.18-beta.40.json` (incluye migraciones SP hasta **260000**).
 
 ## 2) SQL Server — migraciones deploy SP (orden)
 
@@ -39,6 +39,7 @@ Migraciones CC #29 **2026_12_05_*** (crean/alteran SP; no DDL de tablas de negoc
 | `230000` | Artículo lookup unitario |
 | `240000` | Artículo carga lookup (búsqueda paginada) |
 | `250000` | Cliente + direcciones |
+| `260000` | Búsqueda clientes visibles (asistente) |
 
 - [ ] `php artisan migrate --force` sin errores.
 - [ ] Opcional GEN-34: `php artisan paqsuite:installation:update --cliente={cliente} --proyecto={proyecto} --non-interactive` si el runbook del sitio lo exige tras merge.
@@ -54,7 +55,7 @@ WHERE name LIKE 'pq_sp_pedidosweb_%'
 ORDER BY name;
 ```
 
-Mínimo post–C-3: `pq_sp_pedidosweb_cliente_get`, `pq_sp_pedidosweb_cliente_direcciones_list`, `pq_sp_pedidosweb_articulo_carga_lookup_list`, `pq_sp_pedidosweb_pedido_cabecera_replace`, etc.
+Mínimo post–C-4: `pq_sp_pedidosweb_visible_clientes_search`, `pq_sp_pedidosweb_cliente_get`, `pq_sp_pedidosweb_articulo_carga_lookup_list`, `pq_sp_pedidosweb_pedido_cabecera_replace`, etc.
 
 ## 4) Variables `.env`
 
@@ -71,6 +72,7 @@ Mínimo post–C-3: `pq_sp_pedidosweb_cliente_get`, `pq_sp_pedidosweb_cliente_di
 | 4 | Carga | Búsqueda artículos (browse + al menos un código puntual) |
 | 5 | Carga | Grabar borrador o pedido de prueba en entorno no productivo |
 | 6 | Visibilidad | Usuario vendedor ve solo clientes permitidos |
+| 7 | Asistente | Buscar cliente y setear transporte/condición en turno de carga |
 
 ## 6) Tests automatizados (opcional en servidor)
 
@@ -85,8 +87,8 @@ php artisan test --filter=PedidoRepositoryIntegrationTest
 ## 7) Pendiente explícito (no bloquea deploy slices A–C)
 
 - [ ] **Gateway agente** para `pq_pedidosweb_*`: gap documentado; instalaciones con `agent_id`+`client_id` siguen sin paridad hasta contrato Framework/Agente.
-- [ ] **Slice C-4**: tools asistente aún pueden tener SQL directo — revisar antes de cerrar CC #29 completo.
 - [ ] Slices D–F de la TR (p. ej. visibilidad/dashboard restante, parametros consulta) según D1 global.
+- [ ] **Gateway agente** para `pq_pedidosweb_*` en instalaciones con agente (paridad runtime).
 
 ## Rollback
 

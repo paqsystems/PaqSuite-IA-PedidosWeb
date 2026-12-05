@@ -178,6 +178,32 @@ final class BusinessAccessAuditScannerTest extends TestCase
         self::assertSame([], array_values($directAccess));
     }
 
+    public function testCargaAsistenteClienteToolNoLongerUsesEloquentQuery(): void
+    {
+        $findings = app(BusinessAccessAuditScanner::class)->scan(app_path());
+
+        $directAccess = array_filter(
+            $findings,
+            static fn (array $finding): bool => $finding['path'] === 'Services/PedidosWeb/CargaAsistente/Tools/CargaAsistenteClienteTool.php'
+                && $finding['status'] === 'review',
+        );
+
+        self::assertSame([], array_values($directAccess));
+    }
+
+    public function testCargaAsistenteCabeceraToolNoLongerUsesEloquentQuery(): void
+    {
+        $findings = app(BusinessAccessAuditScanner::class)->scan(app_path());
+
+        $directAccess = array_filter(
+            $findings,
+            static fn (array $finding): bool => $finding['path'] === 'Services/PedidosWeb/CargaAsistente/Tools/CargaAsistenteCabeceraTool.php'
+                && $finding['status'] === 'review',
+        );
+
+        self::assertSame([], array_values($directAccess));
+    }
+
     public function testPedidoServiceNoLongerQueriesPedidoCabeceraTableDirectly(): void
     {
         $findings = app(BusinessAccessAuditScanner::class)->scan(app_path());

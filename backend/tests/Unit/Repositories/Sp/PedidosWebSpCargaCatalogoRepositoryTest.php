@@ -35,4 +35,11 @@ final class PedidosWebSpCargaCatalogoRepositoryTest extends TestCase
 
         self::assertIsArray($rows);
     }
+
+    public function testSearchTransportesReturnsEmptyForBlankQuery(): void
+    {
+        $repo = $this->app->make(PedidosWebSpCargaCatalogoRepository::class);
+
+        self::assertSame([], $repo->searchTransportes('   '));
+    }
 }

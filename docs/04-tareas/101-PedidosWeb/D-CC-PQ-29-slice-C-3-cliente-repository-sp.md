@@ -19,6 +19,6 @@ php artisan test --filter=BusinessAccessAuditScannerTest::testClienteRepositoryN
 php artisan test --filter=PedidoRepositoryIntegrationTest::testClienteRepositoryFindConDirecciones
 ```
 
-## Siguiente C-4
+## Siguiente
 
-Tools `CargaAsistente/*` sin SQL directo (reuso adapters C-1/C-2/C-3).
+C-4 en [D-CC-PQ-29-slice-C-4-carga-asistente-sp.md](D-CC-PQ-29-slice-C-4-carga-asistente-sp.md).

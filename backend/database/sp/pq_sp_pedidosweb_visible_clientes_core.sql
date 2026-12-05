@@ -139,3 +139,46 @@ BEGIN
     ORDER BY v.cod_client;
 END;
 GO
+
+CREATE OR ALTER PROCEDURE dbo.pq_sp_pedidosweb_visible_clientes_search
+    @user_id BIGINT,
+    @q NVARCHAR(200) = NULL,
+    @page_size INT = 11
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    EXEC dbo.pq_sp_pedidosweb_assert_commercial_profile @user_id = @user_id;
+
+    IF @page_size < 1
+        SET @page_size = 11;
+
+    IF @page_size > 100
+        SET @page_size = 100;
+
+    DECLARE @search NVARCHAR(210) = NULLIF(LTRIM(RTRIM(@q)), N'');
+    DECLARE @searchLike NVARCHAR(220) = NULL;
+
+    IF @search IS NOT NULL
+        SET @searchLike = N'%' + @search + N'%';
+
+    DECLARE @has_razon BIT = CASE
+        WHEN COL_LENGTH(N'dbo.pq_pedidosweb_clientes', N'razon_soci') IS NOT NULL THEN 1
+        ELSE 0
+    END;
+
+    SELECT TOP (@page_size)
+        LTRIM(RTRIM(c.cod_client)) AS cod_client,
+        LTRIM(RTRIM(COALESCE(NULLIF(LTRIM(RTRIM(c.razon_soci)), N''), c.nombre, N''))) AS razon_soci,
+        LTRIM(RTRIM(COALESCE(c.nombre, N''))) AS nombre
+    FROM dbo.fn_pq_pedidosweb_visible_clientes(@user_id) AS v
+    INNER JOIN dbo.pq_pedidosweb_clientes AS c WITH (NOLOCK)
+        ON LTRIM(RTRIM(c.cod_client)) = LTRIM(RTRIM(v.cod_client))
+    WHERE @search IS NULL
+        OR LTRIM(RTRIM(c.cod_client)) LIKE @searchLike
+        OR c.nombre LIKE @searchLike
+        OR (@has_razon = 1 AND c.razon_soci LIKE @searchLike)
+        OR LTRIM(RTRIM(c.cod_client)) = @search
+    ORDER BY c.cod_client;
+END;
+GO
