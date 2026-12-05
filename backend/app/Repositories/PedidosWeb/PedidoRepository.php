@@ -6,6 +6,7 @@ use App\Contracts\PedidosWeb\PedidoRepositoryInterface;
 use App\Models\PqPedidoswebPedidoCabecera;
 use App\Models\PqPedidoswebPresupuestoCierre;
 use App\Repositories\Sp\PedidosWebSpPedidoReadRepository;
+use App\Repositories\Sp\PedidosWebSpPedidoWriteRepository;
 use App\Services\PedidosWeb\PedidosWebSchemaBootstrap;
 
 final class PedidoRepository implements PedidoRepositoryInterface
@@ -13,6 +14,7 @@ final class PedidoRepository implements PedidoRepositoryInterface
     public function __construct(
         private readonly PedidosWebSchemaBootstrap $schemaBootstrap,
         private readonly PedidosWebSpPedidoReadRepository $pedidoReadRepository,
+        private readonly PedidosWebSpPedidoWriteRepository $pedidoWriteRepository,
     ) {}
 
     private function cabeceraTable(): string
@@ -22,10 +24,7 @@ final class PedidoRepository implements PedidoRepositoryInterface
     public function findByCodPedido(string $codPedido, bool $withLock = false): ?PqPedidoswebPedidoCabecera
     {
         if ($withLock) {
-            return PqPedidoswebPedidoCabecera::query()
-                ->where('cod_pedido', $codPedido)
-                ->lockForUpdate()
-                ->first();
+            return $this->pedidoReadRepository->findCabeceraByCodPedidoForUpdate($codPedido);
         }
 
         return $this->pedidoReadRepository->findCabeceraByCodPedido($codPedido);
@@ -40,16 +39,27 @@ final class PedidoRepository implements PedidoRepositoryInterface
     {
         $attributes = $this->schemaBootstrap->filterAttributes($this->cabeceraTable(), $attributes);
 
-        return PqPedidoswebPedidoCabecera::query()->create($attributes);
+        $cabecera = $this->pedidoWriteRepository->insertCabecera($attributes);
+
+        if ($cabecera === null) {
+            throw new \RuntimeException('No se pudo insertar la cabecera del comprobante.');
+        }
+
+        return $cabecera;
     }
 
     public function updateCabecera(string $codPedido, array $attributes): bool
     {
         $attributes = $this->schemaBootstrap->filterAttributes($this->cabeceraTable(), $attributes);
+        $current = $this->pedidoReadRepository->findCabeceraByCodPedido($codPedido);
 
-        return (bool) PqPedidoswebPedidoCabecera::query()
-            ->where('cod_pedido', $codPedido)
-            ->update($attributes);
+        if ($current === null) {
+            return false;
+        }
+
+        $merged = array_merge($current->getAttributes(), $attributes);
+
+        return $this->pedidoWriteRepository->replaceCabecera($codPedido, $merged);
     }
 
     public function updateEstado(string $codPedido, int $estado): bool
@@ -59,9 +69,7 @@ final class PedidoRepository implements PedidoRepositoryInterface
 
     public function deleteFisicoCabecera(string $codPedido): int
     {
-        return PqPedidoswebPedidoCabecera::query()
-            ->where('cod_pedido', $codPedido)
-            ->delete();
+        return $this->pedidoWriteRepository->deleteFisicoCabecera($codPedido);
     }
 
     public function insertPresupuestoCierre(array $attributes): PqPedidoswebPresupuestoCierre

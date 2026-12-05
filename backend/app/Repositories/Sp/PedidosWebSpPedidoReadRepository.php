@@ -34,7 +34,29 @@ final class PedidosWebSpPedidoReadRepository
             return null;
         }
 
-        return $this->hydrateCabecera($row);
+        return $this->hydrateCabeceraFromRow($row);
+    }
+
+    public function findCabeceraByCodPedidoForUpdate(string $codPedido): ?PqPedidoswebPedidoCabecera
+    {
+        if (! SqlSchemaPresence::hasTable('pq_pedidosweb_pedidoscabecera')) {
+            return null;
+        }
+
+        $codPedido = trim($codPedido);
+        if ($codPedido === '') {
+            return null;
+        }
+
+        $row = $this->spCaller->callFirst('pq_sp_pedidosweb_pedido_cabecera_get_lock', [
+            'cod_pedido' => $codPedido,
+        ]);
+
+        if ($row === null) {
+            return null;
+        }
+
+        return $this->hydrateCabeceraFromRow($row);
     }
 
     /**
@@ -75,7 +97,7 @@ final class PedidosWebSpPedidoReadRepository
         return $cabecera;
     }
 
-    private function hydrateCabecera(object $row): PqPedidoswebPedidoCabecera
+    public function hydrateCabeceraFromRow(object $row): PqPedidoswebPedidoCabecera
     {
         $model = new PqPedidoswebPedidoCabecera();
         $model->forceFill($this->rowToAttributes($row, [

@@ -20,6 +20,6 @@ php artisan test --filter=PedidoRepositoryIntegrationTest
 php artisan test --filter=BusinessAccessAuditScannerTest
 ```
 
-## Siguiente B-5
+## Relacionado
 
-Alta/edición/baja cabecera y detalle vía SP transaccionales.
+Grabación cabecera/detalle: [B-5](D-CC-PQ-29-slice-B-5-pedido-write-sp.md).

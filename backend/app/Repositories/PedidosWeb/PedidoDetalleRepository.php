@@ -3,43 +3,39 @@
 namespace App\Repositories\PedidosWeb;
 
 use App\Contracts\PedidosWeb\PedidoDetalleRepositoryInterface;
-use App\Models\PqPedidoswebPedidoDetalle;
+use App\Repositories\Sp\PedidosWebSpPedidoReadRepository;
+use App\Repositories\Sp\PedidosWebSpPedidoWriteRepository;
 use App\Services\PedidosWeb\PedidosWebSchemaBootstrap;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 final class PedidoDetalleRepository implements PedidoDetalleRepositoryInterface
 {
     public function __construct(
         private readonly PedidosWebSchemaBootstrap $schemaBootstrap,
+        private readonly PedidosWebSpPedidoReadRepository $pedidoReadRepository,
+        private readonly PedidosWebSpPedidoWriteRepository $pedidoWriteRepository,
     ) {}
 
     public function findByCodPedido(string $codPedido): Collection
     {
-        return PqPedidoswebPedidoDetalle::query()
-            ->where('cod_pedido', $codPedido)
-            ->orderBy('renglon')
-            ->get();
+        return $this->pedidoReadRepository->findDetalleByCodPedido($codPedido);
     }
 
     public function syncDetalle(string $codPedido, array $renglones): void
     {
-        $this->deleteByCodPedido($codPedido);
-
+        $mapped = [];
         foreach ($renglones as $renglon) {
-            $attributes = $this->schemaBootstrap->mapDetalleAttributes([
+            $mapped[] = $this->schemaBootstrap->mapDetalleAttributes([
                 ...$renglon,
                 'cod_pedido' => $codPedido,
             ]);
-
-            PqPedidoswebPedidoDetalle::query()->create($attributes);
         }
+
+        $this->pedidoWriteRepository->syncDetalle($codPedido, $mapped);
     }
 
     public function deleteByCodPedido(string $codPedido): int
     {
-        return DB::table('pq_pedidosweb_pedidosdetalle')
-            ->where('cod_pedido', $codPedido)
-            ->delete();
+        return $this->pedidoWriteRepository->deleteDetalleByCodPedido($codPedido);
     }
 }

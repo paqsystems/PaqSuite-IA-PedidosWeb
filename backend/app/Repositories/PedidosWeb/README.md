@@ -21,8 +21,8 @@ Registro IoC: `App\Providers\PedidosWebRepositoryServiceProvider`.
 
 | Interface | Responsabilidad |
 |-----------|-----------------|
-| `PedidoRepositoryInterface` | Cabecera CRUD, `updateEstado`, `insertPresupuestoCierre`; lectura vía `PedidosWebSpPedidoReadRepository` (CC29 B-4) |
-| `PedidoDetalleRepositoryInterface` | Renglones, `syncDetalle` (replace), delete por `cod_pedido` |
+| `PedidoRepositoryInterface` | Cabecera CRUD, `updateEstado`, `insertPresupuestoCierre`; lectura B-4 / escritura B-5 vía SP adapters |
+| `PedidoDetalleRepositoryInterface` | Renglones, `syncDetalle` (replace), delete por `cod_pedido` (B-5 SP) |
 | `ClienteRepositoryInterface` | Cliente y direcciones de entrega (sin filtro visibilidad) |
 | `ArticuloRepositoryInterface` | Artículo, precio lista, stock, descuento por cantidad |
 

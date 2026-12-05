@@ -128,6 +128,12 @@ final class PedidosWebSpCaller
             'pq_sp_pedidosweb_grabacion_cabecera_refs_check' => $this->sqliteGrabacionCabeceraRefsCheck($params),
             'pq_sp_pedidosweb_pedido_cabecera_get' => $this->sqlitePedidoCabeceraGet($params),
             'pq_sp_pedidosweb_pedido_detalle_list' => $this->sqlitePedidoDetalleList($params),
+            'pq_sp_pedidosweb_pedido_cabecera_get_lock' => $this->sqlitePedidoCabeceraGet($params),
+            'pq_sp_pedidosweb_pedido_cabecera_insert' => $this->sqlitePedidoCabeceraInsert($params),
+            'pq_sp_pedidosweb_pedido_cabecera_replace' => $this->sqlitePedidoCabeceraReplace($params),
+            'pq_sp_pedidosweb_pedido_cabecera_delete' => $this->sqlitePedidoCabeceraDelete($params),
+            'pq_sp_pedidosweb_pedido_detalle_sync' => $this->sqlitePedidoDetalleSync($params),
+            'pq_sp_pedidosweb_pedido_detalle_delete' => $this->sqlitePedidoDetalleDelete($params),
             default => null,
         };
 
@@ -713,5 +719,137 @@ final class PedidosWebSpCaller
             ->orderBy('renglon')
             ->get()
             ->all();
+    }
+
+    /**
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    private function sqlitePedidoCabeceraInsert(array $params): array
+    {
+        if (! Schema::hasTable('pq_pedidosweb_pedidoscabecera')) {
+            return [];
+        }
+
+        $json = (string) ($params['payload_json'] ?? '');
+        if ($json === '') {
+            return [];
+        }
+
+        $attributes = json_decode($json, true);
+        if (! is_array($attributes)) {
+            return [];
+        }
+
+        DB::table('pq_pedidosweb_pedidoscabecera')->insert($attributes);
+
+        return $this->sqlitePedidoCabeceraGet(['cod_pedido' => $attributes['cod_pedido'] ?? '']);
+    }
+
+    /**
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    private function sqlitePedidoCabeceraReplace(array $params): array
+    {
+        if (! Schema::hasTable('pq_pedidosweb_pedidoscabecera')) {
+            return [];
+        }
+
+        $codPedido = trim((string) ($params['cod_pedido'] ?? ''));
+        $json = (string) ($params['payload_json'] ?? '');
+        if ($codPedido === '' || $json === '') {
+            return [];
+        }
+
+        $attributes = json_decode($json, true);
+        if (! is_array($attributes)) {
+            return [];
+        }
+
+        unset($attributes['cod_pedido']);
+        DB::table('pq_pedidosweb_pedidoscabecera')
+            ->where('cod_pedido', $codPedido)
+            ->update($attributes);
+
+        return $this->sqlitePedidoCabeceraGet(['cod_pedido' => $codPedido]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    private function sqlitePedidoCabeceraDelete(array $params): array
+    {
+        if (! Schema::hasTable('pq_pedidosweb_pedidoscabecera')) {
+            return [(object) ['deleted_rows' => 0]];
+        }
+
+        $codPedido = trim((string) ($params['cod_pedido'] ?? ''));
+        if ($codPedido === '') {
+            return [(object) ['deleted_rows' => 0]];
+        }
+
+        $deleted = DB::table('pq_pedidosweb_pedidoscabecera')
+            ->where('cod_pedido', $codPedido)
+            ->delete();
+
+        return [(object) ['deleted_rows' => $deleted]];
+    }
+
+    /**
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    private function sqlitePedidoDetalleSync(array $params): array
+    {
+        if (! Schema::hasTable('pq_pedidosweb_pedidosdetalle')) {
+            return [];
+        }
+
+        $codPedido = trim((string) ($params['cod_pedido'] ?? ''));
+        if ($codPedido === '') {
+            return [];
+        }
+
+        DB::table('pq_pedidosweb_pedidosdetalle')->where('cod_pedido', $codPedido)->delete();
+
+        $json = (string) ($params['detalle_json'] ?? '[]');
+        $rows = json_decode($json, true);
+        if (! is_array($rows) || $rows === []) {
+            return [];
+        }
+
+        foreach ($rows as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $row['cod_pedido'] = $codPedido;
+            DB::table('pq_pedidosweb_pedidosdetalle')->insert($row);
+        }
+
+        return [];
+    }
+
+    /**
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    private function sqlitePedidoDetalleDelete(array $params): array
+    {
+        if (! Schema::hasTable('pq_pedidosweb_pedidosdetalle')) {
+            return [(object) ['deleted_rows' => 0]];
+        }
+
+        $codPedido = trim((string) ($params['cod_pedido'] ?? ''));
+        if ($codPedido === '') {
+            return [(object) ['deleted_rows' => 0]];
+        }
+
+        $deleted = DB::table('pq_pedidosweb_pedidosdetalle')
+            ->where('cod_pedido', $codPedido)
+            ->delete();
+
+        return [(object) ['deleted_rows' => $deleted]];
     }
 }
