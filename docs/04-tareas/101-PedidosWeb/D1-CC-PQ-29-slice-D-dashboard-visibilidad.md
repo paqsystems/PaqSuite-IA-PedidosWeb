@@ -6,7 +6,7 @@ Jira: [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68)
 |-------|--------|
 | **TR** | [TR-SPEC-101-27-cc29-acceso-sp-agente](TR-SPEC-101-27-cc29-acceso-sp-agente.md) § slice D |
 | **D1 base** | [D1-PLAN-CC-PQ-29](D1-PLAN-CC-PQ-29.md) |
-| **Estado** | **D-1 en curso** · D-2 pendiente — 05/12/2026 |
+| **Estado** | **D-1 y D-2 cerrados** — 05/12/2026 |
 
 ## Alcance
 
@@ -26,7 +26,7 @@ Migrar agregados y lecturas de **dashboard operativo** y **API visibilidad** des
 | # | Entregable | SP / adapter | Estado |
 |---|------------|--------------|--------|
 | **D-1** | `DashboardOperativoService` | `pq_sp_pedidosweb_dashboard_*` · `PedidosWebSpDashboardRepository` | **Hecho** — [evidencia](D-CC-PQ-29-slice-D-1-dashboard-sp.md) |
-| **D-2** | `VisibilityDataService` | Clientes visibles + contactos + comprobante visible | Pendiente |
+| **D-2** | `VisibilityDataService` | `pq_sp_pedidosweb_visibility_*` · `PedidosWebSpVisibilityDataRepository` | **Hecho** — [evidencia](D-CC-PQ-29-slice-D-2-visibility-api-sp.md) |
 
 ## Decisiones D1 (slice D)
 
@@ -57,3 +57,10 @@ Gap agente sin cambios (slice A/C).
 - [x] `DashboardOperativoService` sin `::query()` / `whereIn` runtime
 - [x] `BusinessAccessAuditScannerTest` dashboard
 - [x] Manifiesto + checklist deploy **270000**
+
+## Checklist D-2
+
+- [x] SP desplegados sqlsrv (migración **280000**)
+- [x] `VisibilityDataService` sin acceso directo a modelos
+- [x] `BusinessAccessAuditScannerTest` visibility API
+- [x] Manifiesto + checklist deploy **280000**

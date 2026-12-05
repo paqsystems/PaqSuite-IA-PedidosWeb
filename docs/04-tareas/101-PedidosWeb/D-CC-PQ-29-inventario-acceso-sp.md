@@ -38,7 +38,7 @@ CC.
 | Consultas (slice A) | Servicios CC29 → `Repositories/Sp/*` (incl. `ConsultaListadoService` listados comprobante) | **Migrado slice A** — ver filas A-1…A-7 |
 | Carga | `PedidoService`, `PedidoDetalleRepository`, `CabeceraInicialService`, `ComprobanteGrabacionValidator` | Requieren contrato SP transaccional |
 | Catálogos/asistente | `ArticuloRepository`, `ArticuloCargaLookupService`, `CargaAsistente/*`, parámetros | Requieren adapter compartido |
-| Dashboard/visibilidad (restante) | `VisibilityDataService`, resolvers legacy | Requieren SP slice **D-2** |
+| Visibilidad API (slice D-2) | `VisibilityDataService` → `PedidosWebSpVisibilityDataRepository` | **Migrado** — [D D-2](D-CC-PQ-29-slice-D-2-visibility-api-sp.md) |
 | Integración | `TransaccionSpRepository`, `MaestroSpRepository`, `StoredProcedureExportComprobantesRepository` | SP existentes; verificar gateway y tests |
 | Logs integración (slice 0) | `LogIntegracionService` → `PedidosWebSpLogIntegracionRepository` | **Migrado** — ver [D slice](D-CC-PQ-29-slice-log-integracion-sp.md) |
 | Deuda (slice A-1) | `DeudaConsultaService` → `PedidosWebSpDeudaConsultaRepository` | **Migrado** — [D A-1](D-CC-PQ-29-slice-A-1-deuda-sp.md) |
