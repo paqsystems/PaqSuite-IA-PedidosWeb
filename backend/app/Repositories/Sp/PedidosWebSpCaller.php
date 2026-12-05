@@ -40,6 +40,37 @@ final class PedidosWebSpCaller
     }
 
     /**
+     * SP sin resultset (evita IMSSP "no fields" con DB::select en sqlsrv).
+     *
+     * @param  array<string, mixed>  $params
+     */
+    public function execute(string $procedure, array $params = []): void
+    {
+        $driver = DB::connection()->getDriverName();
+
+        if ($driver === 'sqlite') {
+            $this->callSqliteFallback($procedure, $params);
+
+            return;
+        }
+
+        if ($driver !== 'sqlsrv') {
+            return;
+        }
+
+        $placeholders = [];
+        $bindings = [];
+
+        foreach ($params as $name => $value) {
+            $placeholders[] = '@'.$name.' = ?';
+            $bindings[] = $value;
+        }
+
+        $sql = 'EXEC dbo.'.$procedure.' '.implode(', ', $placeholders);
+        DB::statement($sql, $bindings);
+    }
+
+    /**
      * @param  array<string, mixed>  $params
      * @return list<object>
      */

@@ -343,6 +343,14 @@
             "path": "database/migrations/2026_12_04_100000_deploy_pedidosweb_log_integracion_sp.php",
             "checksum": "f1d3aef505b48c452341aa6a52e2fe68459d6d58f6e1e54c2526f5565a6d2d49",
             "dependsOn": []
+        },
+        {
+            "id": "pedidosweb-migration-2026_12_05_100000_deploy_pedidosweb_visible_clientes_sp",
+            "kind": "migration",
+            "target": "dictionary",
+            "path": "database/migrations/2026_12_05_100000_deploy_pedidosweb_visible_clientes_sp.php",
+            "checksum": "8542c379ffa1e2e4135ba9cbafcdbf430689a9dbcda26147c063332dd78b295c",
+            "dependsOn": []
         }
     ]
 }
