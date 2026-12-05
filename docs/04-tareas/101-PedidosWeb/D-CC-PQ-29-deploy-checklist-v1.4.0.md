@@ -1,0 +1,93 @@
+# Checklist deploy — CC #29 en release `v1.4.0` (PedidosWeb)
+
+Usar en **Preview (Forge)** y **producción** al promover la rama que incluye slices A–C migrados hasta **250000**.
+
+Jira: [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68)
+
+## Pre-requisitos
+
+- [ ] Backup BD empresa / diccionario según runbook GEN-13 del sitio.
+- [ ] `CLOUDSMITH_READ_TOKEN` en entorno Forge/Vercel (sin cambios de pin obligatorios por CC29 salvo release acordado).
+- [ ] `backend/.env`: `DB_*` apunta a la base correcta; **no** ejecutar bootstrap destructivo en bases ERP compartidas.
+
+## 1) Código y artefactos
+
+- [ ] Merge PR a `develop` y tag/release `v1.4.0` (o la versión acordada del host).
+- [ ] Manifiesto instalación: `backend/database/manifest/pedidosweb-1.3.18-beta.40.json` (incluye migraciones SP hasta **250000**).
+
+## 2) SQL Server — migraciones deploy SP (orden)
+
+Ejecutar en el host de la **BD empresa** (y diccionario si aplica el pipeline del producto):
+
+```powershell
+cd backend
+php artisan migrate --force
+```
+
+Migraciones CC #29 **2026_12_05_*** (crean/alteran SP; no DDL de tablas de negocio nuevas):
+
+| Migración | Familia |
+|-----------|---------|
+| `100000` | Visibilidad clientes |
+| `110000`–`160000` | Consultas (deuda, cheques, historial, stock, comprobante, detalle pedidos) |
+| `170000` | Catálogos carga (perfiles, condventa, transportes, listas, direcciones) |
+| `180000` | Cabecera inicial cliente |
+| `190000` | Validación refs grabación cabecera |
+| `200000` | Lectura pedido cabecera/detalle |
+| `210000` | Escritura pedido cabecera/detalle |
+| `220000` | Aux pedido (`nro_visible`, cierre presupuesto) |
+| `230000` | Artículo lookup unitario |
+| `240000` | Artículo carga lookup (búsqueda paginada) |
+| `250000` | Cliente + direcciones |
+
+- [ ] `php artisan migrate --force` sin errores.
+- [ ] Opcional GEN-34: `php artisan paqsuite:installation:update --cliente={cliente} --proyecto={proyecto} --non-interactive` si el runbook del sitio lo exige tras merge.
+- [ ] `php artisan paqsuite:installation:status --cliente={cliente} --proyecto={proyecto}` OK.
+
+## 3) Verificación SP en SQL (muestra)
+
+Comprobar que existan (ajustar nombres si el esquema no es `dbo`):
+
+```sql
+SELECT name FROM sys.procedures
+WHERE name LIKE 'pq_sp_pedidosweb_%'
+ORDER BY name;
+```
+
+Mínimo post–C-3: `pq_sp_pedidosweb_cliente_get`, `pq_sp_pedidosweb_cliente_direcciones_list`, `pq_sp_pedidosweb_articulo_carga_lookup_list`, `pq_sp_pedidosweb_pedido_cabecera_replace`, etc.
+
+## 4) Variables `.env`
+
+- [ ] Sin variables nuevas obligatorias introducidas por CC29 slices A–C.
+- [ ] Revisar flags existentes de instalación / lectura ERP si el deploy es MULTI o gateway.
+
+## 5) Smoke funcional (manual, 10–15 min)
+
+| # | Área | Acción |
+|---|------|--------|
+| 1 | Auth | Login tenant + health `GET /api/v1/health` |
+| 2 | Consultas | Abrir **una** consulta migrada (p. ej. stock o deuda) con paginación |
+| 3 | Carga | Iniciar comprobante: cabecera inicial cliente carga OK |
+| 4 | Carga | Búsqueda artículos (browse + al menos un código puntual) |
+| 5 | Carga | Grabar borrador o pedido de prueba en entorno no productivo |
+| 6 | Visibilidad | Usuario vendedor ve solo clientes permitidos |
+
+## 6) Tests automatizados (opcional en servidor)
+
+En CI o máquina con BD de prueba y SP desplegados:
+
+```text
+php artisan test --filter=BusinessAccessAuditScannerTest
+php artisan test --filter=PedidosWebSp
+php artisan test --filter=PedidoRepositoryIntegrationTest
+```
+
+## 7) Pendiente explícito (no bloquea deploy slices A–C)
+
+- [ ] **Gateway agente** para `pq_pedidosweb_*`: gap documentado; instalaciones con `agent_id`+`client_id` siguen sin paridad hasta contrato Framework/Agente.
+- [ ] **Slice C-4**: tools asistente aún pueden tener SQL directo — revisar antes de cerrar CC #29 completo.
+- [ ] Slices D–F de la TR (p. ej. visibilidad/dashboard restante, parametros consulta) según D1 global.
+
+## Rollback
+
+- No hay `down()` en migraciones deploy SP: rollback = redeploy versión anterior del **código** + restaurar backup BD si un SP defectuoso afectó datos (los SP son reemplazables con `CREATE OR ALTER` en hotfix).

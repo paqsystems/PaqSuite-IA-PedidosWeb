@@ -18,6 +18,6 @@ php artisan test --filter=ArticuloCargaLookupServiceTest
 php artisan test --filter=BusinessAccessAuditScannerTest
 ```
 
-## Siguiente C-3
+## Siguiente
 
-`ClienteRepository` lectura vía SP.
+C-3 cerrado en [D-CC-PQ-29-slice-C-3-cliente-repository-sp.md](D-CC-PQ-29-slice-C-3-cliente-repository-sp.md). Deploy: [checklist v1.4.0](D-CC-PQ-29-deploy-checklist-v1.4.0.md).

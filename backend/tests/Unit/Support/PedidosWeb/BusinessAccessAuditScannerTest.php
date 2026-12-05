@@ -165,6 +165,19 @@ final class BusinessAccessAuditScannerTest extends TestCase
         self::assertSame([], array_values($directAccess));
     }
 
+    public function testClienteRepositoryNoLongerUsesEloquentQuery(): void
+    {
+        $findings = app(BusinessAccessAuditScanner::class)->scan(app_path());
+
+        $directAccess = array_filter(
+            $findings,
+            static fn (array $finding): bool => $finding['path'] === 'Repositories/PedidosWeb/ClienteRepository.php'
+                && $finding['status'] === 'review',
+        );
+
+        self::assertSame([], array_values($directAccess));
+    }
+
     public function testPedidoServiceNoLongerQueriesPedidoCabeceraTableDirectly(): void
     {
         $findings = app(BusinessAccessAuditScanner::class)->scan(app_path());

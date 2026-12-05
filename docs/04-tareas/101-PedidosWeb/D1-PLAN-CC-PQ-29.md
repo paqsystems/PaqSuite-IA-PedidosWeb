@@ -110,7 +110,7 @@ agente.
 | **Slice A-0 visibilidad** | [D-CC-PQ-29-slice-A-0-visible-clientes-sp](D-CC-PQ-29-slice-A-0-visible-clientes-sp.md) | **D** hecho |
 | **Slice A consultas** | [D1-CC-PQ-29-slice-A-consultas](D1-CC-PQ-29-slice-A-consultas.md) | **D** slice A completo |
 | **Slice B carga** | [D1-CC-PQ-29-slice-B-carga](D1-CC-PQ-29-slice-B-carga.md) | **D** completo |
-| **Slice C catálogos** | [D1-CC-PQ-29-slice-C-catalogos](D1-CC-PQ-29-slice-C-catalogos.md) — C-1 hecho | **D** en curso |
+| **Slice C catálogos** | [D1-CC-PQ-29-slice-C-catalogos](D1-CC-PQ-29-slice-C-catalogos.md) — C-1…C-3 hechos | **D** C-4 pendiente |
 
 La tabla de contratos SP de la TR §4 queda **completada para slice A** en el
 documento slice A. Slices B–F siguen en gap hasta su propio D1.

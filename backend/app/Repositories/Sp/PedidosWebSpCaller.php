@@ -141,6 +141,8 @@ final class PedidosWebSpCaller
             'pq_sp_pedidosweb_articulo_stock_get' => $this->sqliteArticuloStockGet($params),
             'pq_sp_pedidosweb_articulo_descuento_cantidad_get' => $this->sqliteArticuloDescuentoCantidadGet($params),
             'pq_sp_pedidosweb_articulo_carga_lookup_list' => $this->sqliteArticuloCargaLookupList($params),
+            'pq_sp_pedidosweb_cliente_get' => $this->sqliteClienteGet($params),
+            'pq_sp_pedidosweb_cliente_direcciones_list' => $this->sqliteClienteDireccionesList($params),
             default => null,
         };
 
@@ -1017,6 +1019,52 @@ final class PedidosWebSpCaller
     /**
      * Fallback sqlite — misma forma de filas que el SP de carga (sin OPENJSON).
      *
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    /**
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    private function sqliteClienteGet(array $params): array
+    {
+        if (! Schema::hasTable('pq_pedidosweb_clientes')) {
+            return [];
+        }
+
+        $codClient = trim((string) ($params['cod_client'] ?? ''));
+        if ($codClient === '') {
+            return [];
+        }
+
+        $row = DB::table('pq_pedidosweb_clientes')->where('cod_client', $codClient)->first();
+
+        return $row !== null ? [$row] : [];
+    }
+
+    /**
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    private function sqliteClienteDireccionesList(array $params): array
+    {
+        if (! Schema::hasTable('pq_pedidosweb_clientesde')) {
+            return [];
+        }
+
+        $codClient = trim((string) ($params['cod_client'] ?? ''));
+        if ($codClient === '') {
+            return [];
+        }
+
+        return DB::table('pq_pedidosweb_clientesde')
+            ->where('cod_client', $codClient)
+            ->orderBy('id_de')
+            ->get()
+            ->all();
+    }
+
+    /**
      * @param  array<string, mixed>  $params
      * @return list<object>
      */
