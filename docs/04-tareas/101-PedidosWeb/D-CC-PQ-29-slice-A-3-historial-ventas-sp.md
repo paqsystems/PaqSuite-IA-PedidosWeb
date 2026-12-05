@@ -26,4 +26,4 @@ php artisan test --filter=BusinessAccessAuditScannerTest
 
 ## Siguiente
 
-Slice **A-4 stock** — `pq_sp_pedidosweb_stock_list` + lookup JSON.
+Slice **A-4 stock** — cerrado en [D A-4](D-CC-PQ-29-slice-A-4-stock-sp.md).

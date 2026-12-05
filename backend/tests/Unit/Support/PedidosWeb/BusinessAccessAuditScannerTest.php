@@ -13,13 +13,13 @@ final class BusinessAccessAuditScannerTest extends TestCase
     {
         $findings = app(BusinessAccessAuditScanner::class)->scan(app_path());
 
-        $stockFindings = array_filter(
+        $pendingFindings = array_filter(
             $findings,
-            static fn (array $finding): bool => $finding['path'] === 'Services/PedidosWeb/StockConsultaService.php'
+            static fn (array $finding): bool => $finding['path'] === 'Services/PedidosWeb/DetallePedidosConsultaService.php'
                 && $finding['status'] === 'review',
         );
 
-        self::assertNotEmpty($stockFindings);
+        self::assertNotEmpty($pendingFindings);
     }
 
     public function testItRecognizesExistingStoredProcedureAdapters(): void
@@ -81,6 +81,19 @@ final class BusinessAccessAuditScannerTest extends TestCase
         $directAccess = array_filter(
             $findings,
             static fn (array $finding): bool => $finding['path'] === 'Services/PedidosWeb/HistorialVentasConsultaService.php'
+                && $finding['status'] === 'review',
+        );
+
+        self::assertSame([], array_values($directAccess));
+    }
+
+    public function testStockConsultaServiceNoLongerUsesDirectQueryBuilder(): void
+    {
+        $findings = app(BusinessAccessAuditScanner::class)->scan(app_path());
+
+        $directAccess = array_filter(
+            $findings,
+            static fn (array $finding): bool => $finding['path'] === 'Services/PedidosWeb/StockConsultaService.php'
                 && $finding['status'] === 'review',
         );
 
