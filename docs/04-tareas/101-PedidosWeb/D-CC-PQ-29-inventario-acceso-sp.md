@@ -54,6 +54,7 @@ CC.
 | Lectura comprobante carga (slice B-4) | `PedidoRepository::findWithDetalle` / `findByCodPedido` (sin lock) → `PedidosWebSpPedidoReadRepository` | **Migrado** — [D B-4](D-CC-PQ-29-slice-B-4-pedido-read-sp.md) |
 | Grabación cabecera/detalle (slice B-5) | `PedidoRepository` / `PedidoDetalleRepository` writes → `PedidosWebSpPedidoWriteRepository` | **Migrado** — [D B-5](D-CC-PQ-29-slice-B-5-pedido-write-sp.md) |
 | Orquestación carga (slice B-6) | `PedidoService` sin query directa a `pq_pedidosweb_pedidoscabecera`; nro_visible/cierre SP | **Migrado** — [D B-6](D-CC-PQ-29-slice-B-6-pedido-service-sp-wiring.md) |
+| Artículo unitario (slice C-1) | `ArticuloRepository` → `PedidosWebSpArticuloRepository` | **Migrado** — [D C-1](D-CC-PQ-29-slice-C-1-articulo-repository-sp.md) |
 | GEN | `PedidosWebGenCapabilitiesServiceProvider` | Mantener bindings del SDK; no duplicar |
 
 ## Decisión de implementación

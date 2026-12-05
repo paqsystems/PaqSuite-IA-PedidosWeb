@@ -136,6 +136,10 @@ final class PedidosWebSpCaller
             'pq_sp_pedidosweb_pedido_detalle_delete' => $this->sqlitePedidoDetalleDelete($params),
             'pq_sp_pedidosweb_pedido_nro_visible_next' => $this->sqlitePedidoNroVisibleNext(),
             'pq_sp_pedidosweb_presupuesto_cierre_insert' => $this->sqlitePresupuestoCierreInsert($params),
+            'pq_sp_pedidosweb_articulo_get' => $this->sqliteArticuloGet($params),
+            'pq_sp_pedidosweb_articulo_precio_lista_get' => $this->sqliteArticuloPrecioListaGet($params),
+            'pq_sp_pedidosweb_articulo_stock_get' => $this->sqliteArticuloStockGet($params),
+            'pq_sp_pedidosweb_articulo_descuento_cantidad_get' => $this->sqliteArticuloDescuentoCantidadGet($params),
             default => null,
         };
 
@@ -898,6 +902,113 @@ final class PedidosWebSpCaller
         $id = DB::table('pq_pedidosweb_presupuestos_cierres')->insertGetId($attributes);
 
         $row = DB::table('pq_pedidosweb_presupuestos_cierres')->where('id_cierre', $id)->first();
+
+        return $row !== null ? [$row] : [];
+    }
+
+    /**
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    private function sqliteArticuloGet(array $params): array
+    {
+        return $this->sqliteFindByCodigoTable('pq_pedidosweb_articulos', 'codigo', (string) ($params['codigo'] ?? ''));
+    }
+
+    /**
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    private function sqliteArticuloPrecioListaGet(array $params): array
+    {
+        if (! Schema::hasTable('pq_pedidosweb_listaprecios_articulos')) {
+            return [];
+        }
+
+        $codLista = (int) ($params['cod_lista'] ?? 0);
+        $cod = trim((string) ($params['cod_articulo'] ?? ''));
+        if ($cod === '' || $codLista <= 0) {
+            return [];
+        }
+
+        $row = DB::table('pq_pedidosweb_listaprecios_articulos')
+            ->where('cod_lista', $codLista)
+            ->where('cod_articulo', $cod)
+            ->first();
+
+        if ($row === null) {
+            $row = DB::table('pq_pedidosweb_listaprecios_articulos')
+                ->where('cod_lista', $codLista)
+                ->whereRaw("REPLACE(cod_articulo, ' ', '') = REPLACE(?, ' ', '')", [$cod])
+                ->first();
+        }
+
+        return $row !== null ? [$row] : [];
+    }
+
+    /**
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    private function sqliteArticuloStockGet(array $params): array
+    {
+        return $this->sqliteFindByCodigoTable(
+            'pq_pedidosweb_stock',
+            'cod_articulo',
+            (string) ($params['cod_articulo'] ?? ''),
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $params
+     * @return list<object>
+     */
+    private function sqliteArticuloDescuentoCantidadGet(array $params): array
+    {
+        if (! Schema::hasTable('pq_pedidosweb_descuentocantidad')) {
+            return [];
+        }
+
+        $cod = trim((string) ($params['cod_articulo'] ?? ''));
+        $cantidad = (float) ($params['cantidad'] ?? 0);
+        if ($cod === '') {
+            return [];
+        }
+
+        $base = DB::table('pq_pedidosweb_descuentocantidad')
+            ->where('cantidad', '<=', $cantidad)
+            ->orderByDesc('cantidad');
+
+        $row = (clone $base)->where('cod_articu', $cod)->first();
+        if ($row === null) {
+            $row = (clone $base)
+                ->whereRaw("REPLACE(cod_articu, ' ', '') = REPLACE(?, ' ', '')", [$cod])
+                ->first();
+        }
+
+        return $row !== null ? [$row] : [];
+    }
+
+    /**
+     * @return list<object>
+     */
+    private function sqliteFindByCodigoTable(string $table, string $column, string $codigo): array
+    {
+        if (! Schema::hasTable($table)) {
+            return [];
+        }
+
+        $codigo = trim($codigo);
+        if ($codigo === '') {
+            return [];
+        }
+
+        $row = DB::table($table)->where($column, $codigo)->first();
+        if ($row === null) {
+            $row = DB::table($table)
+                ->whereRaw("REPLACE({$column}, ' ', '') = REPLACE(?, ' ', '')", [$codigo])
+                ->first();
+        }
 
         return $row !== null ? [$row] : [];
     }
