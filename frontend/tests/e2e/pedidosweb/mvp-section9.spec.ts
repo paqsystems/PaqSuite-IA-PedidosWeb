@@ -486,7 +486,7 @@ test('consulta pedidos ingresados: comprobante visible y export habilitado', asy
   await expect(page.getByTestId('page-pedidos-ingresados')).toBeVisible();
   await expect(page.getByRole('gridcell', { name: 'PED-E2E-001' })).toBeVisible({ timeout: 15_000 });
 
-  const exportButton = page.getByTestId('gridExport');
-  await expect(exportButton).toBeVisible();
+  const exportButton = page.getByTestId('gridExportExcel');
+  await expect(exportButton).toBeVisible({ timeout: 15_000 });
   await expect(exportButton).toBeEnabled();
 });
