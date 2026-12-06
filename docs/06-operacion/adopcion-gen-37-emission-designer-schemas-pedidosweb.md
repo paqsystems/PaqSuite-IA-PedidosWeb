@@ -19,6 +19,6 @@ SoT Framework: `SPEC-001-37` · `docs/02-producto/37-catalogo-semantico-campos-d
 6. Smoke: diseñador → Field List muestra captions (`label` / i18n), no solo `name`.
 7. Tests: `php artisan test --filter=EmissionDesignerSchemaGen37Test`
 
-## CC PQ #19
+## CC PQ #19 / GEN-37
 
-Residual GEN-15; este bloque cubre solo contenido semántico GEN-37. Ver [SPEC-101-gen37-adopcion](../05-open-spec/updates/101-PedidosWeb/SPEC-101-gen37-adopcion-catalogo-semantico-emisiones.md).
+**Finalizado** PQ 06/12/2026 — Parte I [I-CC-PQ-19](../04-tareas/101-PedidosWeb/I-CC-PQ-19-cierre-formal.md). Contenido semántico GEN-37 unificado aquí (sin update abierto en `updates/`).

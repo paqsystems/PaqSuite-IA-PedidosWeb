@@ -7,8 +7,8 @@
 | **Épica** | 101 — PedidosWeb |
 | **Prioridad** | Must |
 | **Dependencias** | TR-SPEC-101-06 (visibilidad); SPEC-101-03 (repositories); contexto [SPEC-001-04](../../05-open-spec/001-Generaliddes/SPEC-001-04-configuracion-global.md) para `DiasVentasDetalladas` |
-| **Estado** | En Control Calidad |
-| **Última actualización** | 2026-09-21 (Parte I) |
+| **Estado** | **Finalizado** (incl. CC #19 — 06/12/2026) |
+| **Última actualización** | 2026-12-06 (Parte I CC #19) |
 
 **Origen:** HU-101-015, HU-101-016, HU-101-017, HU-101-018, HU-101-021, HU-101-022, HU-101-023, **HU-101-028**  
 **Referencia SPEC:** [SPEC-101-07-consultas-api](../../05-open-spec/101-PedidosWeb/SPEC-101-07-consultas-api.md)  
@@ -560,3 +560,14 @@ Campo `especial` en consulta detalle pedidos.
 | T3 | Tests unit/feature | `DetallePedidosConsultaServiceTest`, `PedidosWebEndpointsHappyPathTest` |
 
 Unificación delta CC PQ #17 (archivo `TR-SPEC-101-07-consultas-api-update.md` eliminado en Parte I 2026-09-21).
+
+## CC PQ #19 — Parte I 06/12/2026 (GEN-15 emisión API)
+
+| ID | Tarea | Evidencia |
+|----|-------|-----------|
+| T1 | Rutas `/api/v1/emissions/*`, orchestrator, dataset ports consultas | `routes/api.php`, servicios emisión host |
+| T2 | Field-schema / adapters alineados a SP consultas | `emission-designer-schemas/*.json` |
+| T3 | Feature piloto PDF | `PedidosWebEmissionPilotApiTest` |
+| T4 | OpenAPI envelopes jobs/preview | residual documentado en I-CC-PQ-19 |
+
+Unificación delta CC PQ #19 (`TR-SPEC-101-07-consultas-api-update` eliminado). HU: [HU-101-055](../../03-historias-usuario/101-PedidosWeb/HU-101-055-emision-reportes-informes.md). **Estado TR:** Finalizado (cierre PQ).

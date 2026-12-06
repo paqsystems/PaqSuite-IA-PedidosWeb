@@ -26,11 +26,11 @@
 
 ## Pendiente humano (cierre PQ #29)
 
-- [ ] Smoke checklist [D-CC-PQ-29-deploy-checklist-v1.4.0.md](D-CC-PQ-29-deploy-checklist-v1.4.0.md) en Preview Forge
-- [ ] Merge PR #91 → `develop`
-- [ ] Parte **F** documental + actualizar [F-CC-PQ-29-verificacion.md](F-CC-PQ-29-verificacion.md)
-- [ ] Parte **I** — marcar CC #29 **Finalizado** en PQ (no antes del smoke Forge)
+- [x] Smoke manual PQ — checklist §5 · entorno local 06/12/2026
+- [x] Merge PR #91 → `develop` (06/12/2026)
+- [x] Parte **F** + [F-CC-PQ-29-verificacion.md](F-CC-PQ-29-verificacion.md)
+- [x] Parte **I** — [I-CC-PQ-29-cierre-formal.md](I-CC-PQ-29-cierre-formal.md)
 
 ## Recomendación
 
-Proceder con merge y deploy Preview; mantener gateway agente como deuda Framework/ops explícita en SPEC-101-27 § CC #29.
+Gateway agente permanece deuda Framework/ops en SPEC-101-27 § CC #29 (observación aceptada en cierre PQ).

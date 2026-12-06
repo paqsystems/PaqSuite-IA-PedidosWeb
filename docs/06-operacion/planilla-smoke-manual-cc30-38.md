@@ -5,7 +5,8 @@
 | **Rama / deploy** | `v1.4.0` (o preview acordado) |
 | **SoT control** | [00-ControlCalidad-PQ.md](../00-ControlCalidad/00-ControlCalidad-PQ.md) |
 | **Registro resultado** | Marcar CA en PQ + comentario en Jira Epic del CC |
-| **Cierre batch smoke** | **04/12/2026** — todos los ítems smoke **OK** (entorno local, tenant `demo`) |
+| **Cierre batch smoke** | **04/12/2026** — ítems #30–#38 **OK** (local, tenant `demo`) |
+| **Reconfirmación PQ** | **06/12/2026** — validación manual global (#29 + #30–#38); sin bloqueantes |
 
 ## Pre-requisitos (una vez por entorno)
 
@@ -179,6 +180,7 @@ Ref: [SPEC-101-29](../05-open-spec/updates/101-PedidosWeb/SPEC-101-29-cc38-excel
 
 | CC | Smoke completado | PQ actualizado | Jira comentado |
 |----|------------------|----------------|----------------|
+| 29 | [x] 06/12/2026 | [x] | [ ] PIAPEDWEB-68 (mover a Finalizado manual si MCP no disponible) |
 | 37 | [x] 04/12/2026 | [x] | [x] PIAPEDWEB-75 |
 | 33 | [x] 04/12/2026 | [x] | [x] PIAPEDWEB-76 |
 | 34 | [x] 04/12/2026 | [x] | [x] PIAPEDWEB-71 |
@@ -195,4 +197,11 @@ Ref: [SPEC-101-29](../05-open-spec/updates/101-PedidosWeb/SPEC-101-29-cc38-excel
 Fecha: 04/12/2026
 Entorno URL: http://localhost:3010 (tenant demo)
 Bloqueante encontrado: ninguno — cierre smoke batch a pedido PQ
+```
+
+```text
+Fecha: 06/12/2026
+Entorno URL: http://localhost:3010 (tenant demo)
+Alcance: CC #29 (checklist deploy §5) + reconfirmación #30–#38
+Bloqueante: ninguno — Parte I PQ #29 y reconfirmación #30–#38 (ver I-CC-PQ-29-cierre-formal.md)
 ```

@@ -17,7 +17,7 @@
 
 **Evidencia funcional:** smokes batch OK 04/12/2026 — [planilla-smoke-manual-cc30-38.md](../../06-operacion/planilla-smoke-manual-cc30-38.md) §6–§8. Partes F/F1 por CC en `F-CC-PQ-31` … `F-CC-PQ-35`.
 
-**Control de Calidad:** CC **#31–#35** → **Finalizado** (Parte I 04/12/2026). Residual documental CC #19 (emisión desde consultas) y `SPEC-001-06-emision-update` (CC #19) siguen abiertos.
+**Control de Calidad:** CC **#31–#35** → **Finalizado** (Parte I 04/12/2026). CC **#19** (GEN-15/GEN-37) → **Finalizado** 06/12/2026 — [I-CC-PQ-19](I-CC-PQ-19-cierre-formal.md).
 
 **Jira:** sin transición de columna (acuerdo usuario); issues PIAPEDWEB-70…72 y derivados quedan comentables con puntero a este I.
 

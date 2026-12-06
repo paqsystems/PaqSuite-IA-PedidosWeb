@@ -32,11 +32,9 @@ Pantallas de consulta con `DataGridDx`, layouts, exportación **Excel**, accione
 - Columna **especial** (`especial`, string `""` o `"*"`, i18n `consultas.detalle.column.especial`) en **Detalle de Pedidos** — CC PQ #17; visible junto a columnas de artículo. Kardex mobile si aplica.
 - Export Excel (GEN-03); acciones ver/editar/eliminar según permisos (**eliminar** solo pedido 0)
 - Pivot: diseños `pq_pivots_config`, plantilla inicial, refresh, export Excel pivot (GEN-08) cuando flags activos
-- PDF: **fuera** — ver SPEC-001-06
+- **GEN-15 (CC #19):** acción **Emitir reporte** en toolbar (`data-testid="gridEmitReport"`, i18n `emission.*`); convive con Excel GEN-03 y pivot GEN-12; **solo web** v1 (sin emitir en kardex mobile hasta fase 2)
 
 ## Fuera de scope
-
-- PDF en MVP
 - Lógica API (101-07)
 - Pivot en consultas de **cabecera** (ingresados, pendientes, presupuestos)
 
@@ -46,7 +44,7 @@ Pantallas de consulta con `DataGridDx`, layouts, exportación **Excel**, accione
 
 ## HU relacionadas
 
-HU-101-015…018, HU-101-021…023, HU-101-028
+HU-101-015…018, HU-101-021…023, HU-101-028, [HU-101-055](../../03-historias-usuario/101-PedidosWeb/HU-101-055-emision-reportes-informes.md)
 
 ## Definición de listo
 
@@ -72,3 +70,4 @@ HU-101-015…018, HU-101-021…023, HU-101-028
 | 31/08/2026 | Parte I | Unificación `SPEC-101-11-consultas-ui-update`. Sin updates abiertos |
 | 21/09/2026 | Parte I · CC PQ #17 | Unificación `SPEC-101-11-consultas-ui-update`: columna `especial` en detalle pedidos |
 | 04/12/2026 | Parte I · CC PQ #30 | Unificación `SPEC-101-27-cc30-informes-sdk-update`: informes con GEN-11/12, layouts y export SDK; kardex mobile |
+| 06/12/2026 | Parte I · CC PQ #19 | Unificación `SPEC-101-11-consultas-ui-update` (emitir reporte GEN-15). Sin updates abiertos 101-11 |

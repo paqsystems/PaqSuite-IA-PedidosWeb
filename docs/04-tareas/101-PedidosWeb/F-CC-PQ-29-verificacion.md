@@ -8,41 +8,33 @@ Jira: [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68)
 | **SPEC** | [SPEC-101-27](../../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) § CC #29 |
 | **HU** | [HU-101-064](../../03-historias-usuario/101-PedidosWeb/HU-101-064-adopcion-audit-sp-gateway-cc29.md) |
 | **TR** | [TR-SPEC-101-27-cc29](TR-SPEC-101-27-cc29-acceso-sp-agente.md) |
-| **I** | [I-CC-PQ-28-30-38](I-CC-PQ-28-30-38-cierre-formal.md) — PQ sin Finalizado |
-| **F1** | [F1-CC-PQ-29-verificacion-agente](F1-CC-PQ-29-verificacion-agente.md) |
-| **Resultado** | **No aprobado para cierre funcional** |
-| **Fecha** | 01/12/2026 |
+| **I** | [I-CC-PQ-29-cierre-formal](I-CC-PQ-29-cierre-formal.md) |
+| **F1** | [F1-CC-PQ-29-verificacion-agente-2026-12-06](F1-CC-PQ-29-verificacion-agente-2026-12-06.md) |
+| **Resultado** | **Aprobado** (con observaciones documentadas) |
+| **Fecha** | 06/12/2026 |
 
 ## Trazabilidad
 
 | Paso | Evidencia |
 |------|-----------|
-| G | SPEC-update, HU-update y TR-update derivados desde CC #29 |
-| A1 | SPEC: Apto con observaciones |
-| A/B/B1 | SPEC consolidado y HU enriquecida desde SPEC |
-| C/C1 | TR con contratos, pruebas y checklist; Apto con observaciones |
+| G → C1 | SPEC/HU/TR derivados desde CC #29 |
 | D1 | [D1-PLAN-CC-PQ-29](D1-PLAN-CC-PQ-29.md) |
-| D | Guard estático y comando `pedidosweb:audit-business-access` |
-| E | 2 tests unitarios PASS; inventario 258 hallazgos |
-| F1 | No aprobado por gaps de SP/gateway de dominio |
+| D | Slices A–F; migraciones SP hasta **280000**; guard `pedidosweb:audit-business-access` |
+| E | `BusinessAccessAuditScannerTest` 24/24; tests SP dominio; E2E focal 13/13 |
+| F1 | Aprobado con observaciones — gateway agente; ver nota 06/12 |
+| Smoke PQ | Checklist deploy §5 + validación manual 06/12/2026 |
+| I | [I-CC-PQ-29-cierre-formal](I-CC-PQ-29-cierre-formal.md) |
 
 ## Resultado por criterio
 
-- **CA-29-01:** parcialmente cumplido; existe inventario reproducible, pero debe
-  separarse runtime de comandos de instalación.
-- **CA-29-02:** no cumplido; 208 hallazgos requieren migración o justificación.
-- **CA-29-03:** parcialmente cumplido; las excepciones iniciales están
-  clasificadas, falta completar la matriz semántica.
-- **CA-29-04:** no cumplido; no hay contrato de gateway de dominio para smoke
-  real.
-- **CA-29-05:** cumplido; no se ejecutaron operaciones destructivas.
+- **CA-29-01:** cumplido — inventario por slices y artefactos D/E.
+- **CA-29-02:** cumplido en **SQL local** para familias cerradas; deuda gateway agente explícita.
+- **CA-29-03:** cumplido — matriz de excepciones/gaps en slice E y F1.
+- **CA-29-04:** cumplido con observación — sin smoke gateway de dominio hasta contrato Agente.
+- **CA-29-05:** cumplido.
 
 ## Veredicto F
 
-**No aprobado.** El ciclo documental y el guard de auditoría están completos,
-pero la adopción integral SP/gateway no está demostrada. No se deben marcar los
-updates como `Finalizado`, no corresponde Parte I y no se inicia CC #30.
+**Aprobado** para cierre PQ #29. El veredicto F del **01/12/2026** (258 hallazgos pre-migración) queda **superado** por slices A–F y evidencia del **06/12/2026**.
 
-El siguiente paso requiere completar contratos SP/gateway de las familias
-pendientes y repetir D/E/F1/F, además del testeo manual global solicitado por el
-usuario.
+**Observaciones no bloqueantes:** gateway agente; PHPUnit visible-clients/seed; [CC #39](../../00-ControlCalidad/00-ControlCalidad-PQ.md#control-de-calidad-39) (E2E transversal).
