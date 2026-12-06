@@ -57,7 +57,7 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 32 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Smart Capture de carga de pedidos debe usar el SDK · [CC #32](#control-de-calidad-32) |
 | 31 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Carga de pedidos: grillas deben usar el SDK · [CC #31](#control-de-calidad-31) |
 | 30 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Informes: grillas, pivots, plantillas y Excel deben usar el SDK · [CC #30](#control-de-calidad-30) |
-| 29 | 01/12/2026 | **Pendiente** (I documental 04/12/2026; F1 no aprobado) | Auditoría SP/gateway · [CC #29](#control-de-calidad-29) |
+| 29 | 01/12/2026 | **Pendiente** (slices A–F en `v1.4.0`; F1 06/12 con observaciones) | Auditoría SP/gateway · [CC #29](#control-de-calidad-29) · [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68) |
 | 28 | 30/11/2026 | **Finalizado** (Parte I 04/12/2026) | Shell menú/pie SDK · [CC #28](#control-de-calidad-28) |
 | 27 | 29/11/2026 | **Pendiente** | Auth Preview 2026: tenant `DEV` no llega en `X-Paq-Cliente`, visibilidad de contraseña y revisión del flujo **Olvidé la contraseña** · [CC #27](#control-de-calidad-27) |
 | 26 | 20/11/2026 | **Pendiente** | GEN-13 backup **Fallida**: falta SP `dbo.pq_sp_admin_empresa_get` al resolver empresa/BD (`@id = 1`) — desplegar `pq_sp_admin_empresas_core` vía GEN-34 / ops Forge · [CC #26](#control-de-calidad-26) |
