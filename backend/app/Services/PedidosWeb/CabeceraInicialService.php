@@ -4,21 +4,18 @@ namespace App\Services\PedidosWeb;
 
 use App\Exceptions\PedidosWebBusinessException;
 use App\Models\PqPedidoswebCliente;
-use App\Models\PqPedidoswebClienteDireccionEntrega;
-use App\Models\PqPedidoswebCondicionVenta;
-use App\Models\PqPedidoswebListaPrecios;
-use App\Models\PqPedidoswebPerfil;
-use App\Models\PqPedidoswebTransporte;
 use App\Models\User;
+use App\Repositories\Sp\PedidosWebSpCabeceraInicialRepository;
+use App\Repositories\Sp\PedidosWebSpCargaCatalogoRepository;
 use App\Services\Visibility\PedidosWebVisibilityGuard;
 use App\Support\LeyendaCabeceraLimits;
-use App\Support\SqlSchemaPresence;
-
 final class CabeceraInicialService
 {
     public function __construct(
         private readonly PedidosWebVisibilityGuard $visibilityGuard,
         private readonly PedidosWebParameterService $parameterService,
+        private readonly PedidosWebSpCargaCatalogoRepository $cargaCatalogoRepository,
+        private readonly PedidosWebSpCabeceraInicialRepository $cabeceraInicialRepository,
     ) {}
 
     /**
@@ -28,51 +25,67 @@ final class CabeceraInicialService
     {
         $this->visibilityGuard->ensureCodClienteVisible($user, $codCliente);
 
-        $cliente = PqPedidoswebCliente::query()
-            ->with(['vendedor', 'direccionesEntrega'])
-            ->where('cod_client', $codCliente)
-            ->first();
+        $clienteRow = $this->cabeceraInicialRepository->getClienteForCabeceraInicial($codCliente);
 
-        if ($cliente === null) {
+        if ($clienteRow === null) {
             throw new PedidosWebBusinessException(4000, 'business.clienteNotFound', 404);
         }
 
-        $listaPrecios = $this->resolveListaPrecios($cliente);
-        $direccionHabitual = $this->resolveDireccionHabitual($cliente);
+        $listaCod = $clienteRow['lista_cod_lista'] ?? null;
+        if ($listaCod === null || (int) $listaCod <= 0) {
+            throw new PedidosWebBusinessException(2000, 'business.listaPreciosNoConfigurada', 422);
+        }
+
+        $clienteLeyendas = (object) [
+            'leyenda_1' => $clienteRow['leyenda_1'] ?? null,
+            'leyenda_2' => $clienteRow['leyenda_2'] ?? null,
+            'leyenda_3' => $clienteRow['leyenda_3'] ?? null,
+            'leyenda_4' => $clienteRow['leyenda_4'] ?? null,
+            'leyenda_5' => $clienteRow['leyenda_5'] ?? null,
+        ];
+
         $catalogos = $this->buildCatalogos($codCliente);
         $codPerfil = $this->resolveCodPerfilInicial(
             $this->parameterService->getCodPerfilPedidos(),
             $catalogos['perfiles'] ?? [],
         );
 
+        $idDe = $clienteRow['id_de_habitual'];
+        if ($idDe !== null && (int) $idDe <= 0) {
+            $idDe = null;
+        }
+
         return [
             'cabecera' => [
-                'cod_cliente' => (string) $cliente->cod_client,
-                'razon_soci' => $this->resolveRazonSocial($cliente),
-                'cod_vended' => $cliente->cod_vended,
-                'vendedor_nombre' => (string) ($cliente->vendedor?->nombre ?? ''),
-                'cod_condvta' => (int) ($cliente->cod_condvta ?? 0),
-                'cod_transpor' => $cliente->cod_transpor,
-                'id_de' => $direccionHabitual['id_de'],
-                'direccion_entrega' => $direccionHabitual['direccion'],
-                'expreso' => $cliente->expreso,
-                'expreso_dire' => $cliente->expreso_dire,
-                'nivel' => (int) ($cliente->nivel ?? 0),
-                'lista_precios' => (int) $listaPrecios->cod_lista,
-                'lista_precios_descripcion' => (string) $listaPrecios->descripcion,
-                'moneda' => (int) $listaPrecios->moneda,
-                'incluye_iva' => (bool) $listaPrecios->incluye_iva,
-                'bonif_1' => (float) ($cliente->bonificacion ?? 0),
+                'cod_cliente' => (string) $clienteRow['cod_client'],
+                'razon_soci' => $this->resolveRazonSocialFromParts(
+                    (string) $clienteRow['razon_soci'],
+                    (string) $clienteRow['nombre'],
+                ),
+                'cod_vended' => $clienteRow['cod_vended'],
+                'vendedor_nombre' => (string) $clienteRow['vendedor_nombre'],
+                'cod_condvta' => (int) $clienteRow['cod_condvta'],
+                'cod_transpor' => $clienteRow['cod_transpor'],
+                'id_de' => $idDe,
+                'direccion_entrega' => (string) $clienteRow['direccion_habitual'],
+                'expreso' => $clienteRow['expreso'],
+                'expreso_dire' => $clienteRow['expreso_dire'],
+                'nivel' => (int) $clienteRow['nivel'],
+                'lista_precios' => (int) $listaCod,
+                'lista_precios_descripcion' => (string) $clienteRow['lista_descripcion'],
+                'moneda' => (int) $clienteRow['lista_moneda'],
+                'incluye_iva' => (bool) $clienteRow['lista_incluye_iva'],
+                'bonif_1' => (float) $clienteRow['bonificacion'],
                 'bonif_2' => 0.0,
                 'bonif_3' => 0.0,
                 'descuento' => 0.0,
                 'observaciones' => '',
                 'cod_perfil' => $codPerfil,
-                'leyenda_1' => $this->resolveLeyendaCliente($cliente, 1),
-                'leyenda_2' => $this->resolveLeyendaCliente($cliente, 2),
-                'leyenda_3' => $this->resolveLeyendaCliente($cliente, 3),
-                'leyenda_4' => $this->resolveLeyendaCliente($cliente, 4),
-                'leyenda_5' => $this->resolveLeyendaCliente($cliente, 5),
+                'leyenda_1' => $this->resolveLeyendaCliente($clienteLeyendas, 1),
+                'leyenda_2' => $this->resolveLeyendaCliente($clienteLeyendas, 2),
+                'leyenda_3' => $this->resolveLeyendaCliente($clienteLeyendas, 3),
+                'leyenda_4' => $this->resolveLeyendaCliente($clienteLeyendas, 4),
+                'leyenda_5' => $this->resolveLeyendaCliente($clienteLeyendas, 5),
                 'fecha_entrega' => null,
             ],
             'catalogos' => $catalogos,
@@ -127,19 +140,7 @@ final class CabeceraInicialService
      */
     public function listPerfiles(): array
     {
-        if (! SqlSchemaPresence::hasTable('pq_pedidosweb_perfil')) {
-            return [];
-        }
-
-        return PqPedidoswebPerfil::query()
-            ->orderBy('descripcion')
-            ->get()
-            ->map(static fn ($row): array => [
-                'cod_perfil' => (string) $row->cod_perfil,
-                'descripcion' => (string) $row->descripcion,
-            ])
-            ->values()
-            ->all();
+        return $this->cargaCatalogoRepository->listPerfiles();
     }
 
     /**
@@ -147,19 +148,7 @@ final class CabeceraInicialService
      */
     public function listCondicionesVenta(): array
     {
-        if (! SqlSchemaPresence::hasTable('pq_pedidosweb_condventa')) {
-            return [];
-        }
-
-        return PqPedidoswebCondicionVenta::query()
-            ->orderBy('descripcion')
-            ->get()
-            ->map(static fn ($row): array => [
-                'codigo' => (int) $row->codigo,
-                'descripcion' => (string) $row->descripcion,
-            ])
-            ->values()
-            ->all();
+        return $this->cargaCatalogoRepository->listCondicionesVenta();
     }
 
     /**
@@ -167,19 +156,7 @@ final class CabeceraInicialService
      */
     public function listTransportes(): array
     {
-        if (! SqlSchemaPresence::hasTable('pq_pedidosweb_transportes')) {
-            return [];
-        }
-
-        return PqPedidoswebTransporte::query()
-            ->orderBy('descripcion')
-            ->get()
-            ->map(static fn ($row): array => [
-                'codigo' => (string) $row->codigo,
-                'descripcion' => (string) $row->descripcion,
-            ])
-            ->values()
-            ->all();
+        return $this->cargaCatalogoRepository->listTransportes();
     }
 
     /**
@@ -187,21 +164,7 @@ final class CabeceraInicialService
      */
     public function listListasPrecios(): array
     {
-        if (! SqlSchemaPresence::hasTable('pq_pedidosweb_listaprecios')) {
-            return [];
-        }
-
-        return PqPedidoswebListaPrecios::query()
-            ->orderBy('descripcion')
-            ->get()
-            ->map(static fn ($row): array => [
-                'cod_lista' => (int) $row->cod_lista,
-                'descripcion' => (string) $row->descripcion,
-                'moneda' => (int) $row->moneda,
-                'incluye_iva' => (bool) $row->incluye_iva,
-            ])
-            ->values()
-            ->all();
+        return $this->cargaCatalogoRepository->listListasPrecios();
     }
 
     /**
@@ -209,23 +172,7 @@ final class CabeceraInicialService
      */
     public function listDireccionesEntrega(string $codCliente): array
     {
-        if (! SqlSchemaPresence::hasTable('pq_pedidosweb_clientesde')) {
-            return [];
-        }
-
-        return PqPedidoswebClienteDireccionEntrega::query()
-            ->where('cod_client', $codCliente)
-            ->orderByDesc('habitual')
-            ->orderBy('direccion')
-            ->get()
-            ->map(static fn ($row): array => [
-                'id_de' => (int) $row->id_de,
-                'direccion' => trim((string) $row->direccion),
-                'localidad' => (string) ($row->localidad ?? ''),
-                'habitual' => PqPedidoswebClienteDireccionEntrega::isHabitualFlag($row->habitual),
-            ])
-            ->values()
-            ->all();
+        return $this->cargaCatalogoRepository->listDireccionesEntrega($codCliente);
     }
 
     /**
@@ -242,30 +189,7 @@ final class CabeceraInicialService
         ];
     }
 
-    private function resolveListaPrecios(PqPedidoswebCliente $cliente): PqPedidoswebListaPrecios
-    {
-        $codLista = (int) ($cliente->lista_precios ?? 0);
-
-        if ($codLista > 0) {
-            $lista = PqPedidoswebListaPrecios::query()->find($codLista);
-            if ($lista !== null) {
-                return $lista;
-            }
-        }
-
-        $lista = PqPedidoswebListaPrecios::query()->orderBy('cod_lista')->first();
-
-        if ($lista === null) {
-            throw new PedidosWebBusinessException(2000, 'business.listaPreciosNoConfigurada', 422);
-        }
-
-        return $lista;
-    }
-
-    /**
-     * @return array{id_de: int|null, direccion: string}
-     */
-    private function resolveLeyendaCliente(PqPedidoswebCliente $cliente, int $numero): ?string
+    private function resolveLeyendaCliente(object $cliente, int $numero): ?string
     {
         if (! $this->parameterService->getClienteLeyendaInicializa($numero)) {
             return null;
@@ -299,30 +223,19 @@ final class CabeceraInicialService
 
     private function resolveRazonSocial(PqPedidoswebCliente $cliente): string
     {
-        $razon = trim((string) ($cliente->razon_soci ?? ''));
+        return $this->resolveRazonSocialFromParts(
+            (string) ($cliente->razon_soci ?? ''),
+            (string) ($cliente->nombre ?? ''),
+        );
+    }
+
+    private function resolveRazonSocialFromParts(string $razonSoci, string $nombre): string
+    {
+        $razon = trim($razonSoci);
         if ($razon !== '') {
             return $razon;
         }
 
-        return trim((string) ($cliente->nombre ?? ''));
-    }
-
-    /**
-     * @return array{id_de: int|null, direccion: string}
-     */
-    private function resolveDireccionHabitual(PqPedidoswebCliente $cliente): array
-    {
-        $direccion = $cliente->direccionesEntrega
-            ->sortByDesc(static fn ($row) => PqPedidoswebClienteDireccionEntrega::isHabitualFlag($row->habitual) ? 1 : 0)
-            ->first();
-
-        if ($direccion === null) {
-            return ['id_de' => null, 'direccion' => ''];
-        }
-
-        return [
-            'id_de' => (int) $direccion->id_de,
-            'direccion' => trim((string) $direccion->direccion),
-        ];
+        return trim($nombre);
     }
 }

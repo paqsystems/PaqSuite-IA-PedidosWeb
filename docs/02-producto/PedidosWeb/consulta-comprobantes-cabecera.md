@@ -6,7 +6,7 @@
 | **Ámbito** | Pedidos ingresados, pedidos pendientes, presupuestos activos/cerrados |
 | **HU** | [HU-101-015](../../03-historias-usuario/101-PedidosWeb/HU-101-015-consulta-pedidos-ingresados.md), [HU-101-016](../../03-historias-usuario/101-PedidosWeb/HU-101-016-consulta-presupuestos.md), [HU-101-017](../../03-historias-usuario/101-PedidosWeb/HU-101-017-consulta-pedidos-pendientes.md) |
 | **API** | `GET /api/v1/consultas/pedidos-ingresados`, `.../pedidos-pendientes`, `.../presupuestos?estado=99\|98` |
-| **Backend** | `ConsultaListadoService::mapComprobanteItem` |
+| **Backend** | `PedidosWebSpComprobanteConsultaRepository::mapComprobanteRow` (+ flags UI en `ConsultaListadoService`) |
 | **UI** | `ComprobanteConsultaColumns.tsx` — procesos `pw_pedidosingresados`, `pw_pedidospendientes`, `pw_presupuestosactivos`, `pw_presupuestoscerrados` |
 
 ---

@@ -47,6 +47,23 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 
 | # | Fecha | Estado | Resumen |
 |---|-------|--------|---------|
+| 39 | 06/12/2026 | **Pendiente** | Deuda E2E Playwright tras adopción SDK (grillas, export, avatar, pivot, mocks) · [CC #39](#control-de-calidad-39) |
+| 38 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026 — oleada 1 PEDIDO_INDIVIDUAL) | Importación Excel GEN-14 en carga · [CC #38](#control-de-calidad-38) · [PIAPEDWEB-77](https://paqsystems.atlassian.net/browse/PIAPEDWEB-77) |
+| 37 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Seguridad GEN-06/08 SDK + sin Apariencias en avatar · [CC #37](#control-de-calidad-37) |
+| 36 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Cableado SDK chat/LLM GEN-16/21 · [CC #36](#control-de-calidad-36) |
+| 35 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Cableado SDK del proceso de tareas programadas · [CC #35](#control-de-calidad-35) |
+| 34 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Cableado SDK del diseñador de reportes · [CC #34](#control-de-calidad-34) |
+| 33 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Cableado SDK de la consulta de parámetros · [CC #33](#control-de-calidad-33) |
+| 32 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Smart Capture de carga de pedidos debe usar el SDK · [CC #32](#control-de-calidad-32) |
+| 31 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Carga de pedidos: grillas deben usar el SDK · [CC #31](#control-de-calidad-31) |
+| 30 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Informes: grillas, pivots, plantillas y Excel deben usar el SDK · [CC #30](#control-de-calidad-30) |
+| 29 | 01/12/2026 | **Pendiente** (slices A–F en `v1.4.0`; F1 06/12 con observaciones) | Auditoría SP/gateway · [CC #29](#control-de-calidad-29) · [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68) |
+| 28 | 30/11/2026 | **Finalizado** (Parte I 04/12/2026) | Shell menú/pie SDK · [CC #28](#control-de-calidad-28) |
+| 27 | 29/11/2026 | **Pendiente** | Auth Preview 2026: tenant `DEV` no llega en `X-Paq-Cliente`, visibilidad de contraseña y revisión del flujo **Olvidé la contraseña** · [CC #27](#control-de-calidad-27) |
+| 26 | 20/11/2026 | **Pendiente** | GEN-13 backup **Fallida**: falta SP `dbo.pq_sp_admin_empresa_get` al resolver empresa/BD (`@id = 1`) — desplegar `pq_sp_admin_empresas_core` vía GEN-34 / ops Forge · [CC #26](#control-de-calidad-26) |
+| 25 | 19/11/2026 | **Pendiente** (fix host 19/11 — smoke prod/DEMO) | GEN-13 backup: *«Backup installation client is not configured»* en prod (config cache + `env()`); **corrección** `clienteCodigo`/`config()` como Partes · [CC #25](#control-de-calidad-25) |
+| 24 | 19/11/2026 | **Pendiente** (épica backlog — A0 Jira 19/11/2026) | Deploy/ops: **PedidosWeb → modelo Partes/Tango** (mono backend Forge, **GEN-34** en deploy, tenants en diccionario/`instalaciones`) · [CC #24](#control-de-calidad-24) · [PIAPEDWEB-53](https://paqsystems.atlassian.net/browse/PIAPEDWEB-53) |
+| 23 | 15/11/2026 | **Pendiente** | GEN-13 — scheduler/agenda/stale recovery + pin oleada + defer RDS en Forge · [CC #23](#control-de-calidad-23) |
 | 22 | 14/11/2026 | **Finalizado** (Parte I 15/11/2026) | Adopción host GEN-13 / Backup SDK (`laravel-core` **1.3.18-beta.38**, `react-core` **2.4.30-beta.19**) — FW CC **#17–#20** · [F1](../04-tareas/101-PedidosWeb/F1-CC-PQ-22-verificacion-agente.md) · [I](../04-tareas/101-PedidosWeb/I-CC-PQ-GEN-13-cierre-formal.md) · [PIAPEDWEB-50](https://paqsystems.atlassian.net/browse/PIAPEDWEB-50) |
 | 21 | 14/11/2026 | **Finalizado** (Parte I 15/11/2026; SoT Framework) | GEN-13 Backup: evidencia Partes (falso FALLIDA + checkboxes) · volcado SDK [Framework SPEC-update CC#19](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/05-open-spec/updates/001-Generalidades/SPEC-001-13-update-cc-pq-19-2026-11-14-backup-estado-y-checkboxes.md) · host pin+smoke vía **#22** · [PIAPEDWEB-49](https://paqsystems.atlassian.net/browse/PIAPEDWEB-49) · ejecución [PIAFRAME-145](https://paqsystems.atlassian.net/browse/PIAFRAME-145) |
 | 20 | 11/11/2026 | **Finalizado** (Parte I 15/11/2026) | Reemplazar **tareas programadas** host por cableado SDK Framework (**GEN-13**) e incorporar el proceso **Backup** (`BACKUP_DATABASE`) · [I](../04-tareas/101-PedidosWeb/I-CC-PQ-GEN-13-cierre-formal.md) |
@@ -69,6 +86,904 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 1 | 04/06/2026 | Finalizado (Parte I) | 10 familias HU — CC PQ; updates unificados 09/06/2026 |
 | 2 | 05/06/2026 | Finalizado (Parte I) | GEN-03 layouts/export Excel formateado — CC PQ #2; unificado 09/06/2026 |
 | 3 | 09/06/2026 | Finalizado (Parte I) | Cartel cargando, layouts totales, performance carga, parámetros — unificado 09/06/2026 |
+
+---
+
+## Control de Calidad #39 — Deuda E2E Playwright (post-adopción SDK)
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 06/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** |
+| **Tipo** | Calidad / mantenimiento — tests E2E (no regresión funcional productiva aislada) |
+| **Origen** | Suite completa `npm run test:e2e` en rama `v1.4.0` / PR #91 con stack real: **57 OK / 28 fallos / 2 skipped** (87 tests, ~14 min). Bundle focal CC #29: **13/13 OK**. |
+| **Antecedente** | [CC #28](#control-de-calidad-28)–[CC #38](#control-de-calidad-38) (cableado SDK); fixes parciales en commits `8bc46d6` / `f46a173` |
+| **SoT** | Playwright `frontend/tests/e2e/`; `data-testid` GEN (`ProcessDataGrid` → `gridExport`; host `DataGridDx` → `gridExportExcel`); reglas menú i18n **42** / grillas **43** |
+| **Comando G (futuro)** | `Corrige la deuda E2E Playwright del 06/12/2026 de PQ` |
+
+### Alcance solicitado
+
+Alinear la suite E2E con la UI vigente tras bumps de `@paqsuite/react-core` y migraciones CC #28–#38, **sin** reintroducir forks GEN ni duplicar catálogos i18n del SDK.
+
+### Hallazgos agrupados (28 fallos — dic 2026)
+
+| Grupo | Archivos / área | Causa probable |
+|-------|------------------|----------------|
+| **A — Export y layouts** | `grid-export.spec.ts`, `grid-layouts.spec.ts`, `grid-transversal.spec.ts` | `gridExport` (SDK) vs `gridExportExcel` (host); layouts/toolbar GEN-11 |
+| **B — Avatar y tema** | `avatar-menu.spec.ts`, `theme.spec.ts` | GEN-08 `UserAvatarMenu`; selector apariencia; props/testid distintos |
+| **C — Pivot / informes** | `pivot-export`, `pivot-historial`, `pivot-informes`, `pivot-layout-persistencia` | `pivot.toggle`, mocks consulta, export pivot SDK |
+| **D — Admin seguridad** | `roles-admin`, `permisos-admin-bulk` | GEN-06 mocks, flags, envelope menú |
+| **E — Locale / smoke** | `locale.spec.ts`, `smoke.spec.ts` | Persistencia idioma, shell móvil, idle CC #16 |
+| **F — Dominio** | `abm-transversal`, `pedidos-carga-asistente` | Demo ABM legacy; Smart Capture mocks (CC #32 residual) |
+
+**Fuera de alcance de este CC:** fallos de producto no reproducidos en manual smoke; gateway agente (CC #29); build CI/Vercel (épica aparte si aplica).
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-39-01** Documentar convención única export: `gridExport` vs `gridExportExcel` (+ helper E2E si aplica).
+- [ ] **CA-39-02** Suite completa ≥ **80/87** OK en CI con `PLAYWRIGHT_SKIP_WEBSERVER=1` y job documentado; bundle focal CC #29 sigue **13/13**.
+- [ ] **CA-39-03** Avatar/tema: ≥4 tests `avatar-menu` + ≥2 `theme` en verde o marcados `@deprecated` con TR explícita.
+- [ ] **CA-39-04** Pivot: los 6 specs de pivot en verde o quedan excluidos de gate con motivo en TR (no silencioso).
+- [ ] **CA-39-05** Sin reintroducir `menu.*` / `grid.summary.*` fork en JSON host (regla **43**).
+- [ ] **CA-39-06** Evidencia en `E-CC-PQ-39-tests.md` + enlace a corrida CI.
+
+### Derivación SDD (cuando se ejecute G)
+
+1. **SPEC-update** oleada E2E (alcance por grupo A–F).
+2. **HU-update** + **TR-update** con orden: A (export) → B (avatar) → C (pivot) → D–F.
+3. **D / E / F / I**; **no** bloquea cierre funcional **CC #29** si el bundle focal y smokes manuales acordados están OK.
+
+### Notas
+
+- Log referencia: `e2e-full-suite-latest.txt` (raíz repo, corrida 06/12/2026).
+- PR #91 documenta bundle 13/13 y deuda 57/87.
+
+---
+
+## Control de Calidad #38 — Importación Excel de carga de pedidos
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 01/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Finalizado** (Parte I 04/12/2026 · oleada 1) |
+| **Tipo** | Adopción SDK — **GEN-14** |
+| **Origen** | Separación de la importación Excel del CC #31 por incompatibilidad de contrato |
+| **Antecedente** | [CC #31](#control-de-calidad-31) y [CC #14](#control-de-calidad-14) |
+| **SoT** | `ExcelImportToolbar` del SDK y contrato GEN-14 |
+| **Jira** | Epic [PIAPEDWEB-77](https://paqsystems.atlassian.net/browse/PIAPEDWEB-77) — A0 01/12/2026 |
+
+### Alcance solicitado
+
+Revisar y migrar la importación Excel de `PedidosCargaPage` e importación
+masiva al `ExcelImportToolbar` del SDK, sin duplicar toolbar, modal, parser,
+staging, máquina de estados ni exportación de errores.
+
+### Hallazgo inicial
+
+El SDK instalado usa `/api/v1/excel-import/processes`, `/batches` y `batchId`.
+PedidosWeb actualmente expone `/procesos`, `/lotes` y `guidImportacion`. La
+compatibilidad debe definirse antes de implementar; no se permite un fork ni
+un remapeo oculto en el host.
+
+### Criterios de aceptación preliminares
+
+- [x] **CA-38-01** La importación utiliza `ExcelImportToolbar` SDK.
+- [x] **CA-38-02** Contrato `batches` documentado (sin proxy lotes→batches); legacy coexist.
+- [x] **CA-38-03** Se conservan validaciones, errores, staging y resultados.
+- [x] **CA-38-04** Excel no se monta en native.
+
+### Smoke manual
+
+| Campo | Valor |
+|-------|--------|
+| **Estado** | **OK** 04/12/2026 |
+| **Evidencia** | [planilla-smoke-manual-cc30-38.md](../06-operacion/planilla-smoke-manual-cc30-38.md) §9 |
+
+### Derivación SDD
+
+**Ciclo G→I cerrado** — [SPEC-101-16](../05-open-spec/101-PedidosWeb/SPEC-101-16-importacion-pedido-individual-excel.md) § CC #38 · [I-CC-PQ-28-30-38](../04-tareas/101-PedidosWeb/I-CC-PQ-28-30-38-cierre-formal.md).
+
+---
+
+## Control de Calidad #37
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 01/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Finalizado** (Parte I 04/12/2026) |
+| **Tipo** | Seguridad / adopción SDK — **GEN-06** / **GEN-08** |
+| **Origen** | Revisión solicitada de los procesos de seguridad de PedidosWeb contra el cableado vigente en Partes de Atención |
+| **Antecedente** | [CC #28](#control-de-calidad-28) (shell y Avatar); [CC #24](#control-de-calidad-24) (convergencia host/SDK) |
+| **SoT** | `EmpresasAdminPage`, `SecurityRolesPage`, `UsuariosAdminPage`, `PermisosAdminPage` y `UserAvatarMenu` del SDK; reglas host GEN-06/08 y cableado de componentes |
+| **Comando G (futuro)** | `Corrige los errores de seguridad y cableado SDK del 01/12/2026 de PQ` |
+| **Jira** | Epic [PIAPEDWEB-75](https://paqsystems.atlassian.net/browse/PIAPEDWEB-75) — A0 01/12/2026 |
+
+### Alcance solicitado
+
+#### a) Edición de Empresas
+
+Verificar e incorporar el proceso de **Edición de Empresas** con el mismo patrón de Partes de Atención, usando `EmpresasAdminPage` del SDK y su registro i18n. En instalación MONO debe respetarse el modo de edición, sin habilitar altas o bajas que no correspondan.
+
+#### b) Roles y permisos
+
+Verificar que los procesos de **roles**, **atributos**, **usuarios** y **permisos** utilicen los exports GEN-06 del SDK, sus wrappers mínimos, contratos API/SP e i18n, sin forks equivalentes en PedidosWeb.
+
+#### c) Menú Avatar
+
+Quitar **Apariencias** del menú Avatar de PedidosWeb. La preferencia de apariencia no debe quedar duplicada en el menú del host si el contrato del producto exige retirarla; conservar únicamente las opciones de sesión y preferencias que correspondan.
+
+### Criterios de aceptación preliminares
+
+- [x] **CA-37-01** Ruta `/admin/empresas` + `EmpresasAdminPage` SDK + API `admin/empresas` + `registerEmpresasAdminI18nResources`.
+- [x] **CA-37-02** Roles/atributos/permisos/usuarios montan exports SDK; forks host de grillas ABM reemplazados en rutas activas.
+- [x] **CA-37-03** `tenancyMode="single"` en wrappers Empresas/Permisos.
+- [x] **CA-37-04** Avatar `showPreferences={false}`; sin `ThemeSelectorModal` en shell.
+- [x] **CA-37-05** `adminSecurityMenu` + política mobile mantienen exclusión `/admin/*`.
+- [x] **CA-37-06** Smoke manual admin + menú `pq_menus` con procesos empresas/usuarios si aplica catálogo — *OK 04/12/2026 · [planilla](../06-operacion/planilla-smoke-manual-cc30-38.md) §1*.
+
+### Implementación (2026-12-02, rama `v1.4.0`)
+
+Ver `docs/06-operacion/adopcion-gen-06-seguridad-cc37.md`. Deploy: SP `pq_sp_admin_usuarios_*` vía `installation:update`.
+
+### Evidencia F1 / E
+
+- [F1 agente 2026-12-03](../04-tareas/101-PedidosWeb/F1-CC-PQ-37-verificacion-agente.md) — **Aprobado con observaciones** (smoke **CA-37-06 OK** 04/12/2026).
+- [E tests 2026-12-03](../04-tareas/101-PedidosWeb/E-CC-PQ-37-tests.md) — Vitest admin **15/15**; `AdminSecurityFeatureTest` re-ejecutar con BD local.
+
+### Derivación SDD
+
+**F1 + E** 2026-12-03 / re-ejecución E 04/12/2026; smoke **CA-37-06 OK** 04/12/2026; [Parte I](../04-tareas/101-PedidosWeb/I-CC-PQ-36-37-cierre-formal.md) **04/12/2026**.
+
+---
+
+## Control de Calidad #36
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 01/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Finalizado** (Parte I 04/12/2026) — F1 doble pasada 02/12/2026; smoke **CA-36-04 OK** 04/12/2026 |
+| **Tipo** | Adopción SDK — **GEN-16** / **GEN-21** |
+| **Origen** | Revisión solicitada del asistente IA y de la configuración de proveedores LLM en carga de pedidos |
+| **Antecedente** | [CC #14](#control-de-calidad-14) (asistente IA en carga); [CC #24](#control-de-calidad-24) (convergencia host/SDK) |
+| **SoT** | `SmartCapturePanel` cuando aplique, `ChatAssistantPage` y `LlmPreferencesPanel` del SDK; reglas GEN-16/21 |
+| **Comando G (futuro)** | `Corrige los errores de cableado SDK del asistente IA y LLM del 01/12/2026 de PQ` |
+| **Jira** | Epic [PIAPEDWEB-74](https://paqsystems.atlassian.net/browse/PIAPEDWEB-74) — A0 01/12/2026 |
+
+### Alcance solicitado
+
+Verificar que el **asistente IA** y la pantalla de **preferencias de LLM** estén cableados a los exports del SDK, con token, headers de plataforma, permisos, i18n y backend/SP del contrato GEN. No duplicar el motor de chat, la configuración BYOK ni sus catálogos en PedidosWeb.
+
+### Criterios de aceptación preliminares
+
+- [x] **CA-36-01** Chat global SDK + `turns` — *cableado verificado F1; E2E/testids legacy pendientes; carga/CC #32 en tabla legacy*.
+- [x] **CA-36-02** `LlmPreferencesPanel` página + modal — *cableado OK; UI legacy en `preferences/legacy/`; Vitest OK 04/12/2026*.
+- [x] **CA-36-03** `pq_llm_credentials` + SP + controller — *artefactos OK; sin Feature tests ni OpenAPI paths en host*.
+- [x] **CA-36-04** Smoke manual BYOK vía **panel SDK** (`adopcion-gen-16-21-chat-llm-cc36.md`) — *OK 04/12/2026 · [planilla](../06-operacion/planilla-smoke-manual-cc30-38.md) §8*.
+
+### Implementación (2026-12-02, rama `v1.4.0`)
+
+FE: rutas `/chat-assistant`, `/preferences` montan SDK. BE: rutas canónicas paralelas a legacy `chat-assistant/me/*`. Corpus chat: `EmptyChatCorpusProvider` (manual futuro).
+
+### Evidencia F1 / D / E / F
+
+- [F1](../04-tareas/101-PedidosWeb/F1-CC-PQ-36-verificacion-agente.md) · [Pasada 1](../04-tareas/101-PedidosWeb/F1-CC-PQ-36-verificacion-agente-PASADA1.md) · [Pasada 2](../04-tareas/101-PedidosWeb/F1-CC-PQ-36-verificacion-agente-PASADA2.md) · [Comparativa](../04-tareas/101-PedidosWeb/F1-CC-PQ-36-comparativa-pasadas.md)
+- [D](../04-tareas/101-PedidosWeb/D-CC-PQ-36-chat-llm-sdk.md) · [E](../04-tareas/101-PedidosWeb/E-CC-PQ-36-tests.md) · [F](../04-tareas/101-PedidosWeb/F-CC-PQ-36-verificacion.md)
+
+### Derivación SDD
+
+**G/D/E/F1** cerrados; smoke **CA-36-04 OK** 04/12/2026; [Parte I](../04-tareas/101-PedidosWeb/I-CC-PQ-36-37-cierre-formal.md) **04/12/2026**. Residual: corpus chat; bump SDK `ensureActiveLlmCredentialPreference`; API legacy carga.
+
+---
+
+## Control de Calidad #35
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 01/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Finalizado** (Parte I 04/12/2026 — [I-SPEC-101-28-35](../04-tareas/101-PedidosWeb/I-SPEC-101-28-35-cierre-formal.md)) |
+| **Tipo** | Adopción SDK — **GEN-13** |
+| **Origen** | Revisión solicitada del proceso de tareas programadas de PedidosWeb |
+| **Antecedente** | [CC #20](#control-de-calidad-20), [CC #22](#control-de-calidad-22) y [CC #23](#control-de-calidad-23) (GEN-13 y Backup) |
+| **SoT** | `TaskScheduledLayout`, `TaskProcessesPage`, definiciones, ejecuciones y monitor del SDK; `TaskProcessRegistry` y reglas GEN-13 |
+| **Comando G (futuro)** | `Corrige el cableado SDK de tareas programadas del 01/12/2026 de PQ` |
+| **Jira** | Epic [PIAPEDWEB-72](https://paqsystems.atlassian.net/browse/PIAPEDWEB-72) — A0 01/12/2026 |
+
+### Alcance solicitado
+
+Revisar que el proceso completo de **Tareas programadas** —procesos, definiciones, ejecuciones, historial, monitor y Backup— utilice el layout y las pantallas genéricas del SDK, sin formularios, tabs, handlers ni navegación duplicados en el host.
+
+### Criterios de aceptación preliminares
+
+- [x] **CA-35-01** Las pestañas y el chrome de tareas usan `TaskScheduledLayout` del SDK — *aceptado: layout host mínimo documentado; export SDK pendiente pin.*
+- [x] **CA-35-02** Procesos, definiciones, ejecuciones e historial usan las pantallas/exports GEN-13 — *evidencia: F1 3ª pasada + E2E.*
+- [x] **CA-35-03** Backup conserva el contrato `BACKUP_DATABASE`, scheduler, estados, polling y SP — *smoke lab OK 04/12/2026 · planilla §4.*
+- [x] **CA-35-04** Smoke manual: crear/consultar una definición, ejecutar, revisar historial — *OK 04/12/2026 · planilla §4*.
+
+### Derivación SDD
+
+**Ciclo G→I cerrado** — Parte I 04/12/2026. SoT unificado:
+[SPEC-101-27](../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md),
+[HU-101-070](../03-historias-usuario/101-PedidosWeb/HU-101-070-adopcion-sdk-tareas-programadas-cc35.md),
+[TR-SPEC-101-32](../04-tareas/101-PedidosWeb/TR-SPEC-101-32-cc35-tareas-programadas-sdk.md).
+Evidencia: [D](../04-tareas/101-PedidosWeb/D-CC-PQ-35-tareas-programadas-sdk.md),
+[E](../04-tareas/101-PedidosWeb/E-CC-PQ-35-tests.md),
+[F1](../04-tareas/101-PedidosWeb/F1-CC-PQ-35-verificacion-agente.md),
+[F](../04-tareas/101-PedidosWeb/F-CC-PQ-35-verificacion.md).
+Relacionado con [CC #20](#control-de-calidad-20), [CC #22](#control-de-calidad-22), [CC #23](#control-de-calidad-23).
+
+---
+
+## Control de Calidad #34
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 01/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Finalizado** (Parte I 04/12/2026) |
+| **Tipo** | Adopción SDK — **GEN-15** |
+| **Origen** | Revisión solicitada del diseñador de reportes de PedidosWeb |
+| **Antecedente** | [CC #19](#control-de-calidad-19) (diseñador de reportes e informes) |
+| **SoT** | `EmissionReportDesignerPage` y diálogo de emisión del SDK; SPEC-001-15 y GEN-15 |
+| **Comando G (futuro)** | `Corrige el cableado SDK del diseñador de reportes del 01/12/2026 de PQ` |
+| **Jira** | Epic [PIAPEDWEB-71](https://paqsystems.atlassian.net/browse/PIAPEDWEB-71) — A0 01/12/2026 |
+
+### Alcance solicitado
+
+Verificar que el **diseñador de reportes** esté montado mediante el export del SDK, con `consultaId`/proceso, catálogo de reportes, persistencia de artefactos e i18n del contrato GEN-15. No clonar el diseñador ni sus formularios en PedidosWeb.
+
+### Criterios de aceptación preliminares
+
+- [x] **CA-34-01** La ruta del diseñador utiliza `EmissionReportDesignerPage` o el export GEN-15 vigente.
+- [x] **CA-34-02** La comunicación dirigida se deriva a GEN-30 cuando corresponda; no existe SMTP/plantilla paralela en el host.
+- [x] **CA-34-03** El reporte estándar conserva el nombre `<Original>` y el proceso se identifica en el catálogo del host.
+- [x] **CA-34-04** Smoke: abrir, editar, guardar y volver a seleccionar un reporte sin perder el contexto del proceso — *OK 04/12/2026 · [planilla](../06-operacion/planilla-smoke-manual-cc30-38.md) §3*.
+
+### Derivación SDD
+
+**Ciclo G→I cerrado** — Parte I 04/12/2026. SoT:
+[SPEC-001-06](../05-open-spec/001-Generaliddes/SPEC-001-06-emision.md),
+[HU-101-069](../03-historias-usuario/101-PedidosWeb/HU-101-069-adopcion-sdk-emission-designer-cc34.md),
+[TR-SPEC-101-31](../04-tareas/101-PedidosWeb/TR-SPEC-101-31-cc34-emission-designer-sdk.md).
+Evidencia: [D](../04-tareas/101-PedidosWeb/D-CC-PQ-34-emission-designer-sdk.md),
+[E](../04-tareas/101-PedidosWeb/E-CC-PQ-34-tests.md),
+[F1](../04-tareas/101-PedidosWeb/F1-CC-PQ-34-verificacion-agente.md) y
+[F](../04-tareas/101-PedidosWeb/F-CC-PQ-34-verificacion.md). Smoke manual unificado con CC #30–#33.
+
+---
+
+## Control de Calidad #33
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 01/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Finalizado** (Parte I 04/12/2026) |
+| **Tipo** | Adopción SDK — **GEN-10** |
+| **Origen** | Revisión solicitada de la consulta de parámetros generales |
+| **Antecedente** | [CC #3](#control-de-calidad-3) (consulta de parámetros) y [CC #24](#control-de-calidad-24) |
+| **SoT** | `ParametrosGeneralesPage` del SDK, GEN-10 y contrato de parámetros por SP |
+| **Comando G (futuro)** | `Corrige el cableado SDK de consulta de parámetros del 01/12/2026 de PQ` |
+| **Jira** | Epic [PIAPEDWEB-76](https://paqsystems.atlassian.net/browse/PIAPEDWEB-76) — A0 01/12/2026 · SPEC [101-27 / slice C3](../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) |
+
+### Alcance solicitado
+
+Verificar que la **consulta de parámetros** utilice `ParametrosGeneralesPage` del SDK, su i18n, permisos, layout y contrato backend/SP, sin una pantalla equivalente reimplementada en PedidosWeb.
+
+### Criterios de aceptación preliminares
+
+- [x] **CA-33-01** La ruta de parámetros monta el export GEN-10 del SDK.
+- [x] **CA-33-02** La consulta usa el contrato de parámetros por SP y no Eloquent/Query Builder de negocio en la API.
+- [x] **CA-33-03** Los títulos, columnas, estados y errores están traducidos mediante el namespace acordado.
+- [x] **CA-33-04** Smoke: cargar la consulta, cambiar idioma y validar permisos de acceso — *OK 04/12/2026 · [planilla](../06-operacion/planilla-smoke-manual-cc30-38.md) §2*.
+
+### Derivación SDD
+
+**Ciclo G→I cerrado** — Parte I 04/12/2026. SoT:
+[SPEC-101-27](../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md),
+[HU-101-068](../03-historias-usuario/101-PedidosWeb/HU-101-068-adopcion-sdk-parametros-cc33.md),
+[TR-SPEC-101-30](../04-tareas/101-PedidosWeb/TR-SPEC-101-30-cc33-parametros-sdk.md).
+Evidencia: [D](../04-tareas/101-PedidosWeb/D-CC-PQ-33-parametros-sdk.md),
+[E](../04-tareas/101-PedidosWeb/E-CC-PQ-33-tests.md),
+[F1](../04-tareas/101-PedidosWeb/F1-CC-PQ-33-verificacion-agente.md) y
+[F](../04-tareas/101-PedidosWeb/F-CC-PQ-33-verificacion.md). Smoke manual unificado con CC #30–#32.
+
+---
+
+## Control de Calidad #32
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 01/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Finalizado** (Parte I 04/12/2026) |
+| **Tipo** | Adopción SDK — **GEN-03** / **GEN-16** |
+| **Origen** | Revisión solicitada de Smart Capture dentro de carga de pedidos |
+| **Antecedente** | [CC #14](#control-de-calidad-14) (asistente IA carga) |
+| **SoT** | `SmartCapturePanel` del SDK, prerequisito GEN-16 y reglas de adopción Framework |
+| **Comando G (futuro)** | `Corrige Smart Capture de carga de pedidos con SDK del 01/12/2026 de PQ` |
+| **Jira** | Epic [PIAPEDWEB-73](https://paqsystems.atlassian.net/browse/PIAPEDWEB-73) — A0 01/12/2026 |
+
+### Alcance solicitado
+
+Verificar que **Smart Capture** en la carga de pedidos utilice el `SmartCapturePanel` del SDK, con sus props de proceso, token, `platform`, permisos, i18n y persistencia BYOK/SP. No mantener un panel o motor de captura paralelo en el host.
+
+### Criterios de aceptación preliminares
+
+- [x] **CA-32-01** La carga monta `SmartCapturePanel` del SDK y no un componente equivalente local.
+- [x] **CA-32-02** La captura respeta el proceso, tenant, permisos y contrato GEN-16.
+- [x] **CA-32-03** Errores y estados de captura se muestran en el contexto correcto y están traducidos.
+- [x] **CA-32-04** La vista no se monta en native si el alcance mobile la excluye; no se agregan rutas excluidas.
+
+### Derivación SDD
+
+**Partes G/A1/B/B1/C/C1 completadas** — A0 registrado en
+[PIAPEDWEB-73](https://paqsystems.atlassian.net/browse/PIAPEDWEB-73). **Ciclo G→I** — Parte I 04/12/2026. SoT:
+[SPEC-101-19](../05-open-spec/101-PedidosWeb/SPEC-101-19-asistente-carga-ia-mutaciones.md),
+[HU-101-067](../03-historias-usuario/101-PedidosWeb/HU-101-067-adopcion-sdk-smart-capture-cc32.md),
+[TR-SPEC-101-29](../04-tareas/101-PedidosWeb/TR-SPEC-101-29-cc32-smart-capture-sdk.md).
+Evidencia: [D](../04-tareas/101-PedidosWeb/D-CC-PQ-32-smart-capture-sdk.md),
+[E](../04-tareas/101-PedidosWeb/E-CC-PQ-32-tests.md),
+[F1](../04-tareas/101-PedidosWeb/F1-CC-PQ-32-verificacion-agente.md) y
+[F](../04-tareas/101-PedidosWeb/F-CC-PQ-32-verificacion.md).
+Veredicto F1: **Aprobado con observaciones**. Smoke batch **OK** 04/12/2026 ([planilla](../06-operacion/planilla-smoke-manual-cc30-38.md) §7).
+
+### Smoke manual
+
+| Campo | Valor |
+|-------|--------|
+| **Estado** | **OK** 04/12/2026 |
+| **Evidencia** | [planilla-smoke-manual-cc30-38.md](../06-operacion/planilla-smoke-manual-cc30-38.md) §7 |
+
+---
+
+## Control de Calidad #31 — Grillas de carga
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 01/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Finalizado** (Parte I 04/12/2026) |
+| **Tipo** | Adopción SDK — **GEN-11** |
+| **Origen** | Revisión solicitada de grillas e importaciones de la carga de pedidos |
+| **Antecedente** | [CC #4](#control-de-calidad-4), [CC #14](#control-de-calidad-14) y [CC #24](#control-de-calidad-24) |
+| **SoT** | `ProcessDataGrid`, `ExcelImportToolbar` y registros i18n del SDK; reglas GEN-11/14 y mobile |
+| **Comando G (futuro)** | `Corrige grillas e importaciones SDK de carga de pedidos del 01/12/2026 de PQ` |
+| **Jira** | Epic [PIAPEDWEB-70](https://paqsystems.atlassian.net/browse/PIAPEDWEB-70) — A0 01/12/2026 · [F1](../04-tareas/101-PedidosWeb/F1-CC-PQ-31-verificacion-agente.md) · [F](../04-tareas/101-PedidosWeb/F-CC-PQ-31-verificacion.md) |
+
+### Alcance solicitado
+
+Revisar las **grillas** de carga de pedidos para confirmar el uso de `ProcessDataGrid` y contratos GEN del SDK. La importación Excel se separa en el nuevo CC #38.
+
+### Criterios de aceptación preliminares
+
+- [x] **CA-31-01** Las grillas de carga utilizan `ProcessDataGrid`/componentes SDK, con i18n de grilla registrado.
+- [x] **CA-31-02** Se conservan validaciones, errores, acciones y borradores de las grillas.
+- [x] **CA-31-03** La importación Excel queda trazada en CC #38.
+- [x] **CA-31-04** Native no monta DataGrid desktop.
+
+### Derivación SDD
+
+**Ciclo G→I cerrado** — Parte I 04/12/2026. Importación Excel en [CC #38](#control-de-calidad-38). SoT:
+[SPEC-101-10](../05-open-spec/101-PedidosWeb/SPEC-101-10-pantalla-carga.md),
+[HU-101-066](../03-historias-usuario/101-PedidosWeb/HU-101-066-adopcion-sdk-carga-grillas-cc31.md),
+[TR-SPEC-101-28](../04-tareas/101-PedidosWeb/TR-SPEC-101-28-cc31-carga-pedidos-sdk.md).
+
+### Smoke manual
+
+| Campo | Valor |
+|-------|--------|
+| **Estado** | **OK** 04/12/2026 |
+| **Evidencia** | [planilla-smoke-manual-cc30-38.md](../06-operacion/planilla-smoke-manual-cc30-38.md) §6 |
+
+---
+
+## Control de Calidad #30
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 01/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Finalizado** (Parte I 04/12/2026) |
+| **Tipo** | Adopción SDK — **GEN-11** / **GEN-12** / **GEN-03** / **GEN-14** |
+| **Origen** | Revisión solicitada de los informes y sus superficies de presentación/exportación |
+| **Antecedente** | [CC #4](#control-de-calidad-4), [CC #19](#control-de-calidad-19) y [CC #24](#control-de-calidad-24) |
+| **SoT** | `ProcessDataGrid`, `ConsultaGrillaPivotShell`/`PivotGridBlock`, layouts/exportaciones e `ExcelImportToolbar` del SDK |
+| **Comando G (futuro)** | `Corrige el cableado SDK de informes del 01/12/2026 de PQ` |
+| **Jira** | Epic [PIAPEDWEB-69](https://paqsystems.atlassian.net/browse/PIAPEDWEB-69) — A0 01/12/2026 · [F1](../04-tareas/101-PedidosWeb/F1-CC-PQ-30-verificacion-agente.md) · [F](../04-tareas/101-PedidosWeb/F-CC-PQ-30-verificacion.md) |
+
+### Alcance solicitado
+
+Auditar en todos los **informes** si las **grillas**, **pivots**, **plantillas/layouts** y **salidas a Excel** utilizan los componentes y contratos del SDK. Revisar `registerGridI18nResources`, remount por locale, `consultaId`, persistencia de layouts y exportación GEN, sin forks de catálogos ni componentes Framework.
+
+### Criterios de aceptación preliminares
+
+- [x] **CA-30-01** Cada informe usa `ProcessDataGrid` o el componente de grilla GEN correspondiente.
+- [x] **CA-30-02** Cada pivot usa `ConsultaGrillaPivotShell`/`PivotGridBlock` con `consultaId` y catálogo host.
+- [x] **CA-30-03** Plantillas/layouts usan la capacidad GEN de layouts, incluyendo totalizadores y persistencia.
+- [x] **CA-30-04** La salida a Excel usa la capacidad SDK correspondiente, incluyendo modo formateado cuando aplique.
+- [x] **CA-30-05** Las consultas excluidas de mobile no se montan como DataGrid desktop en native.
+
+### Derivación SDD
+
+**Ciclo G→I cerrado** — [SPEC-101-11](../05-open-spec/101-PedidosWeb/SPEC-101-11-consultas-ui.md),
+[HU-101-065](../03-historias-usuario/101-PedidosWeb/HU-101-065-adopcion-sdk-informes-cc30.md),
+[TR cc30](../04-tareas/101-PedidosWeb/TR-SPEC-101-27-cc30-informes-sdk.md),
+[I-CC-PQ-28-30-38](../04-tareas/101-PedidosWeb/I-CC-PQ-28-30-38-cierre-formal.md).
+
+### Smoke manual
+
+| Campo | Valor |
+|-------|--------|
+| **Estado** | **OK** 04/12/2026 |
+| **Evidencia** | [planilla-smoke-manual-cc30-38.md](../06-operacion/planilla-smoke-manual-cc30-38.md) §5 |
+
+---
+
+## Control de Calidad #29
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 01/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Especificado** (Parte G 01/12/2026) |
+| **Tipo** | Auditoría de acceso a datos — stored procedures / gateway |
+| **Origen** | Revisión transversal solicitada para compatibilidad de todos los procesos con instalaciones que acceden por agente |
+| **Antecedente** | [CC #24](#control-de-calidad-24) (convergencia host/SDK y deploy) |
+| **SoT** | Regla base de acceso por stored procedures; GEN-20; adaptadores SP/gateway del Framework y contratos de cada proceso |
+| **Comando G (futuro)** | `Corrige los procesos con consulta directa del 01/12/2026 de PQ` |
+| **Jira** | Epic [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68) — A0 01/12/2026 |
+
+### Alcance solicitado
+
+Revisar **todos los procesos de PedidosWeb** —consultas, cargas, informes, seguridad, parámetros, importaciones, tareas, emisiones y asistente— para identificar cualquier consulta directa, Eloquent, Query Builder o SQL ad hoc sobre datos de negocio donde debe existir invocación a stored procedure o gateway.
+
+La auditoría debe distinguir plumbing permitido (health, autenticación, tenancy, migraciones y despliegue de SP) del acceso de negocio, y registrar por proceso: endpoint, repository/service, SP o contrato gateway esperado, modo SQL local/agente y evidencia.
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-29-01** Se dispone de un inventario de endpoints/procesos y su vía de acceso a datos.
+- [ ] **CA-29-02** Todo acceso de negocio nuevo o modificado utiliza SP o gateway; no se agregan excepciones implícitas.
+- [ ] **CA-29-03** Las excepciones existentes quedan documentadas con motivo, alcance y plan de cierre cuando corresponda.
+- [ ] **CA-29-04** La revisión incluye pruebas o inspección del modo agente sin enviar SQL libre al gateway.
+- [ ] **CA-29-05** No se ejecutan operaciones destructivas de esquema ni vaciado de tablas durante la auditoría.
+
+### Derivación SDD
+
+**Parte G cerrada** — A0 registrado en [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68). Derivados:
+[SPEC-101-27](../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) § CC #29,
+[HU-101-064](../03-historias-usuario/101-PedidosWeb/HU-101-064-adopcion-audit-sp-gateway-cc29.md) y
+[TR cc29](../04-tareas/101-PedidosWeb/TR-SPEC-101-27-cc29-acceso-sp-agente.md). Parte I documental: [I-CC-PQ-28-30-38](../04-tareas/101-PedidosWeb/I-CC-PQ-28-30-38-cierre-formal.md) (PQ **no** Finalizado).
+Siguiente: A1 → A → B → B1 → C → C1.
+
+---
+
+## Control de Calidad #24
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 19/11/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** — hito de **épica backlog**; **no** ejecutar Parte G hasta pedido explícito |
+| **Tipo** | Mejora estructural / operación — cableado host + deploy (no incidencia puntual de UI) |
+| **Origen** | Análisis post-mortem productivo (nov 2026): PedidosWeb **no** está al 100 % cableado al SDK ni replica el modelo deploy de **Partes-Atención** / **TANGO** (un proyecto Forge físico, tenant → BD, actualización de BDs vía ritual **GEN-34**). Síntoma visible: gaps GEN (p. ej. combo **BACKUP_DATABASE** vacío hasta remediación manual por sitio). |
+| **Referencias host (SoT comparación)** | Partes / TANGO: deploy único + `paqsuite:installation:update` + manifiesto pin + `paqsuite:seed-deploy`; ver Framework [`SPEC-001-34`](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/02-producto/34-instalacion-actualizacion-proyecto.md) y adopción GEN-34 en esos repos. |
+| **Referencias PedidosWeb (hoy)** | [Migraciones-en-forge.md](../Migraciones-en-forge.md) · [runbook-gen-13-backup-pedidosweb.md](../06-operacion/runbook-gen-13-backup-pedidosweb.md) · [plan-adopcion-sdk-framework.md](../06-operacion/plan-adopcion-sdk-framework.md) · `backend/config/paqsuite.php` (`instalaciones`) |
+| **Antecedente** | [CC #22](#control-de-calidad-22) / [CC #23](#control-de-calidad-23) (GEN-13 pin/ops); remediación manual Forge multi-sitio (Quento, Ankas, Lacapol, ExpoColor) nov 2026 |
+| **Jira** | Epic [PIAPEDWEB-53](https://paqsystems.atlassian.net/browse/PIAPEDWEB-53) — A0 19/11/2026 |
+
+### Cómo retomar (comando sugerido)
+
+Cuando quieras abrir el circuito SDD sobre esta épica:
+
+```text
+Registrá en el backlog de Jira el CC #24 de PQ y arrancá Parte A0/A: épica PedidosWeb modelo deploy Partes/Tango (mono backend, GEN-34 en deploy, tenants diccionario).
+```
+
+Variante directa a volcado:
+
+```text
+Corrige los errores del CC #24 deploy Partes/Tango PedidosWeb de PQ
+```
+
+*(Ajustá la redacción; lo importante es citar **CC #24** y el objetivo **mono backend + GEN-34 + tenants**.)*
+
+### Objetivo de la épica (borrador)
+
+Alinear **PedidosWeb** al patrón operativo de hosts **bien cableados** (Partes / TANGO):
+
+1. **Deploy:** un backend Forge (o equivalente) por **release**, no N sitios desincronizados con scripts mínimos (`migrate` solo, sin `installation:update` / `seed-deploy`).
+2. **Tenancy:** resolver **cliente/proyecto → BD** vía diccionario (`EMPRESAS_CONEXION` / `instalaciones` / `X-Paq-Cliente`), no un despliegue Git distinto por tenant salvo excepción documentada.
+3. **GEN-34:** post-deploy obligatorio: `migrate` + `paqsuite:installation:update` (+ manifiesto del pin) + `paqsuite:seed-deploy` donde aplique; smoke (`tasks:validate-catalog`, health, un proceso GEN tocado).
+4. **SDK:** cerrar gaps de adopción GEN (reglas **19**, **44**, ritual bump **43**) — mismo código base que Partes, dominio PedidosWeb en menú/SP/procesos.
+
+### Alcance preliminar (no exhaustivo)
+
+| Área | Entregable esperado |
+|------|---------------------|
+| Forge / CI | Script deploy unificado documentado y aplicado; checklist por tenant vía GEN-34, no SSH por sitio |
+| Config | `config/paqsuite.php` + diccionario: todos los clientes productivos registrados con `--cliente` / `--proyecto` |
+| Ops | Runbook PedidosWeb = secuencia Partes (referencia `docs/06-operacion/` de esos hosts) |
+| Producto | Evaluar consolidación de sitios Forge actuales vs mono-backend (decisión humana en SPEC) |
+
+### Fuera de alcance (hasta nueva decisión)
+
+- Bootstrap destructivo `paqsuite:bootstrap-pedidosweb-dev` en bases ERP compartidas.
+- Migrar frontends Vercel / dominios sin TR de infra.
+- Cambios de código en esta sesión (solo registro CC).
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-24-01** Un único runbook de deploy describe la secuencia completa (migrate + installation:update + seed-deploy + smoke).
+- [ ] **CA-24-02** Cada tenant productivo aparece en instalaciones/diccionario y pasa `paqsuite:installation:status` sin remediación manual de SP/seed.
+- [ ] **CA-24-03** Post-deploy automatizado (o un comando operador) deja GEN-13 catálogo OK sin tinker por sitio.
+- [ ] **CA-24-04** SPEC/HU/TR de la épica referencian GEN-19 + GEN-34 + GEN-35; sin fork de ritual Partes.
+
+### Derivación SDD
+
+**Pendiente** — **A0** hecho 19/11/2026 ([PIAPEDWEB-53](https://paqsystems.atlassian.net/browse/PIAPEDWEB-53)). Siguiente: Parte **A** (SPEC épica host deploy / GEN-34 PedidosWeb) → HU/TR → implementación por fases (infra primero, luego convergencia código si aplica).
+
+---
+
+## Control de Calidad #25
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 19/11/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Especificado** (Parte G 30/11/2026; menú clasificado como defecto SDK Framework; pie preparado para D1) |
+| **Tipo** | Incidencia operativa — **GEN-13** / proceso **Backup** (`BACKUP_DATABASE`) |
+| **Origen** | Prueba manual en **Tareas programadas → Historial** (ejecución automática programada) |
+| **Alcance observado** | **Todas** las instalaciones **productivas** de PedidosWeb revisadas en la sesión — fallo homogéneo al correr el backup |
+| **Pendiente de verificación** | Instalación **DEMO** — confirmar si reproduce el mismo mensaje o si difiere la configuración |
+| **Antecedente** | [CC #22](#control-de-calidad-22) / [CC #23](#control-de-calidad-23) (adopción GEN-13 + ops); [CC #24](#control-de-calidad-24) (gaps deploy multi-sitio) |
+| **SoT** | Framework **GEN-13** — [`adopcion-gen-13-tareas-programadas-host.md`](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/06-operacion/adopcion-gen-13-tareas-programadas-host.md) · host [`runbook-gen-13-backup-pedidosweb.md`](../06-operacion/runbook-gen-13-backup-pedidosweb.md) |
+| **Comando G (futuro)** | `Corrige los errores del 19/11/2026 de PQ` (ítem backup installation client) |
+
+### Evidencia (síntoma)
+
+| Campo | Valor |
+|-------|--------|
+| **Pantalla** | General → **Tareas programadas** → pestaña **Historial** |
+| **Definición** | `1` (backup programado) |
+| **Estado** | **Fallida** |
+| **Motivo / mensaje** | `Backup installation client is not configured` |
+| **Modo** | Automático |
+| **Ejemplo de inicio** | 19/11/2026, 19:30 |
+
+> El semáforo en historial aparece en **rojo**. El proceso no llega a generar backup de base; el rechazo es inmediato por configuración de instalación/cliente del motor de backup (SDK GEN-13).
+
+### Causa raíz (diagnóstico 19/11/2026)
+
+1. El SDK (`ConfigBackupInstallationProfileResolver`) exige un **código cliente** no vacío antes de `BACKUP_DATABASE`. En ejecución **Automática** el cron `pedidosweb:tasks-run-due` **no** envía `X-Paq-Cliente`; el fallback debe salir de configuración del host.
+2. PedidosWeb usaba `env('PAQSUITE_CLIENTE')` en `PedidosWebGenCapabilitiesServiceProvider`. Con **`php artisan config:cache`** en Forge ([`Migraciones-en-forge.md`](../Migraciones-en-forge.md)), `env()` en runtime devuelve **vacío** aunque la variable exista en Environment → mensaje homogéneo en **todas** las productivas.
+3. **Partes** ya resuelve con `config('paqsuite.clienteCodigo')` (valor embebido en config cache). PedidosWeb no tenía `clienteCodigo` en `config/paqsuite.php`.
+
+No es defecto del motor Framework en este punto; es **gap de cableado host** respecto del patrón Partes. La convergencia completa (scheduler multi-tenant, deploy GEN-34 tipo Partes/Tango) sigue en [CC #24](#control-de-calidad-24).
+
+### Corrección aplicada (host — 19/11/2026)
+
+| Archivo | Cambio |
+|---------|--------|
+| `backend/config/paqsuite.php` | `clienteCodigo` ← `env('PAQSUITE_CLIENTE')` |
+| `backend/app/Providers/PedidosWebGenCapabilitiesServiceProvider.php` | Fallback backup: `config('paqsuite.clienteCodigo')` en lugar de `env()` |
+| [`runbook-gen-13-backup-pedidosweb.md`](../06-operacion/runbook-gen-13-backup-pedidosweb.md) | Troubleshooting del mensaje + `config:cache` |
+
+**Pendiente deploy:** release con el fix → `config:cache` en cada sitio; verificar `PAQSUITE_CLIENTE` en Environment por tenant.
+
+### Acciones residuales (ops / smoke)
+
+a) **Cada** productiva + **DEMO** (Forge): confirmar `PAQSUITE_CLIENTE`; tras deploy, smoke backup automático o `pedidosweb:tasks-run-due` — **sin** *«Backup installation client is not configured»*.
+
+b) Si el backup avanza y falla por otro motivo (S3 ARN, RDS, permisos), tratarlo como incidente distinto (runbook GEN-13).
+
+c) **DEMO:** mismo smoke en host preview/prod DEMO (no solo dev local sin `config:cache`).
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-25-01** Ninguna instalación productiva falla el backup con *«Backup installation client is not configured»* tras deploy del fix + `config:cache`.
+- [ ] **CA-25-02** Instalación **DEMO** verificada en el mismo tipo de host que prod.
+- [x] **CA-25-03** Runbook actualizado (troubleshooting + `clienteCodigo`).
+
+### Derivación SDD
+
+**Fix puntual host** — sin Parte G obligatoria para este ítem. Cierre del control: smoke prod/DEMO OK. Convergencia total host↔SDK: **CC #24**. **Sin** Jira en el registro del hito; opcional comentario al desplegar.
+
+---
+
+## Control de Calidad #26
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 20/11/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** |
+| **Tipo** | Incidencia operativa — **GEN-13** backup + **GEN-06** (admin empresas / SP) |
+| **Origen** | Tareas programadas → **Historial** — ejecución **manual** backup (definición `1`) tras recovery servidor **paq-2021** / sitios PedidosWeb |
+| **Antecedente** | [CC #25](#control-de-calidad-25) (cliente instalación backup); [CC #24](#control-de-calidad-24) (GEN-34 / deploy Forge incompleto) |
+| **SoT** | Framework SP `pq_sp_admin_empresas_core.sql` → `dbo.pq_sp_admin_empresa_get` · [`runbook-gen-13-backup-pedidosweb.md`](../06-operacion/runbook-gen-13-backup-pedidosweb.md) · [`Migraciones-en-forge.md`](../Migraciones-en-forge.md) |
+| **Comando G (futuro)** | `Corrige los errores del 20/11/2026 de PQ` (ítem backup `pq_sp_admin_empresa_get`) |
+
+### Evidencia (síntoma)
+
+| Campo | Valor |
+|-------|--------|
+| **Estado** | **Fallida** |
+| **Modo** | Manual |
+| **Definición** | `1` |
+| **Motivo / mensaje** | `[Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Could not find stored procedure 'dbo.pq_sp_admin_empresa_get'. (Connection: sqlsrv, SQL: EXEC dbo.pq_sp_admin_empresa_get @id = 1)` |
+
+### Causa raíz (diagnóstico)
+
+1. El proceso **`BACKUP_DATABASE`** (SDK) resuelve la **base a respaldar** vía `EmpresaAdminBackupCompanyTargetResolver` → `StoredProcedureEmpresaAdminRepository` → **`EXEC dbo.pq_sp_admin_empresa_get @id = ?`** (familia GEN-06 admin empresas).
+2. En la BD operativa del tenant el SP **no está desplegado** (u opera contra un nombre distinto). PedidosWeb hoy depende del manifiesto **GEN-34** (`paqsuite:installation:update`) para CREATE/ALTER de SP del SDK; el deploy Forge documentado corre `migrate` + `paqsuite:deploy-sdk-sql` + `seed-deploy`, **sin** `installation:update` completo ([CC #24](#control-de-calidad-24)).
+3. El wrapper host `PedidosWebMonoBackupCompanyTargetResolver` solo hace fallback a `DB_DATABASE` ante **`InvalidArgumentException`**, no ante error SQL de SP ausente — el fallo se expone tal cual en historial.
+
+No es un defecto del motor de backup en sí: es **gap de instalación SQL** (SP Framework) + **resiliencia host** opcional hasta convergencia deploy.
+
+### Acciones solicitadas
+
+#### Ops / GEN-34 — desplegar SP admin empresas
+
+a) En cada sitio afectado (Ankas, DEMO, etc.), conectividad estable a RDS:
+
+```bash
+cd backend
+php artisan paqsuite:installation:update --cliente={tenant} --proyecto=pedidosweb --non-interactive
+```
+
+b) Verificar en SQL Server:
+
+```sql
+SELECT OBJECT_ID(N'dbo.pq_sp_admin_empresa_get', N'P');
+```
+
+c) Si `installation:update` no puede correr en Forge aún: aplicar script Framework `pq_sp_admin_empresas_core.sql` del pin de `paqsuite/laravel-core` (CREATE OR ALTER idempotente, **sin** DROP de datos).
+
+d) Incorporar `installation:update` (o step equivalente del manifiesto) al **Deploy Script** Forge cuando el servidor **paq-2021** esté operativo — alineado a épica [CC #24](#control-de-calidad-24).
+
+#### Host (opcional, si el SP tarda en propagarse)
+
+e) Evaluar ampliar `PedidosWebMonoBackupCompanyTargetResolver::resolve()` para usar fallback MONO unified (`DB_DATABASE`) también cuando el inner falle por **SP inexistente** (captura controlada), sin sustituir el despliegue del SP.
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-26-01** `pq_sp_admin_empresa_get` existe en la BD operativa de cada tenant productivo usado en backup.
+- [ ] **CA-26-02** Ejecución manual (y automática) de definición backup → **no** FALLIDA por SP ausente; avance a RDS/S3 o error operativo siguiente si aplica.
+- [ ] **CA-26-03** Runbook Forge / CC #24 documentan el paso que faltaba para SP GEN-06 en backup.
+
+### Derivación SDD
+
+**Pendiente** — hito registrado sin Jira. Parte G opcional si se codifica fallback host; si solo ops/GEN-34, cierre por smoke + CA. Relación épica deploy: **CC #24**.
+
+---
+
+## Control de Calidad #28
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 30/11/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Finalizado** (Parte I 04/12/2026; menú Framework residual documentado) |
+| **Tipo** | Optimización UI / incidencia de cableado del shell con SDK — **GEN-02** / **GEN-07** / **GEN-08** / **GEN-19** |
+| **Origen** | Smoke visual manual de PedidosWeb, comparado con la presentación esperada en Partes |
+| **Antecedente** | [CC #21](#control-de-calidad-21) y [CC #22](#control-de-calidad-22) ya están **Finalizados**; este control es nuevo y no reabre esos cierres |
+| **SoT** | Reglas host GEN-02/07/08/19 · `MenuSidebar` · `LanguageSelector` · `UserAvatarMenu` · `ShellLayout` del SDK |
+| **Comando G (futuro)** | `Corrige los errores de optimización UI del 30/11/2026 de PQ` |
+| **Jira** | Épica [PIAPEDWEB-67](https://paqsystems.atlassian.net/browse/PIAPEDWEB-67) · A0 embebido 30/11/2026 |
+
+### Evidencia
+
+#### 1. El árbol lateral solo muestra la rama principal
+
+El shell visualiza los nodos raíz del menú, pero no carga o no presenta correctamente las opciones hijas/procesos. El host ya entrega `MenuSidebar` con `locale`, `t`, `labels`, `transformItems` y `onItemsLoaded`; por lo tanto, el diagnóstico debe separar:
+
+- catálogo/API `pq_menus` incompleto o sin `labelKey`/jerarquía en todos los nodos;
+- transformación/filtro del host que elimina hijos;
+- regresión del componente `MenuSidebar` del SDK.
+
+**Esperado:** todas las ramas, agrupadores y procesos autorizados deben aparecer en el orden jerárquico del menú.
+
+#### 2. El selector de idiomas no muestra banderas
+
+El selector visible cambia el idioma, pero no presenta las banderas esperadas en comparación con Partes.
+
+**Tratamiento inicial:** fuera de una corrección de UI de PedidosWeb si se reproduce igual en Partes con la misma versión de `@paqsuite/react-core`. Debe verificarse primero si es una limitación/regresión del Framework; si la causa es SDK, derivar el hallazgo al Framework y no agregar un fork ni un reemplazo local en el host.
+
+#### 3. El menú Avatar muestra el nombre en lugar del icono esperado
+
+La cabecera no coincide con el patrón visual de Partes para el acceso al menú Avatar: se observa el nombre/identificador de usuario donde debería mostrarse el disparador con icono y el menú desplegable correspondiente.
+
+**Esperado:** `UserAvatarMenu` debe mostrar el disparador visual definido por el SDK, con tooltip/label accesible i18n y apertura del menú al hacer clic, sin reemplazarlo por un control HTML propio.
+
+**Investigar:** contrato y versión real del export `UserAvatarMenu`, props de presentación del avatar y diferencia de comportamiento entre PedidosWeb y Partes.
+
+#### 4. El pie duplica el tenant y no muestra la empresa correctamente
+
+En `frontend/src/app/layout/ShellLayout.tsx`, el host entrega simultáneamente:
+
+- `footer.empresa = getActiveTenantSync()`;
+- `footer.cliente = getActiveTenantSync()`.
+
+El resultado visible repite el tenant y no representa la empresa como en Partes.
+
+**Esperado:** el pie debe mostrar una sola identificación de empresa/instalación, junto con sesión y versión, sin duplicar el código de tenant. La fuente correcta debe definirse según el contrato del SDK y el modelo MONO de PedidosWeb.
+
+### Evidencia adicional de Preview (30/11/2026)
+
+- Login exitoso en `https://pedidosweb-dev.paqsystems.com/?cliente=DEV`.
+- El DOM contiene los hijos del menú (`Carga de Pedidos`, `Importación masiva`, `Deudas`, `Cheques`, `Tareas programadas`, etc.) con `aria-level="2"`.
+- Las ramas raíz reportan `aria-expanded="false"` y los hijos quedan superpuestos en el layout del `TreeView`; por ejemplo, `Informes` ocupa la misma posición que `Carga de Pedidos`. El catálogo/API sí entrega hijos: el defecto visual corresponde al `MenuSidebar`/render de Framework.
+- El pie renderiza `devdevPaqsystems1.1.0`, confirmando que el host está enviando dos veces el mismo tenant.
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-28-01** El menú muestra raíces, agrupadores y procesos autorizados; se identifica si la causa está en catálogo, filtro host o SDK.
+- [ ] **CA-28-02** Se compara `LanguageSelector` con Partes. Si la ausencia de banderas es defecto del Framework, se excluye de la implementación host y se documenta la derivación.
+- [ ] **CA-28-03** `UserAvatarMenu` utiliza el patrón visual SDK esperado: disparador con icono, accesibilidad e i18n, sin fork host.
+- [ ] **CA-28-04** El pie muestra empresa/instalación una sola vez y no duplica el tenant.
+- [ ] **CA-28-05** Se conserva la rama mobile: sin `openInNewTab`, pivot, Excel ni admin seguridad en native.
+
+### Fuera de alcance
+
+- Reimplementar `MenuSidebar`, `LanguageSelector` o `UserAvatarMenu` en PedidosWeb.
+- Crear catálogos GEN duplicados en los JSON del host.
+- Corregir en este control una falla que pertenezca al Framework; en ese caso se registra la evidencia y se deriva al repositorio SoT.
+- Reabrir o modificar el alcance de CC #21 y CC #22.
+
+### Derivación SDD
+
+**Parte G cerrada** — A0 embebido registrado en [PIAPEDWEB-67](https://paqsystems.atlassian.net/browse/PIAPEDWEB-67). El menú queda derivado al Framework por evidencia de hijos presentes y render superpuesto; avatar e idiomas no se implementan en PedidosWeb. El pie queda especificado para D1 con corrección del wrapper host alineada al contrato común del SDK.
+
+---
+
+## Control de Calidad #27
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 29/11/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** |
+| **Tipo** | Incidencia de cableado de autenticación — **GEN-04** / **GEN-19** / UX Auth |
+| **Origen** | Smoke manual en `https://pedidosweb-dev.paqsystems.com` desde `dev.pedidosweb.paqsystems.com/?cliente=DEV`, comparado con `dev.partesatencion.paqsystems.com` |
+| **Antecedente** | [CC #24](#control-de-calidad-24) (convergencia host/SDK y deploy 2026) |
+| **SoT** | GEN-04 Auth del SDK (`AuthLoginLayout`, `AuthCardLayout`, `apiRequest`) · [`patron-ui-auth-devextreme.md`](../00-contexto/_mono/01-experiencia-base/patron-ui-auth-devextreme.md) · reglas host GEN-19/42 |
+| **Comando G (futuro)** | `Corrige los errores del 29/11/2026 de PQ` (tenant Auth Preview + contraseña + recuperación) |
+
+### Evidencia
+
+1. El redirect de ISPConfig llega a `pedidosweb-dev.paqsystems.com`, pero la URL termina en `/login` sin mostrar `?cliente=DEV`.
+2. El `POST /api/v1/auth/login` ya supera el preflight CORS, pero responde `401`.
+3. En **Request Headers** se observó `X-Paq-Cliente: desarrollo`, no `X-Paq-Cliente: DEV`.
+4. La pantalla de login no muestra el botón de visibilidad de contraseña en el deployment probado.
+5. Debe verificarse el flujo completo **Olvidé la contraseña → reset**, incluyendo layout SDK, API, tenant y retorno al login.
+
+### Diagnóstico / alcance solicitado
+
+- El host debe resolver `DEV` desde `?cliente=DEV` y desde los alias de Preview:
+  - `dev.pedidosweb.paqsystems.com`
+  - `pedidosweb-dev.paqsystems.com`
+- El login debe seguir el contrato GEN-04: `AuthLoginLayout` + controles DevExtreme del host + `apiRequest`/envelope SDK. El SDK no exporta un `LoginPage`; el formulario y su botón de visibilidad pertenecen al host.
+- El control de contraseña debe ser un botón custom de `TextBox` DevExtreme, con `data-testid="loginPasswordToggle"`, icono visible, `hint` i18n y alternancia `password`/`text`.
+- El flujo **Olvidé la contraseña** debe usar `AuthCardLayout`, `forgotPasswordRequest` y `resetPasswordRequest`, mantener el tenant activo en ambos POST, mostrar errores dentro de la card y retornar al login conservando el contexto del tenant.
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-27-01** Abrir `dev.pedidosweb.paqsystems.com/?cliente=DEV` y ejecutar login produce `X-Paq-Cliente: DEV` en `POST /api/v1/auth/login`.
+- [ ] **CA-27-02** Abrir directamente `pedidosweb-dev.paqsystems.com` resuelve el mismo tenant `DEV` en Preview, sin caer en `desarrollo`/`demo`.
+- [ ] **CA-27-03** Login usa `AuthLoginLayout` del SDK y el `TextBox` password DevExtreme muestra `loginPasswordToggle`; el botón alterna visibilidad y conserva i18n/data-testid.
+- [ ] **CA-27-04** `Olvidé la contraseña` y `reset-password` usan los layouts SDK, envían `X-Paq-Cliente: DEV`, muestran errores en contexto y vuelven al login sin perder el tenant.
+- [ ] **CA-27-05** Smoke E2E Preview: tenant → login inválido controlado → forgot → reset con token/mocked API → retorno al login; sin modificar tenants legacy.
+
+### Derivación SDD
+
+**Pendiente** — registrar como hito de Control de Calidad, sin Jira en este momento. Próximo circuito: Parte **G** para convertir el hallazgo en HU/TR/update si corresponde, luego implementación (**D**), tests (**E**) y verificación (**F**).
+
+---
+
+## Control de Calidad #23
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 15/11/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** |
+| **Origen** | Auditoría agente (15/11/2026) — cableado GEN-13 / backups vs SDK; comparación con host Partes (referencia RDS) |
+| **Antecedente** | [CC #22](#control-de-calidad-22) cerró adopción pin + smoke CC FW #17–#20; este control cubre **gaps residuales de backend/ops** detectados en auditoría |
+| **SoT** | Framework [`adopcion-gen-13-tareas-programadas-host.md`](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/06-operacion/adopcion-gen-13-tareas-programadas-host.md) · [`runbook-gen-13-backup-pedidosweb.md`](../06-operacion/runbook-gen-13-backup-pedidosweb.md) |
+| **Pin en repo (auditoría 15/11)** | `laravel-core` **1.3.18-beta.39** · `@paqsuite/react-core` **2.4.30-beta.21** (verificar alinear doc CC #22 si ya bump posterior) |
+| **Comando G (futuro)** | `Corrige los errores del CC #23 GEN-13 scheduler/agenda PedidosWeb de PQ` |
+
+### Contexto
+
+PedidosWeb monta GEN-13 con **buen patrón FE** (`ProcessPageLayout`, `registerTareasProgramadasI18nResources`, `pedidosweb:tasks-run-due` + poller). Faltan capas que **Partes** ya tiene para sqlsrv/RDS en producción y riesgos de **agenda** / **ejecuciones huérfanas** si aparecen síntomas CC PQ #10.
+
+### Mejoras solicitadas / seguimiento
+
+#### GEN-13 · Capa `SchedulingTaskDefinitionRepository` (agenda `nextRunAt`)
+
+a) Evaluar wrapper host (patrón Partes) sobre `StoredProcedureTaskDefinitionRepository` que complete **`nextRunAt`** al crear/editar definición y delegue **`claimNextRunAt`** al bump del SDK.
+
+b) Documentar en TR si el SP + UI ya cubren agenda sin wrapper; si no, implementar wrapper + test unitario análogo a `SchedulingTaskDefinitionRepositoryTest` (Partes).
+
+c) Comando opcional de backfill `next_run_at` NULL (solo si hay definiciones legacy en Forge).
+
+#### GEN-13 · Recuperación `EN_EJECUCION` huérfanas (overlap / backup zombie)
+
+a) Portar o reutilizar patrón **`StaleTaskExecutionRecovery`** (Partes): invocar **antes** de `runDue` en `PedidosWebTasksRunDueCommand`, después del poller RDS.
+
+b) Cablear `TaskExecutionStaleRecovery` del SDK al adaptador host si aplica (mail hooks vía `TaskExecutionServiceFactory` — ya conforme).
+
+c) Runbook: cuándo usar recover normal vs `--full` (backup RDS >2 h).
+
+#### GEN-13 · Operación Forge / defer polling RDS
+
+a) Verificar en **cada** Environment Forge/Preview/Prod: `PAQSUITE_TASKS_BACKUP_DEFER_MANUAL_POLLING=true` cuando `PAQSUITE_TASKS_BACKUP_BACKEND=rds` (default en `config/paqsuite.php` es `false` — riesgo de falso FALLIDA / timeout nginx).
+
+b) Checklist deploy: `schedule:run` cada minuto → `pedidosweb:tasks-run-due` (no solo `tasks:run-due` genérico).
+
+c) Smoke post-deploy: backup manual → `EN_EJECUCION` → cierre **EXITOSA** tras 1–3 ticks de cron.
+
+#### GEN-13 · Pin y documentación
+
+a) Si locks del repo superan lo declarado en CC #22 (**beta.39** / **beta.21**), actualizar F1, runbook e [integracion-framework-sdk.md](../01-arquitectura/integracion-framework-sdk.md).
+
+b) Alinear `RdsDeferredBackupExecutionPoller` con flags explícitos desde `config('paqsuite.tasks.backup.*')` (opcional; el SDK resuelve por config — documentar convención).
+
+### Fuera de alcance
+
+- Reimplementar `Task*Page`, `BackupDatabaseProcess` o poller en `App\`.
+- Scheduler multi-instalación (Partes PAQ+DEMO): PedidosWeb MONO — no requerido salvo cambio de tenancy.
+- GEN-15 (CC #19).
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-23-01** Definiciones nuevas muestran `nextRunAt` coherente sin backfill manual en smoke.
+- [ ] **CA-23-02** Comando `pedidosweb:tasks-run-due` recupera overlaps antes de due (o documentación TR de exención con evidencia).
+- [ ] **CA-23-03** Forge RDS con defer polling **true** verificado en runbook + smoke backup manual.
+- [ ] **CA-23-04** Pins y doc CC #22 / runbook coherentes con `composer.json` / `package.json`.
+
+### Derivación SDD
+
+Pendiente **Parte G** → TR-update / HU-update GEN-13 en `docs/04-tareas/001-Generaliddes/` o `updates/001-Generaliddes/`.
 
 ---
 

@@ -2,6 +2,9 @@ import { isNativeApp } from '../../../shared/platform/isNativeApp';
 
 export const menuAppId = 'pedidosweb';
 
+/** Una vez por navegador: forzar vista operativa (CC #28) si quedó `allBranches` en localStorage. */
+const CC28_OPERATIONAL_MIGRATION_KEY = 'pedidosweb.cc28.defaultOperational.v1';
+
 export type MenuDisplayMode = 'allBranches' | 'operationalOnly';
 
 export type MenuPresentationState = {
@@ -13,7 +16,8 @@ export type MenuPresentationState = {
 export const defaultMenuPresentationState: MenuPresentationState = {
   sidebarVisible: true,
   menuTreeExpanded: true,
-  menuDisplayMode: 'allBranches',
+  // CC #28 — vista plana por defecto (Chrome/Preview); el usuario puede pasar a jerárquica.
+  menuDisplayMode: 'operationalOnly',
 };
 
 export function buildMenuPresentationStorageKey(
@@ -34,18 +38,28 @@ export function readMenuPresentationState(userId: number): MenuPresentationState
   const menuTreeExpandedRaw = localStorage.getItem(
     buildMenuPresentationStorageKey(userId, 'treeExpanded'),
   );
-  const menuDisplayModeRaw = localStorage.getItem(
-    buildMenuPresentationStorageKey(userId, 'displayMode'),
-  );
+  const displayModeKey = buildMenuPresentationStorageKey(userId, 'displayMode');
+  const menuDisplayModeRaw = localStorage.getItem(displayModeKey);
+
+  if (localStorage.getItem(CC28_OPERATIONAL_MIGRATION_KEY) !== '1') {
+    localStorage.setItem(CC28_OPERATIONAL_MIGRATION_KEY, '1');
+    localStorage.setItem(displayModeKey, 'operationalOnly');
+    return {
+      sidebarVisible:
+        sidebarVisibleRaw === null ? !isNativeApp() : sidebarVisibleRaw === 'true',
+      menuTreeExpanded: menuTreeExpandedRaw === null ? true : menuTreeExpandedRaw === 'true',
+      menuDisplayMode: 'operationalOnly',
+    };
+  }
 
   return {
     sidebarVisible:
       sidebarVisibleRaw === null ? !isNativeApp() : sidebarVisibleRaw === 'true',
     menuTreeExpanded: menuTreeExpandedRaw === null ? true : menuTreeExpandedRaw === 'true',
     menuDisplayMode:
-      menuDisplayModeRaw === 'operationalOnly' || (menuDisplayModeRaw === null && isNativeApp())
-        ? 'operationalOnly'
-        : 'allBranches',
+      menuDisplayModeRaw === 'allBranches'
+        ? 'allBranches'
+        : 'operationalOnly',
   };
 }
 

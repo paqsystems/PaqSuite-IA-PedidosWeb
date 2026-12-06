@@ -23,7 +23,7 @@ final class ComprobanteGrabacionValidatorTest extends TestCase
     {
         config()->set('paqsuite_pedidosweb.readFromErp', false);
 
-        $validator = new ComprobanteGrabacionValidator(new PedidosWebParameterService());
+        $validator = $this->app->make(ComprobanteGrabacionValidator::class);
 
         $errores = $validator->collectComprobanteGrabableErrors([
             'cod_cliente' => '',
@@ -50,7 +50,7 @@ final class ComprobanteGrabacionValidatorTest extends TestCase
     {
         config()->set('paqsuite_pedidosweb.readFromErp', false);
 
-        $validator = new ComprobanteGrabacionValidator(new PedidosWebParameterService());
+        $validator = $this->app->make(ComprobanteGrabacionValidator::class);
 
         $this->expectException(PedidosWebBusinessException::class);
         $this->expectExceptionMessage('business.sinRenglones');
@@ -64,7 +64,7 @@ final class ComprobanteGrabacionValidatorTest extends TestCase
         config()->set('paqsuite_pedidosweb.readFromErp', false);
         config()->set('paqsuite_pedidosweb.defaults.NivelExtremo', 1);
 
-        $validator = new ComprobanteGrabacionValidator(new PedidosWebParameterService());
+        $validator = $this->app->make(ComprobanteGrabacionValidator::class);
 
         $cabecera = $this->validCabecera();
         $cabecera['nivel'] = 50;
@@ -82,7 +82,7 @@ final class ComprobanteGrabacionValidatorTest extends TestCase
         config()->set('paqsuite_pedidosweb.defaults.ArticulosPrecioCero', 0);
         config()->set('paqsuite_pedidosweb.defaults.ArticulosSinPrecio', 0);
 
-        $validator = new ComprobanteGrabacionValidator(new PedidosWebParameterService());
+        $validator = $this->app->make(ComprobanteGrabacionValidator::class);
 
         $this->expectException(PedidosWebBusinessException::class);
         $this->expectExceptionMessage('business.precioCeroNoPermitido');

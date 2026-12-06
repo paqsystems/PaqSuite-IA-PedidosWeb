@@ -5,18 +5,34 @@ namespace App\Services\Visibility;
 use App\Exceptions\AuthFlowException;
 use App\Models\PqPedidoswebCliente;
 use App\Models\User;
+use App\Repositories\Sp\PedidosWebSpVisibleClientsRepository;
 use App\Services\Auth\CommercialProfileResolver;
 use App\Support\AuthErrorCodes;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 final class VisibleClientsResolver
 {
     public function __construct(
         private readonly CommercialProfileResolver $commercialProfileResolver,
+        private readonly PedidosWebSpVisibleClientsRepository $spVisibleClientsRepository,
     ) {}
 
     public function visibleClientsForUser(User $user): Builder
     {
+        if (DB::connection()->getDriverName() === 'sqlsrv') {
+            $userId = (int) $user->id;
+            $this->spVisibleClientsRepository->assertCommercialProfile($userId);
+
+            return PqPedidoswebCliente::query()->whereIn(
+                'cod_client',
+                function ($subquery) use ($userId): void {
+                    $subquery->select('cod_client')
+                        ->fromRaw('dbo.fn_pq_pedidosweb_visible_clientes(?) as vc', [$userId]);
+                }
+            );
+        }
+
         $commercialProfile = $this->commercialProfileResolver->resolveForUser($user);
         $cliente = $commercialProfile['cliente'];
         $vendedor = $commercialProfile['vendedor'];

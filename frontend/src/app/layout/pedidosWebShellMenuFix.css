@@ -1,0 +1,38 @@
+/**
+ * CC #28 — TreeView del menú SDK: el aside debe acotar altura para que los hijos
+ * no se superpongan con las raíces cuando el árbol está colapsado (smoke Preview/local).
+ * Complementa `@paqsuite/react-core/shell.css`; no reemplaza MenuSidebar.
+ */
+.pqShellAside {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pqShellAside .paqMenuSidebar {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* CC #28 — ítems del TreeView clicables y con caja de pintura (Chrome / smoke). */
+.pqShellAside .paqMenuTree [data-testid^='menuNode-'] {
+  display: block;
+  min-height: 1.25rem;
+  /* No capturar el clic: TreeView DEV debe recibir el evento (GEN-07 onItemClick). */
+  pointer-events: none;
+}
+
+/* Jerárquica: no pintar hijos colapsados encima de raíces (CC #28). */
+.pqShellAside .paqMenuTree .dx-treeview-node.dx-treeview-node-is-leaf,
+.pqShellAside .paqMenuTree .dx-treeview-node:not(.dx-treeview-node-is-leaf) {
+  position: relative;
+  z-index: 0;
+}
+
+.pqShellAside .paqMenuTree .dx-treeview-node.dx-state-collapsed > .dx-treeview-node-container {
+  display: none;
+}
+
+.pqShellAside .paqMenuTree .dx-treeview-node-container {
+  overflow: hidden;
+}

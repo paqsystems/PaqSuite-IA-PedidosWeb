@@ -40,11 +40,14 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     base: resolveViteBase(),
+    cacheDir: path.resolve(process.cwd(), '.vite-cache'),
     resolve: {
       alias: resolveAlias,
       dedupe: [
         'react',
         'react-dom',
+        'react-router',
+        'react-router-dom',
         'devextreme',
         'devextreme-react',
         'devexpress-reporting',
@@ -55,6 +58,8 @@ export default defineConfig(({ mode }) => {
     },
     optimizeDeps: {
       include: [
+        'react-router',
+        'react-router-dom',
         'jquery',
         'knockout',
         'ace-builds',
@@ -63,6 +68,7 @@ export default defineConfig(({ mode }) => {
       ],
     },
     server: {
+      host: '127.0.0.1',
       port: 3010,
       strictPort: true,
       proxy: {

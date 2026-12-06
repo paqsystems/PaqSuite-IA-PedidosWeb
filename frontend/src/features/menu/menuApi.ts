@@ -6,6 +6,7 @@ export type MenuNode = {
   labelKey: string;
   text: string;
   routePath: string | null;
+  routeName?: string | null;
   procedimiento: string;
   tipoProceso?: string | null;
   order: number;
@@ -49,7 +50,7 @@ function normalizeMenuNode(raw: unknown): MenuNode | null {
   }
 
   const nodeType = node.nodeType === 'group' || node.nodeType === 'process' ? node.nodeType : 'process';
-  const routePathRaw = node.routePath;
+  const routePathRaw = node.routePath ?? node.routeName;
   const routePath =
     typeof routePathRaw === 'string' && routePathRaw.trim() !== '' ? routePathRaw.trim() : null;
 
@@ -59,6 +60,7 @@ function normalizeMenuNode(raw: unknown): MenuNode | null {
     labelKey: String(node.labelKey ?? `menu.${menuKey}`),
     text: String(node.text ?? menuKey),
     routePath,
+    routeName: routePath,
     procedimiento: String(node.procedimiento ?? ''),
     tipoProceso:
       node.tipoProceso === null || node.tipoProceso === undefined
@@ -72,5 +74,11 @@ function normalizeMenuNode(raw: unknown): MenuNode | null {
 
 export async function fetchUserMenu(): Promise<MenuNode[]> {
   const envelope = await apiRequest<unknown>('/user/menu');
-  return normalizeMenuNodes(envelope.resultado);
+  const resultado = envelope.resultado;
+  const rawList =
+    resultado && typeof resultado === 'object' && !Array.isArray(resultado) && 'items' in resultado
+      ? (resultado as { items?: unknown }).items
+      : resultado;
+
+  return normalizeMenuNodes(rawList);
 }

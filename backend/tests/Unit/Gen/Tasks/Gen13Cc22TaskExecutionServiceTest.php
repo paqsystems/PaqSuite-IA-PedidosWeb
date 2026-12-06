@@ -6,7 +6,6 @@ namespace Tests\Unit\Gen\Tasks;
 
 require_once __DIR__.'/Gen13Cc22TaskExecutionDoubles.php';
 
-use PaqSuite\LaravelCore\Tasks\TaskDomainException;
 use PaqSuite\LaravelCore\Tasks\TaskExecutionContext;
 use PaqSuite\LaravelCore\Tasks\TaskExecutionService;
 use PaqSuite\LaravelCore\Tasks\TaskExecutionStatuses;
@@ -42,22 +41,24 @@ final class Gen13Cc22TaskExecutionServiceTest extends TestCase
         $this->assertTrue(EnEjecucionSpyProcess::$executed);
     }
 
-    public function testManualInactiveThrowsPerCc20(): void
+    public function testManualInactiveDefinitionStillRunsWithHandlerRegistered(): void
     {
+        $registry = new TaskProcessRegistry();
+        $registry->register('P1', SpyProcess::class);
+
         $definitionRepo = new InMemoryDefinitionRepository();
         $definitionRepo->isActive = false;
 
         $service = new TaskExecutionService(
-            new TaskProcessRegistry(),
+            $registry,
             new InMemoryProcessRepository(),
             $definitionRepo,
             new InMemoryExecutionRepository(),
         );
 
-        $this->expectException(TaskDomainException::class);
-        $this->expectExceptionMessage('definition inactive');
+        $result = $service->run(1, TaskExecutionContext::MODE_MANUAL);
 
-        $service->run(1, TaskExecutionContext::MODE_MANUAL);
-        $this->assertFalse(SpyProcess::$executed);
+        $this->assertNotSame(TaskExecutionStatuses::OMITIDA, $result['statusCode']);
+        $this->assertTrue(SpyProcess::$executed);
     }
 }

@@ -26,7 +26,7 @@ Plan conceptual previo (extracción de un Framework *desde* PedidosWeb; **ya no 
 | Orden de implementación | [Oleadas y fases](#oleadas-y-fases-de-trabajo) |
 | Riesgos, tests, bloqueos | [Riesgos](#riesgos) |
 
-**Este documento no es un SPEC.** Tras el OK, el primer entregable OpenSpec es `SPEC-101-22` (épica de adopción). Hasta entonces no se toca código.
+**Este documento no es un SPEC.** Épica SDD: [PIAPEDWEB-60](https://paqsystems.atlassian.net/browse/PIAPEDWEB-60) · SPEC: [`SPEC-101-27-adopcion-sdk-framework.md`](../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) · producto [`Adopcion-SDK-Framework.md`](../02-producto/PedidosWeb/Adopcion-SDK-Framework.md). **Siguiente SDD:** Parte C (TR A0–A2); HU PIAPEDWEB-61…63.
 
 ---
 
@@ -392,6 +392,7 @@ Estos **no** se “arreglan” en PedidosWeb inventando contratos. Se documentan
 - **Modo:** oleadas A→D; merge interno por fase; no big-bang.
 - **OpenSpec:** `SPEC-101-22` + updates; no reescritura del histórico GEN.
 - **Lookup instalación:** `PAQSUITE_INSTALACION_RESOLVER=sql` contra `PAQSYSTEMS.EMPRESAS_CONEXION` + fila `DEMO|pedidosweb`. Arranque **opción A** (middleware valida fila; la app sigue en `DB_*` / Ankas). PHPUnit: `resolver=config`. Tests/E2E pasan de `X-Paq-Cliente: desarrollo` a `DEMO` (normalizador uppercase).
+- **Deploy único 2026 (implementado host):** [SPEC-101-26](../05-open-spec/101-PedidosWeb/SPEC-101-26-deploy-unico-pedidosweb2026.md) · `PAQSUITE_DEPLOY_MODE=multi_instalacion` · pilotos preview **DESARROLLO** / prod **DEMO**.
 - **Envelope:** adoptar `ApiResponse` / `PaqSuiteEnvelopeCatalog` del SDK en rutas GEN; códigos PedidosWeb que colisionan se remapean en el host.
 - **GEN-10:** no adoptar ABM; mantener consulta read-only (página host o `ParametrosGeneralesPage` sin PATCH).
 - **GEN-03 / 13 / 17:** sí entran (están *listo*), pero **después** de 04/01/07/11/16; son capacidades **nuevas** en PedidosWeb, no un reemplazo 1:1.

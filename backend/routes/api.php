@@ -2,14 +2,19 @@
 
 use App\Http\Controllers\Api\V1\Admin\AdminPermisoController;
 use App\Http\Controllers\Api\V1\Admin\AdminRoleController;
-use App\Http\Controllers\Api\V1\Admin\AdminUsuarioLookupController;
+use App\Http\Controllers\Api\V1\Admin\AdminUsuariosGenController;
+use App\Http\Controllers\Api\V1\Admin\EmpresasController as AdminEmpresasController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GridLayoutController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Api\V1\ChatAssistant\ChatAssistantConfigurationController;
 use App\Http\Controllers\Api\V1\ChatAssistant\ChatAssistantMessageController;
 use App\Http\Controllers\Api\V1\ChatAssistant\ChatAssistantProviderCatalogController;
+use App\Http\Controllers\Api\V1\ChatAssistant\ChatAssistantTurnsController;
+use App\Http\Controllers\Api\V1\Llm\LlmCredentialsController;
 use App\Http\Controllers\Api\V1\Config\ParametrosController;
+use App\Http\Controllers\Api\V1\GenParametrosController;
+use App\Http\Controllers\Api\V1\ExcelImport\ExcelImportGenController;
 use App\Http\Controllers\Api\V1\ExcelImport\ExcelImportHistoryController;
 use App\Http\Controllers\Api\V1\ExcelImport\ExcelImportLotController;
 use App\Http\Controllers\Api\V1\ExcelImport\ExcelImportProcessController;
@@ -23,6 +28,7 @@ use App\Http\Controllers\Api\V1\PedidosWeb\ClienteCabeceraController;
 use App\Http\Controllers\Api\V1\PedidosWeb\ComprobanteController;
 use App\Http\Controllers\Api\V1\PedidosWeb\ConsultaController;
 use App\Http\Controllers\Api\V1\PedidosWeb\DashboardController;
+use App\Http\Controllers\Api\V1\PedidosWeb\IntegracionExportComprobantesController;
 use App\Http\Controllers\Api\V1\PedidosWeb\IntegracionLogController;
 use App\Http\Controllers\Api\V1\PedidosWeb\IntegracionMaestroController;
 use App\Http\Controllers\Api\V1\PedidosWeb\MotivoCierreController;
@@ -80,6 +86,13 @@ Route::prefix('v1')->group(function (): void {
                 ->name('api.v1.users.me.preferences.locale');
             Route::patch('/users/me/preferences/theme', [UserPreferencesController::class, 'updateTheme'])
                 ->name('api.v1.users.me.preferences.theme');
+            Route::get('/llm-credentials/active', [LlmCredentialsController::class, 'showActive']);
+            Route::put('/llm-credentials/active', [LlmCredentialsController::class, 'setActive']);
+            Route::get('/llm-credentials', [LlmCredentialsController::class, 'index']);
+            Route::post('/llm-credentials', [LlmCredentialsController::class, 'store']);
+            Route::patch('/llm-credentials/{id}', [LlmCredentialsController::class, 'update'])->whereNumber('id');
+            Route::delete('/llm-credentials/{id}', [LlmCredentialsController::class, 'destroy'])->whereNumber('id');
+            Route::post('/chat-assistant/turns', ChatAssistantTurnsController::class);
             Route::get('/chat-assistant/providers', [ChatAssistantProviderCatalogController::class, 'index'])
                 ->name('api.v1.chat-assistant.providers');
             Route::get('/chat-assistant/me/configurations', [ChatAssistantConfigurationController::class, 'index'])
@@ -109,6 +122,8 @@ Route::prefix('v1')->group(function (): void {
                 ->name('api.v1.config.parametros-carga');
             Route::get('/config/parametros', [ParametrosController::class, 'index'])
                 ->name('api.v1.config.parametros');
+            Route::get('/parametros', [GenParametrosController::class, 'index'])
+                ->name('api.v1.parametros.index');
             Route::get('/articulos', [ArticuloController::class, 'index'])
                 ->name('api.v1.articulos.index');
             Route::get('/clientes', [VisibilityDataController::class, 'clients'])
@@ -162,6 +177,23 @@ Route::prefix('v1')->group(function (): void {
                 ->name('api.v1.tratativas.store');
 
             Route::prefix('excel-import')->group(function (): void {
+                Route::get('/processes/{codigo}/template', [ExcelImportGenController::class, 'template'])
+                    ->name('api.v1.excel-import.processes.template');
+                Route::post('/batches', [ExcelImportGenController::class, 'store'])
+                    ->name('api.v1.excel-import.batches.store');
+                Route::get('/batches/{batchId}', [ExcelImportGenController::class, 'show'])
+                    ->whereUuid('batchId')
+                    ->name('api.v1.excel-import.batches.show');
+                Route::get('/batches/{batchId}/errors', [ExcelImportGenController::class, 'errors'])
+                    ->whereUuid('batchId')
+                    ->name('api.v1.excel-import.batches.errors');
+                Route::get('/batches/{batchId}/errors/export', [ExcelImportGenController::class, 'exportErrors'])
+                    ->whereUuid('batchId')
+                    ->name('api.v1.excel-import.batches.errors.export');
+                Route::post('/batches/{batchId}/process', [ExcelImportGenController::class, 'process'])
+                    ->whereUuid('batchId')
+                    ->name('api.v1.excel-import.batches.process');
+
                 Route::get('/procesos/{codigoProceso}', [ExcelImportProcessController::class, 'show'])
                     ->name('api.v1.excel-import.procesos.show');
                 Route::get('/procesos/{codigoProceso}/plantilla', [ExcelImportProcessController::class, 'plantilla'])
@@ -224,6 +256,9 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/integracion/transacciones/{recurso}', [IntegracionMaestroController::class, 'receive'])
                 ->middleware(['integracion.importacion', 'throttle:integracion-transacciones'])
                 ->name('api.v1.integracion.transacciones.store');
+            Route::get('/integracion/comprobantes', [IntegracionExportComprobantesController::class, 'index'])
+                ->middleware(['integracion.importacion', 'throttle:integracion-export'])
+                ->name('api.v1.integracion.comprobantes.index');
             Route::get('/dashboard/operativo', [DashboardController::class, 'operativo'])
                 ->name('api.v1.dashboard.operativo');
             Route::get('/dashboard/resumen-mensual', [DashboardController::class, 'resumenMensual'])
@@ -241,7 +276,16 @@ Route::prefix('v1')->group(function (): void {
                 Route::put('/permisos/{id}', [AdminPermisoController::class, 'update'])->name('api.v1.admin.permisos.update');
                 Route::delete('/permisos/{id}', [AdminPermisoController::class, 'destroy'])->name('api.v1.admin.permisos.destroy');
                 Route::post('/permisos/batch', [AdminPermisoController::class, 'batch'])->name('api.v1.admin.permisos.batch');
-                Route::get('/usuarios', [AdminUsuarioLookupController::class, 'index'])->name('api.v1.admin.usuarios.index');
+                Route::get('/empresas', [AdminEmpresasController::class, 'index'])->name('api.v1.admin.empresas.index');
+                Route::get('/empresas/{id}', [AdminEmpresasController::class, 'show'])->whereNumber('id')->name('api.v1.admin.empresas.show');
+                Route::put('/empresas/{id}', [AdminEmpresasController::class, 'update'])->whereNumber('id')->name('api.v1.admin.empresas.update');
+                Route::get('/usuarios', [AdminUsuariosGenController::class, 'index'])->name('api.v1.admin.usuarios.index');
+                Route::get('/usuarios/{id}', [AdminUsuariosGenController::class, 'show'])->whereNumber('id')->name('api.v1.admin.usuarios.show');
+                Route::post('/usuarios', [AdminUsuariosGenController::class, 'store'])->name('api.v1.admin.usuarios.store');
+                Route::put('/usuarios/{id}', [AdminUsuariosGenController::class, 'update'])->whereNumber('id')->name('api.v1.admin.usuarios.update');
+                Route::patch('/usuarios/{id}', [AdminUsuariosGenController::class, 'update'])->whereNumber('id')->name('api.v1.admin.usuarios.patch');
+                Route::delete('/usuarios/{id}', [AdminUsuariosGenController::class, 'destroy'])->whereNumber('id')->name('api.v1.admin.usuarios.destroy');
+                Route::post('/usuarios/{id}/notify-access', [AdminUsuariosGenController::class, 'notifyAccess'])->whereNumber('id')->name('api.v1.admin.usuarios.notify-access');
             });
 
             require base_path('routes/genCapabilities.php');

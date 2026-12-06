@@ -74,7 +74,7 @@ async function mockThemeApi(
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ error: 0, respuesta: 'ok', resultado: [] }),
+      body: JSON.stringify({ error: 0, respuesta: 'ok', resultado: { items: [] } }),
     });
   });
 
@@ -139,7 +139,7 @@ test('abre selector de tema desde menu avatar', async ({ page }) => {
   await mockThemeApi(page);
   await loginAs(page);
 
-  await clickAvatarMenuItem(page, 'avatarMenuItemAppearance');
+  await clickAvatarMenuItem(page, 'userMenu.preferences');
   await expect(page.getByTestId('themeSelectorModal')).toBeVisible();
   await expect(page.getByTestId('themeOption-generic.light')).toBeVisible();
   await expect(page.getByTestId('themeOption-generic.dark')).toBeVisible();
@@ -149,7 +149,7 @@ test('aplicar previsualiza sin cerrar y confirmar persiste cerrando', async ({ p
   await mockThemeApi(page, { theme: 'generic.light', locale: 'pt' });
   await loginAs(page);
 
-  await clickAvatarMenuItem(page, 'avatarMenuItemAppearance');
+  await clickAvatarMenuItem(page, 'userMenu.preferences');
   await expect(page.getByTestId('themeCurrentValue')).toBeVisible();
   await expect(page.getByTestId('themeCurrentValue')).toContainText('Tema atual');
   await expect(page.getByTestId('themeCancelButton')).toBeVisible();

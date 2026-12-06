@@ -32,3 +32,7 @@ Estructura React + DevExtreme para módulos PedidosWeb: rutas, cliente API, inte
 
 - [ ] Rutas registradas y protegidas
 - [ ] Placeholders o páginas vacías enlazadas al menú seed
+
+## Historial — CC PQ #28 (Parte I 04/12/2026)
+
+Shell SDK: menú vía `MenuSidebar` sin TreeView host; pie sin tenant duplicado; navegación in-app (`findProcessRouteByMenuKey`). Defecto de expansión visual del menú → Framework. Ver [I-CC-PQ-28-30-38](../../04-tareas/101-PedidosWeb/I-CC-PQ-28-30-38-cierre-formal.md).

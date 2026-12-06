@@ -1,6 +1,4 @@
-import { TareasProgramadasRouter } from '../tareasProgramadas/TareasProgramadasSdkRoutes';
-
-/** Punto de entrada menú GEN-13 — enrutamiento interno bajo `/general/tareas-programadas/*`. */
+/** @deprecated Rutas en `protectedRoutes` → `TareasProgramadasLayout`. */
 export function TareasProgramadasPage() {
-  return <TareasProgramadasRouter />;
+  return null;
 }

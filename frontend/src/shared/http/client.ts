@@ -11,8 +11,10 @@ export function getApiBaseUrl(): string {
 }
 
 export function buildTenantHeaders(cliente?: string): Record<string, string> {
+  const tenant = (cliente ?? getActiveTenantSync()).trim().toUpperCase();
+
   return {
-    [tenantHeaderName]: cliente ?? getActiveTenantSync(),
+    [tenantHeaderName]: tenant,
   };
 }
 

@@ -71,3 +71,4 @@ HU-101-015…018, HU-101-021…023, HU-101-028
 | 30/07/2026 | CC PQ #10 | Columna UI `cantidadVenta` (solo Detalle de Pedidos) |
 | 31/08/2026 | Parte I | Unificación `SPEC-101-11-consultas-ui-update`. Sin updates abiertos |
 | 21/09/2026 | Parte I · CC PQ #17 | Unificación `SPEC-101-11-consultas-ui-update`: columna `especial` en detalle pedidos |
+| 04/12/2026 | Parte I · CC PQ #30 | Unificación `SPEC-101-27-cc30-informes-sdk-update`: informes con GEN-11/12, layouts y export SDK; kardex mobile |

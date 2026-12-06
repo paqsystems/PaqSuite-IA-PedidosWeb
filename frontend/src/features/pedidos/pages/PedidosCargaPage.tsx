@@ -10,8 +10,8 @@ import { isDevExtremeUserChange } from '../../../shared/ui/devextremeUserChange'
 import { isNativeApp } from '../../../shared/platform/isNativeApp';
 import { useRequiredSessionContext } from '../../auth/AuthProvider';
 import { fetchPublicConfig } from '../../config/api/publicConfigApi';
-import { ExcelImportHostToolbar } from '../../excelImport/components/ExcelImportHostToolbar';
-import type { ExcelImportHostResult } from '../../excelImport/types/excelImportHostTypes';
+import { ExcelImportToolbar } from '@paqsuite/react-core';
+import type { ExcelImportCompletePayload } from '@paqsuite/react-core';
 import {
   cancelarEdicionPedido,
   copiarComprobante,
@@ -51,10 +51,12 @@ import {
 import { actualizarPreciosRenglonesPorLista } from '../utils/actualizarPreciosRenglones';
 import { mergeArticulosStockPrecios } from '../utils/mergeArticulosStockPrecios';
 import { EXCEL_PROCESO_PEDIDO_INDIVIDUAL } from '../constants/excelImportCarga';
+import { extractValidRowsFromGenExcelComplete } from '../utils/mapGenExcelImportComplete';
 import {
   isPedidosCargaExcelImportDisabled,
   mapExcelRowToCabecera,
   mapExcelRowsToRenglones,
+  type ExcelImportRowPayload,
 } from '../utils/mapExcelImportToCarga';
 import {
   calcularBonificacionNeta,
@@ -80,7 +82,7 @@ import {
   resolvePedidosCargaErroresDialogCopy,
   type PedidosCargaErroresDialogContext,
 } from '../utils/resolvePedidosCargaErroresDialogCopy';
-import { CargaAsistenteIaPanel } from '../cargaAsistenteIa/components/CargaAsistenteIaPanel';
+import { CargaAsistenteIaSdkPanel } from '../cargaAsistenteIa/components/CargaAsistenteIaSdkPanel';
 import {
   buildCargaAsistenteDraftContext,
   mapFunctionalProfileToPerfilUsuario,
@@ -1264,12 +1266,12 @@ function PedidosCargaWebPage() {
   const erroresDialogCopy = resolvePedidosCargaErroresDialogCopy(erroresDialogContext);
 
   const handleExcelImportComplete = useCallback(
-    async (result: ExcelImportHostResult) => {
-      if (result.validRows.length === 0) {
+    async (validRows: ExcelImportRowPayload[]) => {
+      if (validRows.length === 0) {
         return;
       }
 
-      const firstRow = result.validRows[0];
+      const firstRow = validRows[0];
       const codCliente = String(firstRow.cod_cliente ?? '').trim();
       if (!codCliente) {
         return;
@@ -1286,7 +1288,7 @@ function PedidosCargaWebPage() {
           mergedCabecera.bonif2,
           mergedCabecera.bonif3,
         );
-        const importedRenglones = mapExcelRowsToRenglones(result.validRows);
+        const importedRenglones = mapExcelRowsToRenglones(validRows);
 
         setSelectedCliente(codCliente);
         setCatalogos(cabeceraResult.catalogos);
@@ -1336,14 +1338,16 @@ function PedidosCargaWebPage() {
         </p>
       ) : null}
 
-      {excelImportEnabled && !isImportacionMasivaReadonly ? (
+      {excelImportEnabled && !isImportacionMasivaReadonly && !isNativeApp() ? (
         <div className="pedidosCargaExcelToolbar" data-testid="pedidos-carga-excel-toolbar">
           <p className="pedidosCargaExcelToolbar__hint">{t('pedidos.carga.excelImport.toolbarHint')}</p>
-          <ExcelImportHostToolbar
-            codigoProceso={EXCEL_PROCESO_PEDIDO_INDIVIDUAL}
+          <ExcelImportToolbar
+            processCode={EXCEL_PROCESO_PEDIDO_INDIVIDUAL}
+            capabilityEnabled={excelImportEnabled}
             disabled={excelImportDisabled}
-            onComplete={(result) => {
-              void handleExcelImportComplete(result);
+            t={(key) => t(key)}
+            onComplete={(payload: ExcelImportCompletePayload) => {
+              void handleExcelImportComplete(extractValidRowsFromGenExcelComplete(payload));
             }}
           />
         </div>
@@ -1658,7 +1662,7 @@ function PedidosCargaWebPage() {
         </div>
 
         {!isImportacionMasivaReadonly ? (
-          <CargaAsistenteIaPanel
+          <CargaAsistenteIaSdkPanel
             buildDraftContext={buildAsistenteDraftContext}
             readOnly={readOnly}
             onSelectCliente={async (codCliente) => {

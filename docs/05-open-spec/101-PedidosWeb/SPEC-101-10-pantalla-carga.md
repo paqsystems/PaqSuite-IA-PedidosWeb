@@ -131,3 +131,5 @@ Fuente de verdad UI: [pantalla-carga-comprobante-ui.md](../../02-producto/Pedido
 | 31/08/2026 | Parte I | Unificación `SPEC-101-10-pantalla-carga-update`. Sin updates abiertos |
 | 12/09/2026 | Parte I · CC PQ #13 | Unificación del nuevo `SPEC-101-10-pantalla-carga-update`: `maxLength={60}` en leyendas 1–5 para web y native |
 | 21/09/2026 | Parte I · CC PQ #17 | Unificación `SPEC-101-10-pantalla-carga-update`: sufijo ` (*)` en lookup artículos especiales |
+| 04/12/2026 | Parte I · CC PQ #31 · GEN-11 | Unificación `SPEC-101-28-cc31-carga-pedidos-sdk-update`: `PedidosCargaRenglonesGrid` e `ImportacionMasivaGrid` con `ProcessDataGrid`; Excel → CC #38 |
+| 04/12/2026 | Parte I · CC PQ #38 · GEN-14 | Toolbar Excel SDK en carga individual (ver SPEC-101-16 § CC #38) |

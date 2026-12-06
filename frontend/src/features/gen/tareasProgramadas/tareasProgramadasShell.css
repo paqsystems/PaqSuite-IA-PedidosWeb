@@ -1,3 +1,13 @@
+.pwTareasProgramadas__title {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.pwTareasProgramadas__body {
+  margin-top: 0.5rem;
+}
+
 .pwTareasProgramadas__nav {
   display: flex;
   flex-wrap: wrap;

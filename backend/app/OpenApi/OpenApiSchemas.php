@@ -34,6 +34,7 @@ namespace App\OpenApi;
  *     @OA\Property(property="functionalProfile", type="string", example="cliente"),
  *     @OA\Property(property="codCliente", type="string", nullable=true, example="CLIMVP001"),
  *     @OA\Property(property="codVendedor", type="string", nullable=true, example=null),
+ *     @OA\Property(property="installationName", type="string", example="PaqSuite Develop"),
  *     @OA\Property(property="locale", type="string", example="es"),
  *     @OA\Property(property="theme", type="string", example="generic.light"),
  *     @OA\Property(property="firstLogin", type="boolean", example=false),

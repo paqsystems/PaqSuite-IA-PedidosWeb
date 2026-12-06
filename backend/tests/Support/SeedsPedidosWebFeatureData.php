@@ -243,6 +243,9 @@ trait SeedsPedidosWebFeatureData
             (string) config('paqsuite_visibility.procedimientos.consultasDeuda'),
             (string) config('paqsuite_visibility.procedimientos.consultasCheques'),
             (string) config('paqsuite_visibility.procedimientos.consultasHistorialVentas'),
+            (string) config('paqsuite_visibility.procedimientos.consultasPedidosIngresados'),
+            (string) config('paqsuite_visibility.procedimientos.consultasPresupuestos'),
+            (string) config('paqsuite_visibility.procedimientos.consultasDetallePedidos'),
         ];
 
         foreach ($procedimientos as $procedimiento) {

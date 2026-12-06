@@ -46,6 +46,27 @@ class Kernel extends HttpKernel
     ];
 
     /**
+     * Tenancy must switch the operational database before Sanctum resolves
+     * the bearer token.
+     *
+     * @var array<int, class-string>
+     */
+    protected $middlewarePriority = [
+        \Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests::class,
+        \Illuminate\Cookie\Middleware\EncryptCookies::class,
+        \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+        \Illuminate\Session\Middleware\StartSession::class,
+        \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+        \App\Http\Middleware\PaqTenantStackMiddleware::class,
+        \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
+        \Illuminate\Routing\Middleware\ThrottleRequests::class,
+        \Illuminate\Routing\Middleware\ThrottleRequestsWithRedis::class,
+        \Illuminate\Contracts\Session\Middleware\AuthenticatesSessions::class,
+        \Illuminate\Routing\Middleware\SubstituteBindings::class,
+        \Illuminate\Auth\Middleware\Authorize::class,
+    ];
+
+    /**
      * The application's middleware aliases.
      *
      * Aliases may be used to conveniently assign middleware to routes and groups.
@@ -63,7 +84,8 @@ class Kernel extends HttpKernel
         'signed' => \App\Http\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
-        'paq.tenant' => \App\Http\Middleware\ValidatePaqTenant::class,
+        'paq.tenant' => \App\Http\Middleware\PaqTenantStackMiddleware::class,
+        'paq.tenant.legacy' => \App\Http\Middleware\ValidatePaqTenant::class,
         'paq.emissionDesignerSanctum' => \App\Http\Middleware\ResolveSanctumUserOptionally::class,
         'admin.security.enabled' => \App\Http\Middleware\EnsureAdminSecurityEnabled::class,
         'integracion.importacion' => \App\Http\Middleware\EnsureIntegracionImportacion::class,

@@ -16,6 +16,9 @@ final class PedidosWebEmissionPilotApiTest extends TestCase
         parent::setUp();
         $this->setUpAuthenticatesPaqTenant();
 
+        config()->set('paqsuite.instalacion.resolver', 'config');
+        config()->set('paqsuite.instalaciones.DESARROLLO|pedidosweb.nombre', 'PaqSuite Develop');
+
         $this->artisan('paqsuite:seed-menus-mvp')->assertExitCode(0);
         $this->artisan('paqsuite:seed-seguridad-mvp')->assertExitCode(0);
 
@@ -26,9 +29,6 @@ final class PedidosWebEmissionPilotApiTest extends TestCase
         $this->seed(PedidosWebEmissionPilotSeeder::class);
     }
 
-    /**
-     * @dataProvider pilotProcessProvider
-     */
     public function testProcessesCatalogExposesDisplayNames(): void
     {
         $headers = $this->authHeadersFor('supervisor.mvp');
@@ -68,6 +68,9 @@ final class PedidosWebEmissionPilotApiTest extends TestCase
         }
     }
 
+    /**
+     * @dataProvider pilotProcessProvider
+     */
     public function testPilotProcessEmitsPdf(string $processCode): void
     {
         $headers = $this->authHeadersFor('supervisor.mvp');

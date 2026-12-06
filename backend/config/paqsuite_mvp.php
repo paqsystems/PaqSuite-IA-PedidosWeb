@@ -37,6 +37,8 @@ return [
         ['menuKey' => 'grupoSeguridad', 'procedimiento' => 'grp_seguridad', 'text' => 'Seguridad', 'orden' => 70, 'tipoProceso' => 'G'],
         ['menuKey' => 'adminRoles', 'procedimiento' => 'pw_adminroles', 'text' => 'Administracion de roles', 'orden' => 71, 'routeName' => '/admin/roles', 'parentProcedimiento' => 'grp_seguridad'],
         ['menuKey' => 'adminPermisos', 'procedimiento' => 'pw_adminpermisos', 'text' => 'Administracion de permisos', 'orden' => 72, 'routeName' => '/admin/permisos', 'parentProcedimiento' => 'grp_seguridad'],
+        ['menuKey' => 'adminEmpresas', 'procedimiento' => 'pw_adminempresas', 'text' => 'Administracion de empresas', 'orden' => 73, 'routeName' => '/admin/empresas', 'parentProcedimiento' => 'grp_seguridad'],
+        ['menuKey' => 'adminUsuarios', 'procedimiento' => 'pw_adminusuarios', 'text' => 'Administracion de usuarios', 'orden' => 74, 'routeName' => '/admin/usuarios', 'parentProcedimiento' => 'grp_seguridad'],
     ],
 
     'roles' => [

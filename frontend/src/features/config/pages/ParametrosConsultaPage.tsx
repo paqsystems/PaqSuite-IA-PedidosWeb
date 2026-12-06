@@ -1,17 +1,48 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Column } from 'devextreme-react/data-grid';
-import { isNativeApp } from '../../../shared/platform/isNativeApp';
+import { ParametrosGeneralesPage, isNativeApp } from '@paqsuite/react-core';
 import { ConsultaKardexMobileView } from '../../../shared/consultas/ConsultaKardexMobileView';
-import { ConsultaGridPage } from '../../consultas/components/ConsultaGridPage';
+import { getStoredToken } from '../../auth/authStorage';
+import { getActiveTenantSync } from '../../../shared/mobile/mobileRuntime';
 import { fetchParametrosConsulta, type ParametroConsultaRow } from '../api/parametrosConsultaApi';
 import { mapParametroConsultaRow } from '../utils/resolveParametroConsultaTexts';
+import './parametrosConsultaReadOnly.css';
 
-const proceso = 'pw_consultaparametros';
-const gridId = 'pw_consultaparametros';
+const PROGRAMA = 'PedidosWeb';
+
+function remapParametrosI18nKey(key: string): string {
+  if (key.startsWith('parametros.PedidosWeb.')) {
+    return key.replace('parametros.PedidosWeb.', 'parametros.pedidosWeb.');
+  }
+
+  return key;
+}
 
 export function ParametrosConsultaPage() {
   const { t, i18n } = useTranslation();
+  const native = isNativeApp();
+  const accessToken = getStoredToken() ?? undefined;
+  const platform = useMemo(
+    () => ({
+      cliente: getActiveTenantSync(),
+      tenancy: 'single' as const,
+    }),
+    [],
+  );
+
+  const translateParametros = useCallback(
+    (key: string) => {
+      const hostKey = remapParametrosI18nKey(key);
+      const hostValue = t(hostKey, { defaultValue: '' });
+      if (hostValue !== '' && hostValue !== hostKey) {
+        return hostValue;
+      }
+
+      return t(key, { defaultValue: key });
+    },
+    [t],
+  );
+
   const loadData = useCallback(async () => {
     const result = await fetchParametrosConsulta();
 
@@ -21,7 +52,7 @@ export function ParametrosConsultaPage() {
     };
   }, [t, i18n.language]);
 
-  if (isNativeApp()) {
+  if (native) {
     return (
       <ConsultaKardexMobileView
         mode="client"
@@ -40,7 +71,7 @@ export function ParametrosConsultaPage() {
             visible: (item) => item.tooltip.trim().length > 0,
           },
         ]}
-        renderCard={(item) => (
+        renderCard={(item: ParametroConsultaRow) => (
           <article className="consultaKardexCard">
             <div className="consultaKardexCard__title">{item.caption}</div>
             <div className="consultaKardexCard__subtitle">{item.valorMostrado}</div>
@@ -51,26 +82,14 @@ export function ParametrosConsultaPage() {
   }
 
   return (
-    <ConsultaGridPage<ParametroConsultaRow>
-      pageTestId="page-parametros-consulta"
-      pageTitleKey="pages.consultaParametros"
-      proceso={proceso}
-      gridId={gridId}
-      loadData={loadData}
-      rowActions={[]}
-      columns={
-        <>
-          <Column dataField="caption" caption={t('parametros.column.caption')} />
-          <Column
-            dataField="valorMostrado"
-            caption={t('parametros.column.valor')}
-            alignment="center"
-            cssClass="parametrosConsultaPage__valorColumn"
-          />
-          <Column dataField="tooltip" caption={t('parametros.column.tooltip')} />
-          <Column dataField="tipoValor" caption={t('parametros.column.tipoValor')} visible={false} />
-        </>
-      }
-    />
+    <div className="pqParametrosConsultaReadOnly" data-testid="page-parametros-consulta">
+      <ParametrosGeneralesPage
+        programa={PROGRAMA}
+        t={translateParametros}
+        platform={platform}
+        accessToken={accessToken}
+        testId="page-parametros-consulta"
+      />
+    </div>
   );
 }

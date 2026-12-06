@@ -59,6 +59,8 @@ final class AuthorizedMenuBuilder
         $blockedProcedimientos = [
             'pw_adminroles',
             'pw_adminpermisos',
+            'pw_adminempresas',
+            'pw_adminusuarios',
             'seguridad_roles',
             'seguridad_permisos',
             'grp_seguridad',
@@ -76,6 +78,14 @@ final class AuthorizedMenuBuilder
             }
 
             if ($routeName === '/admin/permisos' || str_starts_with($routeName, '/admin/permisos/')) {
+                return false;
+            }
+
+            if ($routeName === '/admin/empresas' || str_starts_with($routeName, '/admin/empresas/')) {
+                return false;
+            }
+
+            if ($routeName === '/admin/usuarios' || str_starts_with($routeName, '/admin/usuarios/')) {
                 return false;
             }
 
@@ -184,14 +194,20 @@ final class AuthorizedMenuBuilder
         }
         $tipoProceso = (string) ($menu->tipo_proceso ?? '');
 
+        $resolvedRoute = $routePath !== '' ? $routePath : null;
+
         return [
             'id' => (int) $menu->id,
             'menuKey' => $menuKey,
             'labelKey' => 'menu.'.$menuKey,
             'text' => (string) $menu->text,
-            'routePath' => $routePath !== '' ? $routePath : null,
+            'routePath' => $resolvedRoute,
+            'routeName' => $resolvedRoute,
             'procedimiento' => (string) $menu->procedimiento,
             'tipoProceso' => $tipoProceso !== '' ? $tipoProceso : null,
+            'processType' => $tipoProceso !== '' ? $tipoProceso : null,
+            'iconName' => null,
+            'permissions' => null,
             'order' => (int) $menu->orden,
             'nodeType' => $this->menuNodeTypeResolver->resolve($routePath, $tipoProceso),
             'children' => [],

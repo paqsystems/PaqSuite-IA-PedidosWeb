@@ -219,6 +219,12 @@
   -webkit-overflow-scrolling: touch;
 }
 
+.pq-route-loading {
+  padding: 2rem;
+  color: var(--shell-muted-text-color, #64748b);
+  font-size: 0.95rem;
+}
+
 .shellFooter {
   grid-area: footer;
   display: flex;

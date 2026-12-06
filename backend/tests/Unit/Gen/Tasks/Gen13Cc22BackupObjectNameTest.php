@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Gen\Tasks;
 
-use Carbon\Carbon;
 use DateTimeImmutable;
 use PaqSuite\LaravelCore\Tasks\Backup\BackupObjectName;
 use PHPUnit\Framework\TestCase;
@@ -31,10 +30,10 @@ final class Gen13Cc22BackupObjectNameTest extends TestCase
 
     public function testForDatabaseWeekdayOnly(): void
     {
-        Carbon::setTestNow(Carbon::parse('2026-06-14 12:00:00', 'UTC'));
-        $name = BackupObjectName::forDatabase('x', false, null, true, false);
+        // BackupObjectName usa DateTimeImmutable explícito (no Carbon::setTestNow).
+        $startedAt = new DateTimeImmutable('2026-06-14 12:00:00', new \DateTimeZone('UTC'));
+        $name = BackupObjectName::forDatabase('x', false, $startedAt, true, false);
         $this->assertSame('x-s00.bak', $name);
-        Carbon::setTestNow();
     }
 
     public function testForDatabaseNoSuffixes(): void

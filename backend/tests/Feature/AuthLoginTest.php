@@ -16,6 +16,9 @@ final class AuthLoginTest extends TestCase
 
         $this->seedPassword = (string) config('paqsuite_seed.mvpPassword');
 
+        config()->set('paqsuite.instalacion.resolver', 'config');
+        config()->set('paqsuite.instalaciones.DESARROLLO|pedidosweb.nombre', 'PaqSuite Develop');
+
         $this->artisan('paqsuite:seed-menus-mvp')->assertExitCode(0);
         $this->artisan('paqsuite:seed-seguridad-mvp')->assertExitCode(0);
     }
@@ -31,6 +34,7 @@ final class AuthLoginTest extends TestCase
             ->assertJsonPath('error', 0)
             ->assertJsonPath('resultado.functionalProfile', 'cliente')
             ->assertJsonPath('resultado.codCliente', 'CLIMVP001')
+            ->assertJsonPath('resultado.installationName', 'PaqSuite Develop')
             ->assertJsonPath('resultado.inactivityTimeoutMinutes', 10)
             ->assertJsonPath('resultado.security.roles.0', 'Cliente')
             ->assertJsonStructure(['resultado' => ['token']]);
@@ -84,6 +88,7 @@ final class AuthLoginTest extends TestCase
         ], $this->tenantHeaders());
 
         $response->assertUnauthorized()
+            ->assertJsonPath('error', 5102)
             ->assertJsonPath('respuesta', 'auth.invalidCredentials');
     }
 
@@ -106,6 +111,7 @@ final class AuthLoginTest extends TestCase
         ], $this->tenantHeaders());
 
         $response->assertForbidden()
+            ->assertJsonPath('error', 5101)
             ->assertJsonPath('respuesta', 'auth.noCommercialProfile');
     }
 
@@ -117,6 +123,7 @@ final class AuthLoginTest extends TestCase
         ], $this->tenantHeaders());
 
         $response->assertForbidden()
+            ->assertJsonPath('error', 5101)
             ->assertJsonPath('respuesta', 'auth.noCommercialProfile');
     }
 
@@ -135,7 +142,7 @@ final class AuthLoginTest extends TestCase
         ]))
             ->assertOk()
             ->assertJsonPath('error', 0)
-            ->assertJsonStructure(['resultado' => [['id', 'menuKey', 'text']]]);
+            ->assertJsonStructure(['resultado' => ['items' => [['id', 'menuKey', 'text']]]]);
     }
 
     public function testInvalidTenantReturns400(): void

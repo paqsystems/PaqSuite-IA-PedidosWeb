@@ -1,9 +1,13 @@
 import { useEffect } from 'react';
+import {
+  shouldStartIdleSession,
+  startIdleSession,
+  stopIdleSession,
+} from '@paqsuite/react-core';
 import { useAuth } from './AuthProvider';
 import { authExpiredEventName } from './authEvents';
 import type { AuthExpiredDetail } from './authEvents';
 import { inactivityLogoutEnabled } from './sessionInactivity';
-import { useInactivityTimeout } from './useInactivityTimeout';
 
 export function SessionLifecycleManager() {
   const { isAuthenticated, sessionContext, expireSession } = useAuth();
@@ -22,13 +26,34 @@ export function SessionLifecycleManager() {
     };
   }, [expireSession]);
 
-  useInactivityTimeout({
-    enabled: inactivityLogoutEnabled && isAuthenticated && sessionContext !== null,
-    inactivityTimeoutMinutes: sessionContext?.inactivityTimeoutMinutes,
-    onExpire: () => {
-      void expireSession({ reasonKey: 'auth.unauthenticated', revokeToken: true });
-    },
-  });
+  useEffect(() => {
+    if (!inactivityLogoutEnabled || !isAuthenticated || sessionContext === null) {
+      stopIdleSession();
+      return;
+    }
+
+    if (!shouldStartIdleSession(sessionContext.firstLogin)) {
+      stopIdleSession();
+      return;
+    }
+
+    startIdleSession({
+      minutosWeb: sessionContext.inactivityTimeoutMinutes ?? undefined,
+      onExpire: () => {
+        void expireSession({ reasonKey: 'auth.unauthenticated', revokeToken: true });
+      },
+    });
+
+    return () => {
+      stopIdleSession();
+    };
+  }, [
+    expireSession,
+    isAuthenticated,
+    sessionContext?.firstLogin,
+    sessionContext?.inactivityTimeoutMinutes,
+    sessionContext,
+  ]);
 
   return null;
 }

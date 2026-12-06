@@ -3,6 +3,43 @@
 namespace App\Providers;
 
 use App\Repositories\Gen\Emissions\ConfigFallbackEmissionRepository;
+use App\Repositories\Sp\ExcelImport\PedidosWebSpExcelImportRepository;
+use App\Services\ExcelImport\ExcelCompatibleXlsxBinaryExporter;
+use App\Services\ExcelImport\Gen\PedidoIndividualGenExcelImportHandler;
+use App\Services\ExcelImport\Gen\PedidosWebExcelImportValidationOrchestrator;
+use App\Services\ExcelImport\Gen\PedidosWebGenBatchLotValidator;
+use App\Services\ExcelImport\Gen\PedidosWebGenExcelStructuralRowService;
+use App\Services\ExcelImport\PedidosWebExcelImportBinaryExporter;
+use App\Services\ExcelImport\NullExcelImportAuditPort;
+use App\Services\ExcelImport\NullExcelImportNotificationPort;
+use App\Services\ExcelImport\SyncNoopExcelImportTaskDispatcher;
+use App\Repositories\PedidosWebUserPreferencesRepository;
+use App\Repositories\Sp\PedidosWebSpCaller;
+use App\Repositories\Sp\PedidosWebSpLogIntegracionRepository;
+use App\Repositories\Sp\PedidosWebSpComprobanteConsultaRepository;
+use App\Repositories\Sp\PedidosWebSpDetallePedidosConsultaRepository;
+use App\Repositories\Sp\PedidosWebSpGrabacionValidacionRepository;
+use App\Repositories\Sp\PedidosWebSpPedidoReadRepository;
+use App\Repositories\Sp\PedidosWebSpPedidoWriteRepository;
+use App\Repositories\Sp\PedidosWebSpArticuloCargaLookupRepository;
+use App\Repositories\Sp\PedidosWebSpArticuloRepository;
+use App\Repositories\Sp\PedidosWebSpClienteRepository;
+use App\Repositories\Sp\PedidosWebSpDashboardRepository;
+use App\Repositories\Sp\PedidosWebSpIntegracionExportComprobantesRepository;
+use App\Repositories\Sp\PedidosWebSpIntegracionMaestroRepository;
+use App\Repositories\Sp\PedidosWebSpIntegracionTransaccionRepository;
+use App\Repositories\Sp\PedidosWebSpVisibilityDataRepository;
+use App\Repositories\Sp\PedidosWebSpCabeceraInicialRepository;
+use App\Repositories\Sp\PedidosWebSpCargaCatalogoRepository;
+use App\Repositories\Sp\PedidosWebSpChequesConsultaRepository;
+use App\Repositories\Sp\PedidosWebSpDeudaConsultaRepository;
+use App\Repositories\Sp\PedidosWebSpHistorialVentasConsultaRepository;
+use App\Repositories\Sp\PedidosWebSpStockConsultaRepository;
+use App\Repositories\Sp\PedidosWebSpVisibleClientsRepository;
+use App\Repositories\Sp\PedidosWebSpLlmCredentialRepository;
+use App\Repositories\Sp\PedidosWebSpParametroRepository;
+use App\Repositories\Sp\PedidosWebSpUserAdminRepository;
+use App\Services\Llm\HostHttpLlmChatCompletionClient;
 use App\Repositories\Gen\Emissions\FakePdfArtifactFactory;
 use App\Services\Emissions\EmissionDxReportingEngineFactory;
 use App\Repositories\Gen\Emissions\FileEmissionArtifactStorage;
@@ -69,8 +106,38 @@ use PaqSuite\LaravelCore\Tasks\TaskExecutionService;
 use PaqSuite\LaravelCore\Tasks\TaskExecutionServiceFactory;
 use PaqSuite\LaravelCore\Tasks\TaskMailNotifier;
 use PaqSuite\LaravelCore\Tasks\TaskProcessRegistry;
+use PaqSuite\LaravelCore\ExcelImport\Contracts\ExcelImportAuditPort;
+use PaqSuite\LaravelCore\ExcelImport\Contracts\ExcelImportBinaryExporter;
+use PaqSuite\LaravelCore\ExcelImport\Contracts\ExcelImportNotificationPort;
+use PaqSuite\LaravelCore\ExcelImport\Contracts\ExcelImportRepository;
+use PaqSuite\LaravelCore\ExcelImport\Contracts\ExcelImportTaskDispatcher;
+use PaqSuite\LaravelCore\ExcelImport\Contracts\ExcelWorkbookParser;
+use PaqSuite\LaravelCore\ExcelImport\ExcelImportAsyncThreshold;
+use PaqSuite\LaravelCore\ExcelImport\ExcelImportCapabilityGuard;
+use PaqSuite\LaravelCore\ExcelImport\ExcelImportHandlerRegistry;
+use PaqSuite\LaravelCore\ExcelImport\ExcelImportProcessOrchestrator;
+use PaqSuite\LaravelCore\ExcelImport\ExcelImportSettings;
+use PaqSuite\LaravelCore\ExcelImport\MinimalXlsxExcelImportBinaryExporter;
+use PaqSuite\LaravelCore\ExcelImport\ZipXmlExcelWorkbookParser;
+use PaqSuite\LaravelCore\ChatAssistant\ChatAssistantTurnService;
+use PaqSuite\LaravelCore\ChatAssistant\ChatAssistantTurnValidator;
+use PaqSuite\LaravelCore\ChatAssistant\Contracts\ChatCorpusProvider;
+use PaqSuite\LaravelCore\ChatAssistant\Contracts\LlmChatCompletionClient;
+use PaqSuite\LaravelCore\ChatAssistant\EmptyChatCorpusProvider;
+use PaqSuite\LaravelCore\I18n\LocaleNormalizer;
+use PaqSuite\LaravelCore\Llm\Contracts\ActiveLlmCredentialPreferenceRepository;
+use PaqSuite\LaravelCore\Llm\Contracts\LlmCredentialRepository;
+use PaqSuite\LaravelCore\Llm\Contracts\SecretCipher;
+use PaqSuite\LaravelCore\Llm\LaravelCryptSecretCipher;
+use PaqSuite\LaravelCore\Llm\LlmCredentialResolver;
+use PaqSuite\LaravelCore\Llm\LlmCredentialService;
+use PaqSuite\LaravelCore\Auth\DictionaryAuthParametroStore;
+use PaqSuite\LaravelCore\Auth\ParametroStore;
 use PaqSuite\LaravelCore\Security\EmpresaAdminRepository;
 use PaqSuite\LaravelCore\Security\StoredProcedureEmpresaAdminRepository;
+use PaqSuite\LaravelCore\Security\UserAdminRepository;
+use PaqSuite\LaravelCore\Security\UserPreferencesRepository;
+use PaqSuite\LaravelCore\Parametros\Contracts\ParametroRepository;
 use PaqSuite\LaravelCore\Tenancy\MenuProcedimientoChecker;
 
 /**
@@ -84,10 +151,95 @@ final class PedidosWebGenCapabilitiesServiceProvider extends ServiceProvider
             EmpresaAdminRepository::class,
             static fn (): StoredProcedureEmpresaAdminRepository => new StoredProcedureEmpresaAdminRepository(null),
         );
+        $this->app->singleton(PedidosWebSpCaller::class);
+        $this->app->singleton(PedidosWebSpLogIntegracionRepository::class);
+        $this->app->singleton(PedidosWebSpVisibleClientsRepository::class);
+        $this->app->singleton(PedidosWebSpGrabacionValidacionRepository::class);
+        $this->app->singleton(PedidosWebSpArticuloRepository::class);
+        $this->app->singleton(PedidosWebSpArticuloCargaLookupRepository::class);
+        $this->app->singleton(PedidosWebSpClienteRepository::class);
+        $this->app->singleton(PedidosWebSpDashboardRepository::class);
+        $this->app->singleton(PedidosWebSpVisibilityDataRepository::class);
+        $this->app->singleton(PedidosWebSpIntegracionMaestroRepository::class);
+        $this->app->singleton(PedidosWebSpIntegracionTransaccionRepository::class);
+        $this->app->singleton(PedidosWebSpIntegracionExportComprobantesRepository::class);
+        $this->app->singleton(PedidosWebSpPedidoReadRepository::class);
+        $this->app->singleton(PedidosWebSpPedidoWriteRepository::class);
+        $this->app->singleton(PedidosWebSpCabeceraInicialRepository::class);
+        $this->app->singleton(PedidosWebSpCargaCatalogoRepository::class);
+        $this->app->singleton(PedidosWebSpDeudaConsultaRepository::class);
+        $this->app->singleton(PedidosWebSpChequesConsultaRepository::class);
+        $this->app->singleton(PedidosWebSpHistorialVentasConsultaRepository::class);
+        $this->app->singleton(PedidosWebSpStockConsultaRepository::class);
+        $this->app->singleton(PedidosWebSpComprobanteConsultaRepository::class);
+        $this->app->singleton(PedidosWebSpDetallePedidosConsultaRepository::class);
+        $this->app->singleton(PedidosWebSpLlmCredentialRepository::class);
+        $this->app->singleton(LlmCredentialRepository::class, PedidosWebSpLlmCredentialRepository::class);
+        $this->app->singleton(ActiveLlmCredentialPreferenceRepository::class, PedidosWebSpLlmCredentialRepository::class);
+        $this->app->singleton(SecretCipher::class, LaravelCryptSecretCipher::class);
+        $this->app->singleton(LlmCredentialService::class, function ($app) {
+            $repo = $app->make(PedidosWebSpLlmCredentialRepository::class);
+
+            return new LlmCredentialService(
+                $repo,
+                $repo,
+                $app->make(SecretCipher::class),
+            );
+        });
+        $this->app->singleton(LlmCredentialResolver::class, function ($app) {
+            $repo = $app->make(PedidosWebSpLlmCredentialRepository::class);
+
+            return new LlmCredentialResolver(
+                $repo,
+                $repo,
+                $app->make(SecretCipher::class),
+            );
+        });
+        $this->app->singleton(UserPreferencesRepository::class, PedidosWebUserPreferencesRepository::class);
+        $this->app->singleton(ChatCorpusProvider::class, EmptyChatCorpusProvider::class);
+        $this->app->singleton(LlmChatCompletionClient::class, HostHttpLlmChatCompletionClient::class);
+        $this->app->singleton(ChatAssistantTurnService::class, function ($app) {
+            return new ChatAssistantTurnService(
+                new ChatAssistantTurnValidator(),
+                $app->make(LlmCredentialResolver::class),
+                $app->make(ChatCorpusProvider::class),
+                $app->make(LlmChatCompletionClient::class),
+                $app->make(UserPreferencesRepository::class),
+                new LocaleNormalizer(config('paqsuite.supported_locales', ['es', 'en', 'pt', 'fr', 'it'])),
+            );
+        });
+        $this->app->singleton(UserAdminRepository::class, PedidosWebSpUserAdminRepository::class);
+        $this->app->singleton(ParametroRepository::class, PedidosWebSpParametroRepository::class);
+        $this->app->singleton(ParametroStore::class, function ($app) {
+            return new DictionaryAuthParametroStore($app->make(ParametroRepository::class));
+        });
         $this->app->singleton(PedidosWebSdkSqlDeployer::class);
         $this->app->singleton(InstallationCatalogSyncContract::class, PedidosWebInstallationCatalogSync::class);
 
         $this->app->singleton(MenuProcedimientoChecker::class, PedidosWebMenuProcedimientoChecker::class);
+
+        $this->app->singleton(PedidosWebSpExcelImportRepository::class);
+        $this->app->bind(ExcelImportRepository::class, PedidosWebSpExcelImportRepository::class);
+        $this->app->bind(ExcelWorkbookParser::class, ZipXmlExcelWorkbookParser::class);
+        $this->app->singleton(MinimalXlsxExcelImportBinaryExporter::class);
+        $this->app->singleton(PedidosWebGenExcelStructuralRowService::class);
+        $this->app->singleton(PedidosWebGenBatchLotValidator::class);
+        $this->app->bind(ExcelImportBinaryExporter::class, PedidosWebExcelImportBinaryExporter::class);
+        $this->app->bind(ExcelImportAuditPort::class, NullExcelImportAuditPort::class);
+        $this->app->bind(ExcelImportNotificationPort::class, NullExcelImportNotificationPort::class);
+        $this->app->bind(ExcelImportTaskDispatcher::class, SyncNoopExcelImportTaskDispatcher::class);
+        $this->app->singleton(ExcelImportSettings::class);
+        $this->app->singleton(ExcelImportCapabilityGuard::class);
+        $this->app->singleton(ExcelImportAsyncThreshold::class);
+        $this->app->singleton(PedidoIndividualGenExcelImportHandler::class);
+        $this->app->singleton(ExcelImportHandlerRegistry::class, function ($app) {
+            $registry = new ExcelImportHandlerRegistry();
+            $registry->register('PEDIDO_INDIVIDUAL', $app->make(PedidoIndividualGenExcelImportHandler::class));
+
+            return $registry;
+        });
+        $this->app->singleton(PedidosWebExcelImportValidationOrchestrator::class);
+        $this->app->singleton(ExcelImportProcessOrchestrator::class);
 
         $this->app->singleton(TaskProcessRegistry::class, function (): TaskProcessRegistry {
             $registry = new TaskProcessRegistry();
@@ -134,7 +286,7 @@ final class PedidosWebGenCapabilitiesServiceProvider extends ServiceProvider
                     return $fromRequest;
                 }
 
-                return trim((string) env('PAQSUITE_CLIENTE', ''));
+                return trim((string) config('paqsuite.clienteCodigo', ''));
             });
         });
 

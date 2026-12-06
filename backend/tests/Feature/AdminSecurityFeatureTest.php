@@ -158,7 +158,7 @@ final class AdminSecurityFeatureTest extends TestCase
 
         $rootProcedimientos = array_map(
             static fn (array $item): string => (string) ($item['procedimiento'] ?? ''),
-            (array) $menu->json('resultado')
+            (array) $menu->json('resultado.items')
         );
 
         $this->assertContains('grp_pedidos', $rootProcedimientos);

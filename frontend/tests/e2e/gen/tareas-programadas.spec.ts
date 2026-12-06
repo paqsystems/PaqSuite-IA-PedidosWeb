@@ -3,6 +3,14 @@ import {
   loginTareasAdmin,
   mockTareasProgramadasApi,
   pickDxSelectOption,
+  gotoTareasIndexExpectDefiniciones,
+  expectTareasDefinicionesReady,
+  expectTareasProcesosReady,
+  expectTareasMonitoreoReady,
+  expectTareasHistorialReady,
+  openTareasNuevaDefinicion,
+  gotoTareasTab,
+  TAREAS_UI_TIMEOUT_MS,
 } from '../helpers/tareasProgramadasMocks';
 
 test.describe.configure({ timeout: 90_000 });
@@ -12,37 +20,32 @@ test.describe('GEN-13 tareas programadas (CC #20)', () => {
     await mockTareasProgramadasApi(page);
     await loginTareasAdmin(page);
 
-    await page.goto('/general/tareas-programadas');
-    await expect(page).toHaveURL(/\/general\/tareas-programadas\/definiciones$/);
-    await expect(page.getByTestId('page-tareas-programadas')).toBeVisible();
+    await gotoTareasIndexExpectDefiniciones(page);
 
     await expect(page.getByTestId('tareasProgramadas.tab.procesos')).toBeVisible();
     await expect(page.getByTestId('tareasProgramadas.tab.definiciones')).toBeVisible();
     await expect(page.getByTestId('tareasProgramadas.tab.ejecuciones')).toBeVisible();
     await expect(page.getByTestId('tareasProgramadas.tab.historial')).toBeVisible();
-    await expect(page.getByTestId('tareasProgramadas.definiciones.root')).toBeVisible();
   });
 
   test('navega entre solapas de procesos, definiciones, ejecuciones e historial', async ({ page }) => {
     await mockTareasProgramadasApi(page);
     await loginTareasAdmin(page);
-    await page.goto('/general/tareas-programadas/definiciones');
+    await gotoTareasTab(page, 'definiciones');
 
-    await page.getByTestId('tareasProgramadas.tab.procesos').click();
-    await expect(page).toHaveURL(/\/procesos$/);
-    await expect(page.getByTestId('tareasProgramadas.procesos.root')).toBeVisible();
+    await expect(page.getByTestId('tareasProgramadas.tab.procesos')).toHaveAttribute(
+      'href',
+      /\/general\/tareas-programadas\/procesos$/,
+    );
+    await expect(page.getByTestId('tareasProgramadas.tab.ejecuciones')).toHaveAttribute(
+      'href',
+      /\/general\/tareas-programadas\/ejecuciones$/,
+    );
 
-    await page.getByTestId('tareasProgramadas.tab.definiciones').click();
-    await expect(page).toHaveURL(/\/definiciones$/);
-    await expect(page.getByTestId('tareasProgramadas.definiciones.root')).toBeVisible();
-
-    await page.getByTestId('tareasProgramadas.tab.ejecuciones').click();
-    await expect(page).toHaveURL(/\/ejecuciones$/);
-    await expect(page.getByTestId('tareasProgramadas.monitoreo.root')).toBeVisible();
-
-    await page.getByTestId('tareasProgramadas.tab.historial').click();
-    await expect(page).toHaveURL(/\/historial$/);
-    await expect(page.getByTestId('tareasProgramadas.ejecuciones.root')).toBeVisible();
+    await gotoTareasTab(page, 'procesos');
+    await gotoTareasTab(page, 'definiciones');
+    await gotoTareasTab(page, 'ejecuciones');
+    await gotoTareasTab(page, 'historial');
   });
 
   test('alta definición BACKUP_DATABASE diaria y lista en grilla', async ({ page }) => {
@@ -57,28 +60,29 @@ test.describe('GEN-13 tareas programadas (CC #20)', () => {
     await mockTareasProgramadasApi(page, state);
     await loginTareasAdmin(page);
     await page.goto('/general/tareas-programadas/definiciones');
+    await expectTareasDefinicionesReady(page);
 
-    const createResponse = page.waitForResponse(
-      (response) =>
-        response.url().includes('/api/v1/task-definitions') && response.request().method() === 'POST',
-    );
-
-    await page.getByTestId('tareasProgramadas.definiciones.new').click();
-    await expect(page.getByTestId('tareasProgramadas.definiciones.form')).toBeVisible();
+    await openTareasNuevaDefinicion(page);
 
     await pickDxSelectOption(page, 'tareasProgramadas.definiciones.process', 'Backup de base de datos');
 
     const taskTitle = 'Backup diario demo E2E';
     await page.getByTestId('tareasProgramadas.definiciones.taskTitle').locator('input').fill(taskTitle);
 
+    const createResponse = page.waitForResponse(
+      (response) =>
+        response.url().includes('/api/v1/task-definitions') && response.request().method() === 'POST',
+    );
     await page.getByTestId('tareasProgramadas.definiciones.save').click();
     const response = await createResponse;
     expect(response.ok()).toBeTruthy();
 
-    await expect(page).toHaveURL(/\/definiciones$/);
-    await expect(page.getByTestId('tareasProgramadas.definiciones.grid')).toBeVisible();
+    await page.waitForURL(/\/general\/tareas-programadas\/definiciones\/?$/, {
+      timeout: TAREAS_UI_TIMEOUT_MS,
+    });
+    await expectTareasDefinicionesReady(page);
     await expect(
-      page.getByTestId('tareasProgramadas.definiciones.grid').locator('.dx-datagrid-rowsview').getByText(taskTitle),
+      page.locator('[data-testid="tareasProgramadas.definiciones.grid"]').locator('.dx-datagrid-rowsview').getByText(taskTitle),
     ).toBeVisible();
 
     expect(state.definitions).toHaveLength(1);
@@ -124,11 +128,10 @@ test.describe('GEN-13 tareas programadas (CC #20)', () => {
     await loginTareasAdmin(page);
     await page.goto('/general/tareas-programadas/historial');
 
-    await expect(page.getByTestId('tareasProgramadas.ejecuciones.root')).toBeVisible();
-    await expect(page.getByTestId('tareasProgramadas.ejecuciones.grid')).toBeVisible();
+    await expectTareasHistorialReady(page);
     await expect(page.getByText('Exitosa')).toBeVisible();
     await expect(
-      page.getByTestId('tareasProgramadas.ejecuciones.grid').locator('.dx-datagrid-rowsview').getByText('7'),
+      page.locator('[data-testid="tareasProgramadas.ejecuciones.grid"]').locator('.dx-datagrid-rowsview').getByText('7'),
     ).toBeVisible();
   });
 });

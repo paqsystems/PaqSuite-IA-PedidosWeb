@@ -8,6 +8,9 @@ use App\Services\Security\UserRoleUnionService;
 use App\Support\AuthErrorCodes;
 use App\Support\LocaleNormalizer;
 use App\Support\ThemeNormalizer;
+use Illuminate\Http\Request;
+use PaqSuite\LaravelCore\Http\Middleware\ResolveInstalacionMiddleware;
+use PaqSuite\LaravelCore\Tenancy\InstalacionRecord;
 
 final class SessionContextBuilder
 {
@@ -19,6 +22,7 @@ final class SessionContextBuilder
 
     public function build(User $user, ?string $token = null): array
     {
+        $installation = $this->resolvedInstallation();
         $union = $this->userRoleUnionService->resolveForUser($user);
 
         $commercialProfile = $this->commercialProfileResolver->resolveForUser($user);
@@ -61,6 +65,7 @@ final class SessionContextBuilder
             'functionalProfile' => $functionalProfile,
             'codCliente' => $codCliente,
             'codVendedor' => $codVendedor,
+            'installationName' => $installation?->nombre ?? '',
             'locale' => LocaleNormalizer::normalize($user->locale),
             'theme' => ThemeNormalizer::normalize($user->theme),
             'firstLogin' => (bool) $user->first_login,
@@ -76,5 +81,13 @@ final class SessionContextBuilder
         }
 
         return $context;
+    }
+
+    private function resolvedInstallation(): ?InstalacionRecord
+    {
+        $request = app()->bound(Request::class) ? app(Request::class) : null;
+        $installation = $request?->attributes->get(ResolveInstalacionMiddleware::REQUEST_ATTRIBUTE);
+
+        return $installation instanceof InstalacionRecord ? $installation : null;
     }
 }

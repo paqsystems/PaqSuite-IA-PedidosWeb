@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { AuthCardLayout } from '@paqsuite/react-core';
 import Button from 'devextreme-react/button';
 import TextBox from 'devextreme-react/text-box';
 import { ApiClientError } from '../../shared/http/client';
@@ -11,6 +12,7 @@ import {
   type ChangePasswordFormValues,
 } from './changePasswordForm';
 import { updateStoredSessionContext } from './authStorage';
+import { resolveAuthClienteLogoUrl } from './authClienteLogo';
 import { getAuthenticatedHomePath } from '../mobile/mobileNavigation';
 import './ChangePasswordPage.css';
 
@@ -22,6 +24,7 @@ export function ChangePasswordPage({ forceFirstLogin = false }: ChangePasswordPa
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { sessionContext, setSessionContext } = useAuth();
+  const formRef = useRef<HTMLFormElement | null>(null);
   const [values, setValues] = useState<ChangePasswordFormValues>({
     currentPassword: '',
     newPassword: '',
@@ -95,118 +98,120 @@ export function ChangePasswordPage({ forceFirstLogin = false }: ChangePasswordPa
   }
 
   return (
-    <main className="changePasswordPage">
-      {isFirstLoginGate && (
-        <p className="changePasswordPage__gate" data-testid="first-login-gate">
-          {t('changePassword.firstLoginGate')}
-        </p>
-      )}
+    <div className="changePasswordPage">
+      <AuthCardLayout
+        testId="changePasswordModal"
+        title={t('changePassword.title')}
+        companyLogoUrl={resolveAuthClienteLogoUrl()}
+      >
+        {isFirstLoginGate ? (
+          <p className="changePasswordMessage changePasswordMessage--gate" data-testid="first-login-gate">
+            {t('changePassword.firstLoginGate')}
+          </p>
+        ) : null}
 
-      <section className="changePasswordWindow" data-testid="changePasswordModal">
-        <div className="changePasswordWindow__header">
-          <h1 className="changePasswordWindow__title">{t('changePassword.title')}</h1>
-        </div>
-
-        <div className="changePasswordPage__content">
-          <form className="changePasswordForm" data-testid="change-password-form" onSubmit={handleSubmit}>
-            <label className="changePasswordField">
-              <span className="changePasswordField__label">{t('changePassword.current')}</span>
-              <TextBox
-                className="changePasswordField__control"
-                mode="password"
-                value={values.currentPassword}
-                stylingMode="outlined"
-                inputAttr={{
-                  name: 'currentPassword',
-                  autoComplete: 'current-password',
-                  'aria-label': t('changePassword.current'),
-                  placeholder: t('changePassword.current'),
-                  'data-testid': 'changePasswordCurrent',
-                }}
-                onValueChanged={(event) => updateField('currentPassword', String(event.value ?? ''))}
-              />
-              {fieldErrors.currentPassword && (
-                <p className="changePasswordField__error" data-testid="changePasswordError">
-                  {resolveErrorMessage(fieldErrors.currentPassword)}
-                </p>
-              )}
-            </label>
-
-            <label className="changePasswordField">
-              <span className="changePasswordField__label">{t('changePassword.new')}</span>
-              <TextBox
-                className="changePasswordField__control"
-                mode="password"
-                value={values.newPassword}
-                stylingMode="outlined"
-                inputAttr={{
-                  name: 'newPassword',
-                  autoComplete: 'new-password',
-                  'aria-label': t('changePassword.new'),
-                  placeholder: t('changePassword.new'),
-                  'data-testid': 'changePasswordNew',
-                }}
-                onValueChanged={(event) => updateField('newPassword', String(event.value ?? ''))}
-              />
-              {fieldErrors.newPassword && (
-                <p className="changePasswordField__error" data-testid="changePasswordError">
-                  {resolveErrorMessage(fieldErrors.newPassword)}
-                </p>
-              )}
-            </label>
-
-            <label className="changePasswordField">
-              <span className="changePasswordField__label">{t('changePassword.confirm')}</span>
-              <TextBox
-                className="changePasswordField__control"
-                mode="password"
-                value={values.newPasswordConfirmation}
-                stylingMode="outlined"
-                inputAttr={{
-                  name: 'newPasswordConfirmation',
-                  autoComplete: 'new-password',
-                  'aria-label': t('changePassword.confirm'),
-                  placeholder: t('changePassword.confirm'),
-                  'data-testid': 'changePasswordConfirm',
-                }}
-                onValueChanged={(event) => updateField('newPasswordConfirmation', String(event.value ?? ''))}
-              />
-              {fieldErrors.newPasswordConfirmation && (
-                <p className="changePasswordField__error" data-testid="changePasswordError">
-                  {resolveErrorMessage(fieldErrors.newPasswordConfirmation)}
-                </p>
-              )}
-            </label>
-
-            {formError && (
-              <p className="changePasswordForm__error" data-testid="changePasswordError">
-                {formError}
+        <form
+          ref={formRef}
+          className="changePasswordForm"
+          data-testid="change-password-form"
+          onSubmit={handleSubmit}
+        >
+          <label className="changePasswordField">
+            <span className="changePasswordField__label">{t('changePassword.current')}</span>
+            <TextBox
+              className="changePasswordField__control"
+              mode="password"
+              value={values.currentPassword}
+              stylingMode="outlined"
+              inputAttr={{
+                name: 'currentPassword',
+                autoComplete: 'current-password',
+                'aria-label': t('changePassword.current'),
+                placeholder: t('changePassword.current'),
+                'data-testid': 'changePasswordCurrent',
+              }}
+              onValueChanged={(event) => updateField('currentPassword', String(event.value ?? ''))}
+            />
+            {fieldErrors.currentPassword ? (
+              <p className="changePasswordMessage changePasswordMessage--error" data-testid="changePasswordError">
+                {resolveErrorMessage(fieldErrors.currentPassword)}
               </p>
-            )}
-          </form>
+            ) : null}
+          </label>
+
+          <label className="changePasswordField">
+            <span className="changePasswordField__label">{t('changePassword.new')}</span>
+            <TextBox
+              className="changePasswordField__control"
+              mode="password"
+              value={values.newPassword}
+              stylingMode="outlined"
+              inputAttr={{
+                name: 'newPassword',
+                autoComplete: 'new-password',
+                'aria-label': t('changePassword.new'),
+                placeholder: t('changePassword.new'),
+                'data-testid': 'changePasswordNew',
+              }}
+              onValueChanged={(event) => updateField('newPassword', String(event.value ?? ''))}
+            />
+            {fieldErrors.newPassword ? (
+              <p className="changePasswordMessage changePasswordMessage--error" data-testid="changePasswordError">
+                {resolveErrorMessage(fieldErrors.newPassword)}
+              </p>
+            ) : null}
+          </label>
+
+          <label className="changePasswordField">
+            <span className="changePasswordField__label">{t('changePassword.confirm')}</span>
+            <TextBox
+              className="changePasswordField__control"
+              mode="password"
+              value={values.newPasswordConfirmation}
+              stylingMode="outlined"
+              inputAttr={{
+                name: 'newPasswordConfirmation',
+                autoComplete: 'new-password',
+                'aria-label': t('changePassword.confirm'),
+                placeholder: t('changePassword.confirm'),
+                'data-testid': 'changePasswordConfirm',
+              }}
+              onValueChanged={(event) => updateField('newPasswordConfirmation', String(event.value ?? ''))}
+            />
+            {fieldErrors.newPasswordConfirmation ? (
+              <p className="changePasswordMessage changePasswordMessage--error" data-testid="changePasswordError">
+                {resolveErrorMessage(fieldErrors.newPasswordConfirmation)}
+              </p>
+            ) : null}
+          </label>
+
+          {formError ? (
+            <p className="changePasswordMessage changePasswordMessage--error" data-testid="changePasswordError">
+              {formError}
+            </p>
+          ) : null}
 
           <div className="changePasswordActions">
-            {!isFirstLoginGate && (
+            {!isFirstLoginGate ? (
               <Button
                 stylingMode="outlined"
                 text={t('changePassword.cancel')}
                 disabled={isSubmitting}
                 onClick={handleClose}
               />
-            )}
+            ) : null}
             <Button
               type="default"
               text={isSubmitting ? t('changePassword.saving') : t('changePassword.submit')}
               disabled={isSubmitting}
-              onClick={() => {
-                const form = document.querySelector('[data-testid="change-password-form"]') as HTMLFormElement | null;
-                form?.requestSubmit();
-              }}
               elementAttr={{ 'data-testid': 'changePasswordSubmit' }}
+              onClick={() => {
+                formRef.current?.requestSubmit();
+              }}
             />
           </div>
-        </div>
-      </section>
-    </main>
+        </form>
+      </AuthCardLayout>
+    </div>
   );
 }

@@ -23,6 +23,8 @@ class PqMenu extends Model
         'tipo_proceso',
         'expanded',
         'idparent',
+        'labelKey',
+        'label_key',
     ];
 
     protected $casts = [

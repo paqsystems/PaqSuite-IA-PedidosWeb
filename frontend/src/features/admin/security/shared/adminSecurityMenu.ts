@@ -1,21 +1,32 @@
 import type { MenuNode } from '../../../menu/menuApi';
 
-const adminSecurityRoutePrefixes = ['/admin/roles', '/admin/permisos'] as const;
+const adminSecurityRoutePrefixes = [
+  '/admin/roles',
+  '/admin/permisos',
+  '/admin/empresas',
+  '/admin/usuarios',
+] as const;
 
 const adminSecurityProcedimientos = new Set([
   'pw_adminroles',
   'pw_adminpermisos',
+  'pw_adminempresas',
+  'pw_adminusuarios',
   'seguridad_roles',
   'seguridad_permisos',
+  'seguridad_empresas',
+  'seguridad_usuarios',
 ]);
 
-export function isAdminSecurityMenuNode(node: Pick<MenuNode, 'routePath' | 'procedimiento'>): boolean {
+export function isAdminSecurityMenuNode(
+  node: Pick<MenuNode, 'routePath' | 'procedimiento'> & { routeName?: string | null },
+): boolean {
   const procedimiento = (node.procedimiento ?? '').trim().toLowerCase();
   if (procedimiento !== '' && adminSecurityProcedimientos.has(procedimiento)) {
     return true;
   }
 
-  const routePath = (node.routePath ?? '').trim();
+  const routePath = (node.routePath ?? node.routeName ?? '').trim();
   return adminSecurityRoutePrefixes.some((prefix) => routePath === prefix || routePath.startsWith(`${prefix}/`));
 }
 
