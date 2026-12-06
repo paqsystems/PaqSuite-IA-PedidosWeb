@@ -1,4 +1,3 @@
-import React from 'react';
 import ReactDOM from 'react-dom/client';
 import '@paqsuite/react-core/auth.css';
 import '@paqsuite/react-core/shell.css';

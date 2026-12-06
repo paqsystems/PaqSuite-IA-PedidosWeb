@@ -14,11 +14,11 @@ export function EmpresasAdminPage() {
   const session = useRequiredSessionContext();
 
   const previewTheme = useCallback((themeKey: string) => {
-    void applyDxTheme(themeKey, { reloadOnGroupChange: false });
+    void applyDxTheme(themeKey);
   }, []);
 
   const restoreTheme = useCallback((themeKey: string) => {
-    void applyDxTheme(themeKey, { reloadOnGroupChange: false });
+    void applyDxTheme(themeKey);
   }, []);
 
   const handleEmpresaSaved = useCallback(
@@ -27,7 +27,7 @@ export function EmpresasAdminPage() {
         ...session,
         theme: item.theme ?? session.theme,
       });
-      void applyDxTheme(item.theme ?? session.theme, { reloadOnGroupChange: false });
+      void applyDxTheme(item.theme ?? session.theme);
     },
     [session],
   );

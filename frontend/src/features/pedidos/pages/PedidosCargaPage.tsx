@@ -1345,7 +1345,7 @@ function PedidosCargaWebPage() {
             processCode={EXCEL_PROCESO_PEDIDO_INDIVIDUAL}
             capabilityEnabled={excelImportEnabled}
             disabled={excelImportDisabled}
-            t={(key, options) => t(key, options)}
+            t={(key) => t(key)}
             onComplete={(payload: ExcelImportCompletePayload) => {
               void handleExcelImportComplete(extractValidRowsFromGenExcelComplete(payload));
             }}

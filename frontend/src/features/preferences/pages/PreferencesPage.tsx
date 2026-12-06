@@ -13,7 +13,7 @@ export function PreferencesPage() {
       <LlmPreferencesPanel
         presentation="page"
         providerCatalog={pedidosWebLlmProviderCatalog}
-        entrySource="preferences"
+        entrySource="process"
         onCredentialsChanged={() => {
           void (async () => {
             await pedidosWebEnsureActiveLlmCredential();
