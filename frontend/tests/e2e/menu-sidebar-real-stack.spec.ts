@@ -17,7 +17,9 @@ test.describe('menú — stack real', () => {
 
     await page.goto('/login?cliente=demo');
     await page.locator('input[name="codigo"]').fill('vendedor.acotado.mvp');
-    await page.locator('input[name="password"]').fill('secret');
+    await page.locator('input[name="password"]').fill(
+      process.env.PLAYWRIGHT_LOGIN_PASSWORD ?? 'TestSeedPassword123',
+    );
     await page.getByTestId('login-submit').click();
 
     const loginFailed = await page

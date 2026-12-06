@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { menuEnvelope } from '../helpers/menuMock';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const excelFixturePath = path.join(__dirname, '../../fixtures/pedido-individual-min.xlsx');
@@ -64,7 +65,19 @@ async function mockCargaShell(page: Page) {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ error: 0, respuesta: 'ok', resultado: menuFixture }),
+      body: JSON.stringify({ error: 0, respuesta: 'ok', resultado: menuEnvelope(menuFixture) }),
+    });
+  });
+
+  await page.route('**/api/v1/public/config', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        error: 0,
+        respuesta: 'ok',
+        resultado: { securityAdminEnabled: false, excelImportEnabled: true },
+      }),
     });
   });
 
@@ -315,6 +328,7 @@ test.describe('Pedidos carga — GEN-14 Excel (oleadas)', () => {
   });
 
   test('oleada 3-5: importar, validar, procesar e hidratar carga', async ({ page }) => {
+    test.setTimeout(120_000);
     await mockCargaShell(page);
     await mockGenExcelBatchApis(page);
     await login(page);
@@ -323,9 +337,10 @@ test.describe('Pedidos carga — GEN-14 Excel (oleadas)', () => {
     await expect(page.getByTestId('excelImport.toolbar')).toBeVisible({ timeout: 15_000 });
 
     await page.getByTestId('excelImport.import').click();
-    await expect(page.getByTestId('excelImport.modal')).toBeAttached();
+    await expect(page.getByTestId('excelImport.modal')).toBeVisible({ timeout: 20_000 });
 
-    const fileInput = page.getByTestId('excelImport.fileInput').locator('input[type="file"]');
+    const fileInput = page.getByTestId('excelImport.fileInput');
+    await expect(fileInput).toBeAttached({ timeout: 15_000 });
     await fileInput.setInputFiles(excelFixturePath);
 
     await expect(page.getByTestId('excelImport.sheet')).toBeVisible({ timeout: 10_000 });

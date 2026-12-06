@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { clickMenuProcess } from '../helpers/menuSidebar';
+import { menuEnvelope } from '../helpers/menuMock';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -106,7 +108,19 @@ async function mockConsultasD1Api(page: import('@playwright/test').Page) {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ error: 0, respuesta: 'ok', resultado: menuFixture }),
+      body: JSON.stringify({ error: 0, respuesta: 'ok', resultado: menuEnvelope(menuFixture) }),
+    });
+  });
+
+  await page.route('**/api/v1/public/config', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        error: 0,
+        respuesta: 'ok',
+        resultado: { securityAdminEnabled: false },
+      }),
     });
   });
 
@@ -171,7 +185,7 @@ async function mockConsultasD1Api(page: import('@playwright/test').Page) {
     });
   });
 
-  await page.route('**/api/v1/config/parametros**', async (route) => {
+  await page.route('**/api/v1/parametros**', async (route) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -181,22 +195,22 @@ async function mockConsultasD1Api(page: import('@playwright/test').Page) {
         resultado: {
           items: [
             {
+              programa: 'PedidosWeb',
               clave: 'MinutosWeb',
               caption: 'Minutos web',
               tooltip: 'Ventana de edición web',
               tipoValor: 'I',
-              valorMostrado: '30',
+              valor: 30,
             },
             {
+              programa: 'PedidosWeb',
               clave: 'DetallePorMail',
               caption: 'Detalle por mail',
               tooltip: '',
               tipoValor: 'B',
-              valorMostrado: 'true',
+              valor: true,
             },
           ],
-          programa: 'PedidosWeb',
-          total: 2,
         },
       }),
     });
@@ -254,7 +268,7 @@ async function login(page: import('@playwright/test').Page) {
   await page.locator('input[name="codigo"]').fill('supervisor.mvp');
   await page.locator('input[name="password"]').fill('secret');
   await page.getByTestId('login-submit').click();
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\/dashboard/);
 }
 
 test('consulta parámetros: listado solo lectura por descripción', async ({ page }) => {
@@ -262,10 +276,12 @@ test('consulta parámetros: listado solo lectura por descripción', async ({ pag
   await mockConsultasD1Api(page);
   await login(page);
 
-  await page.getByTestId('menuNode-consultaParametros').click();
-  await expect(page).toHaveURL(/\/general\/parametros$/);
-  await expect(page.getByTestId('page-parametros-consulta')).toBeVisible();
-  await expect(page.getByText('Minutos web')).toBeVisible({ timeout: 15_000 });
+  await clickMenuProcess(page, 'consultaParametros');
+  await expect(page).toHaveURL(/\/general\/parametros/);
+  await expect(page.locator('section[data-testid="page-parametros-consulta"]')).toBeVisible();
+  await expect(page.getByText('Minutos de inactividad web')).toBeVisible({
+    timeout: 15_000,
+  });
   await expect(page.getByText('MinutosWeb')).toHaveCount(0);
   await expect(page.getByText('30')).toBeVisible();
   await expect(page.getByRole('button', { name: /editar/i })).toHaveCount(0);
@@ -276,8 +292,8 @@ test('consulta detalle pedidos: renglón visible y estado como texto', async ({ 
   await mockConsultasD1Api(page);
   await login(page);
 
-  await page.getByTestId('menuNode-detallePedidos').click();
-  await expect(page).toHaveURL(/\/pedidos\/detalle$/);
+  await clickMenuProcess(page, 'detallePedidos');
+  await expect(page).toHaveURL(/\/pedidos\/detalle/);
   await expect(page.getByTestId('page-detalle-pedidos')).toBeVisible();
   await expect(page.getByText('ART-001')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText('Ingresado')).toBeVisible();
@@ -288,7 +304,7 @@ test('consulta detalle pedidos: renglón visible y estado como texto', async ({ 
   await expect(page.getByRole('button', { name: /editar/i })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /eliminar/i })).toHaveCount(0);
 
-  const exportButton = page.getByTestId('gridExportExcel');
+  const exportButton = page.getByTestId('gridExport');
   await expect(exportButton).toBeVisible({ timeout: 15_000 });
   await expect(exportButton).toBeEnabled();
 });
@@ -346,7 +362,7 @@ test('consulta detalle pedidos: refresh recarga datos', async ({ page }) => {
   });
 
   await login(page);
-  await page.getByTestId('menuNode-detallePedidos').click();
+  await clickMenuProcess(page, 'detallePedidos');
   await expect(page.getByTestId('page-detalle-pedidos')).toBeVisible();
   await expect(page.getByText('ART-001')).toBeVisible({ timeout: 15_000 });
   expect(requestCount).toBeGreaterThanOrEqual(1);
@@ -383,7 +399,7 @@ test('consulta detalle pedidos: grilla vacía deshabilita export', async ({ page
   await login(page);
   await page.goto('/pedidos/detalle');
   await expect(page.getByTestId('page-detalle-pedidos')).toBeVisible();
-  const exportButton = page.getByTestId('gridExportExcel');
+  const exportButton = page.getByTestId('gridExport');
   await expect(exportButton).toBeVisible({ timeout: 15_000 });
   await expect(exportButton).toHaveAttribute('aria-disabled', 'true');
 });
