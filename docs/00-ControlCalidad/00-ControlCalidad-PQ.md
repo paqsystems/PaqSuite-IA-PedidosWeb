@@ -47,6 +47,7 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 
 | # | Fecha | Estado | Resumen |
 |---|-------|--------|---------|
+| 39 | 06/12/2026 | **Pendiente** | Deuda E2E Playwright tras adopción SDK (grillas, export, avatar, pivot, mocks) · [CC #39](#control-de-calidad-39) |
 | 38 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026 — oleada 1 PEDIDO_INDIVIDUAL) | Importación Excel GEN-14 en carga · [CC #38](#control-de-calidad-38) · [PIAPEDWEB-77](https://paqsystems.atlassian.net/browse/PIAPEDWEB-77) |
 | 37 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Seguridad GEN-06/08 SDK + sin Apariencias en avatar · [CC #37](#control-de-calidad-37) |
 | 36 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Cableado SDK chat/LLM GEN-16/21 · [CC #36](#control-de-calidad-36) |
@@ -85,6 +86,60 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 1 | 04/06/2026 | Finalizado (Parte I) | 10 familias HU — CC PQ; updates unificados 09/06/2026 |
 | 2 | 05/06/2026 | Finalizado (Parte I) | GEN-03 layouts/export Excel formateado — CC PQ #2; unificado 09/06/2026 |
 | 3 | 09/06/2026 | Finalizado (Parte I) | Cartel cargando, layouts totales, performance carga, parámetros — unificado 09/06/2026 |
+
+---
+
+## Control de Calidad #39 — Deuda E2E Playwright (post-adopción SDK)
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 06/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** |
+| **Tipo** | Calidad / mantenimiento — tests E2E (no regresión funcional productiva aislada) |
+| **Origen** | Suite completa `npm run test:e2e` en rama `v1.4.0` / PR #91 con stack real: **57 OK / 28 fallos / 2 skipped** (87 tests, ~14 min). Bundle focal CC #29: **13/13 OK**. |
+| **Antecedente** | [CC #28](#control-de-calidad-28)–[CC #38](#control-de-calidad-38) (cableado SDK); fixes parciales en commits `8bc46d6` / `f46a173` |
+| **SoT** | Playwright `frontend/tests/e2e/`; `data-testid` GEN (`ProcessDataGrid` → `gridExport`; host `DataGridDx` → `gridExportExcel`); reglas menú i18n **42** / grillas **43** |
+| **Comando G (futuro)** | `Corrige la deuda E2E Playwright del 06/12/2026 de PQ` |
+
+### Alcance solicitado
+
+Alinear la suite E2E con la UI vigente tras bumps de `@paqsuite/react-core` y migraciones CC #28–#38, **sin** reintroducir forks GEN ni duplicar catálogos i18n del SDK.
+
+### Hallazgos agrupados (28 fallos — dic 2026)
+
+| Grupo | Archivos / área | Causa probable |
+|-------|------------------|----------------|
+| **A — Export y layouts** | `grid-export.spec.ts`, `grid-layouts.spec.ts`, `grid-transversal.spec.ts` | `gridExport` (SDK) vs `gridExportExcel` (host); layouts/toolbar GEN-11 |
+| **B — Avatar y tema** | `avatar-menu.spec.ts`, `theme.spec.ts` | GEN-08 `UserAvatarMenu`; selector apariencia; props/testid distintos |
+| **C — Pivot / informes** | `pivot-export`, `pivot-historial`, `pivot-informes`, `pivot-layout-persistencia` | `pivot.toggle`, mocks consulta, export pivot SDK |
+| **D — Admin seguridad** | `roles-admin`, `permisos-admin-bulk` | GEN-06 mocks, flags, envelope menú |
+| **E — Locale / smoke** | `locale.spec.ts`, `smoke.spec.ts` | Persistencia idioma, shell móvil, idle CC #16 |
+| **F — Dominio** | `abm-transversal`, `pedidos-carga-asistente` | Demo ABM legacy; Smart Capture mocks (CC #32 residual) |
+
+**Fuera de alcance de este CC:** fallos de producto no reproducidos en manual smoke; gateway agente (CC #29); build CI/Vercel (épica aparte si aplica).
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-39-01** Documentar convención única export: `gridExport` vs `gridExportExcel` (+ helper E2E si aplica).
+- [ ] **CA-39-02** Suite completa ≥ **80/87** OK en CI con `PLAYWRIGHT_SKIP_WEBSERVER=1` y job documentado; bundle focal CC #29 sigue **13/13**.
+- [ ] **CA-39-03** Avatar/tema: ≥4 tests `avatar-menu` + ≥2 `theme` en verde o marcados `@deprecated` con TR explícita.
+- [ ] **CA-39-04** Pivot: los 6 specs de pivot en verde o quedan excluidos de gate con motivo en TR (no silencioso).
+- [ ] **CA-39-05** Sin reintroducir `menu.*` / `grid.summary.*` fork en JSON host (regla **43**).
+- [ ] **CA-39-06** Evidencia en `E-CC-PQ-39-tests.md` + enlace a corrida CI.
+
+### Derivación SDD (cuando se ejecute G)
+
+1. **SPEC-update** oleada E2E (alcance por grupo A–F).
+2. **HU-update** + **TR-update** con orden: A (export) → B (avatar) → C (pivot) → D–F.
+3. **D / E / F / I**; **no** bloquea cierre funcional **CC #29** si el bundle focal y smokes manuales acordados están OK.
+
+### Notas
+
+- Log referencia: `e2e-full-suite-latest.txt` (raíz repo, corrida 06/12/2026).
+- PR #91 documenta bundle 13/13 y deuda 57/87.
 
 ---
 
