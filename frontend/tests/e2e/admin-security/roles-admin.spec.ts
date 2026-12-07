@@ -13,19 +13,33 @@ const sessionPayload = {
   security: { roles: ['Supervisor'], accesoTotal: true },
 };
 
-const rolesPayload = {
+const rolesGen06Payload = {
   items: [
     {
       id: 10,
-      nombreRol: 'RolTest',
-      descripcionRol: 'Desc',
+      codigo: 'ROL_TEST',
+      nombre: 'RolTest',
       accesoTotal: false,
-      enUso: false,
+      activo: true,
     },
   ],
 };
 
-async function mockAdminSecurityApi(page: import('@playwright/test').Page) {
+const atributosGen06Payload = {
+  accesoTotal: false,
+  items: [
+    {
+      menuId: 10110,
+      permisoAlta: false,
+      permisoBaja: false,
+      permisoModi: true,
+      permisoRepo: true,
+    },
+  ],
+  arbol: [{ menuId: 10110, padreId: null, titulo: 'Stock', esProceso: true }],
+};
+
+async function mockRolesGen06Api(page: import('@playwright/test').Page) {
   await page.route('**/api/v1/**', async (route) => {
     await route.fulfill({
       status: 200,
@@ -68,19 +82,6 @@ async function mockAdminSecurityApi(page: import('@playwright/test').Page) {
     });
   });
 
-  await page.route('**/api/v1/admin/roles', async (route) => {
-    if (route.request().method() === 'GET') {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ error: 0, respuesta: 'ok', resultado: rolesPayload }),
-      });
-      return;
-    }
-
-    await route.continue();
-  });
-
   await page.route('**/api/v1/user/menu', async (route) => {
     await route.fulfill({
       status: 200,
@@ -100,6 +101,54 @@ async function mockAdminSecurityApi(page: import('@playwright/test').Page) {
       }),
     });
   });
+
+  await page.route('**/api/v1/admin/roles', async (route) => {
+    if (route.request().method() === 'GET') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ error: 0, respuesta: 'ok', resultado: rolesGen06Payload }),
+      });
+      return;
+    }
+
+    if (route.request().method() === 'POST') {
+      const body = route.request().postDataJSON() as { codigo?: string; nombre?: string };
+      await route.fulfill({
+        status: 201,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          error: 0,
+          respuesta: 'ok',
+          resultado: {
+            item: {
+              id: 99,
+              codigo: body.codigo ?? 'NEW',
+              nombre: body.nombre ?? 'Nuevo',
+              accesoTotal: false,
+              activo: true,
+            },
+          },
+        }),
+      });
+      return;
+    }
+
+    await route.continue();
+  });
+
+  await page.route('**/api/v1/admin/roles/*/atributos', async (route) => {
+    if (route.request().method() === 'GET' || route.request().method() === 'PUT') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ error: 0, respuesta: 'ok', resultado: atributosGen06Payload }),
+      });
+      return;
+    }
+
+    await route.continue();
+  });
 }
 
 async function login(page: import('@playwright/test').Page) {
@@ -109,12 +158,23 @@ async function login(page: import('@playwright/test').Page) {
   await page.getByTestId('login-submit').click();
 }
 
-test('roles admin muestra grilla con flag habilitado', async ({ page }) => {
-  await mockAdminSecurityApi(page);
+test('roles admin GEN-06 muestra grilla y alta', async ({ page }) => {
+  await mockRolesGen06Api(page);
   await login(page);
   await page.goto('/admin/roles');
 
-  await expect(page.getByTestId('roles.admin')).toBeVisible();
-  await expect(page.getByTestId('roles.grid')).toBeVisible();
-  await expect(page.getByTestId('abmAddRow')).toBeVisible();
+  await expect(page.getByTestId('adminRolesPage')).toBeVisible();
+  await expect(page.getByTestId('admin.roles.grid')).toBeVisible();
+  await expect(page.getByTestId('admin.roles.create')).toBeVisible();
+});
+
+test('atributos rol GEN-06 muestra árbol de menú', async ({ page }) => {
+  await mockRolesGen06Api(page);
+  await login(page);
+  await page.goto('/admin/roles/10/atributos');
+
+  await expect(page.getByTestId('adminRoleAtributosPage')).toBeVisible();
+  await expect(page.getByTestId('admin.roles.atributos')).toBeVisible();
+  await expect(page.getByRole('treeitem', { name: /Stock/ })).toBeVisible();
+  await expect(page.getByText('Modi', { exact: false })).toBeVisible();
 });

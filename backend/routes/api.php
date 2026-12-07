@@ -268,6 +268,7 @@ Route::prefix('v1')->group(function (): void {
                 Route::get('/roles', [AdminRoleController::class, 'index'])->name('api.v1.admin.roles.index');
                 Route::post('/roles', [AdminRoleController::class, 'store'])->name('api.v1.admin.roles.store');
                 Route::put('/roles/{id}', [AdminRoleController::class, 'update'])->name('api.v1.admin.roles.update');
+                Route::patch('/roles/{id}', [AdminRoleController::class, 'update'])->name('api.v1.admin.roles.patch');
                 Route::delete('/roles/{id}', [AdminRoleController::class, 'destroy'])->name('api.v1.admin.roles.destroy');
                 Route::get('/roles/{id}/atributos', [AdminRoleController::class, 'showAttributes'])->name('api.v1.admin.roles.atributos.show');
                 Route::put('/roles/{id}/atributos', [AdminRoleController::class, 'updateAttributes'])->name('api.v1.admin.roles.atributos.update');

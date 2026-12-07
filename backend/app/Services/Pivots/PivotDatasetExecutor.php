@@ -8,6 +8,7 @@ use App\Services\PedidosWeb\ChequesConsultaService;
 use App\Services\PedidosWeb\DeudaConsultaService;
 use App\Services\PedidosWeb\DetallePedidosConsultaService;
 use App\Services\PedidosWeb\HistorialVentasConsultaService;
+use App\Services\PedidosWeb\ConsultaListadoService;
 use App\Services\PedidosWeb\StockConsultaService;
 use App\Support\PivotErrorCodes;
 
@@ -24,6 +25,7 @@ final class PivotDatasetExecutor
         private readonly DeudaConsultaService $deudaConsultaService,
         private readonly ChequesConsultaService $chequesConsultaService,
         private readonly StockConsultaService $stockConsultaService,
+        private readonly ConsultaListadoService $consultaListadoService,
     ) {}
 
     /**
@@ -129,6 +131,16 @@ final class PivotDatasetExecutor
             'deuda' => $this->deudaConsultaService->listar($user, $mappedFilters),
             'cheques' => $this->chequesConsultaService->listar($user, $mappedFilters),
             'stock' => $this->stockConsultaService->listar($mappedFilters),
+            'pedidos_ingresados' => $this->consultaListadoService->pedidosIngresados($user, $mappedFilters),
+            'pedidos_pendientes' => $this->consultaListadoService->pedidosPendientes($user, $mappedFilters),
+            'presupuestos_activos' => $this->consultaListadoService->presupuestos(
+                $user,
+                array_merge($mappedFilters, ['estado' => 99])
+            ),
+            'presupuestos_cerrados' => $this->consultaListadoService->presupuestos(
+                $user,
+                array_merge($mappedFilters, ['estado' => 98])
+            ),
             default => throw new PivotFlowException(
                 PivotErrorCodes::metadataInvalid,
                 'pivot.datasetSourceUnsupported',

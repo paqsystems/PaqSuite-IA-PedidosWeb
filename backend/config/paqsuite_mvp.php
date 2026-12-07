@@ -98,6 +98,7 @@ return [
             'rol' => 'Cliente',
             'hasPermiso' => true,
             'codLogin' => 'CLIMVP001',
+            'codVended' => 'VENACOT01',
             'commercialTable' => 'cliente',
             'supervisor' => null,
             'activo' => true,

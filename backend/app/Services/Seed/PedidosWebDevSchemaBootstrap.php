@@ -74,6 +74,12 @@ final class PedidosWebDevSchemaBootstrap
         $this->createSupportTables();
     }
 
+    /** Crea PQ_parametros_gral si no existe (sin DROP; seguro para deploy demo/Forge). */
+    public function ensureParametrosGralTable(): void
+    {
+        $this->createIfMissing('PQ_parametros_gral', $this->parametrosGralCreateDdl());
+    }
+
     public function recreateParametrosGralTable(): void
     {
         app(PedidosWebDestructiveBootstrapGuard::class)
@@ -83,7 +89,12 @@ final class PedidosWebDevSchemaBootstrap
             DB::statement('DROP TABLE [PQ_parametros_gral]');
         }
 
-        DB::statement(<<<'SQL'
+        DB::statement($this->parametrosGralCreateDdl());
+    }
+
+    private function parametrosGralCreateDdl(): string
+    {
+        return <<<'SQL'
 CREATE TABLE [PQ_parametros_gral] (
     [Programa] nvarchar(50) NOT NULL,
     [Clave] nvarchar(100) NOT NULL,
@@ -98,7 +109,7 @@ CREATE TABLE [PQ_parametros_gral] (
     [TOOLTIP] nvarchar(500) NULL,
     CONSTRAINT [PK_PQ_parametros_gral] PRIMARY KEY ([Programa], [Clave])
 )
-SQL);
+SQL;
     }
 
     private function createReferenceTables(): void

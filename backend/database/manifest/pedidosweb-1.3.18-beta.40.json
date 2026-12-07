@@ -341,7 +341,7 @@
             "kind": "migration",
             "target": "dictionary",
             "path": "database/migrations/2026_12_04_100000_deploy_pedidosweb_log_integracion_sp.php",
-            "checksum": "f1d3aef505b48c452341aa6a52e2fe68459d6d58f6e1e54c2526f5565a6d2d49",
+            "checksum": "ef83724d6485aa46336f6d4f61a5beaa894023ead790a0e9508bf24cbdc97bfc",
             "dependsOn": []
         },
         {
@@ -349,7 +349,7 @@
             "kind": "migration",
             "target": "dictionary",
             "path": "database/migrations/2026_12_05_100000_deploy_pedidosweb_visible_clientes_sp.php",
-            "checksum": "8542c379ffa1e2e4135ba9cbafcdbf430689a9dbcda26147c063332dd78b295c",
+            "checksum": "fa784650e20fc555c5e7e9eeb023c04a70c848495b5655174e8b7eb41d95206d",
             "dependsOn": []
         },
         {
@@ -357,7 +357,7 @@
             "kind": "migration",
             "target": "dictionary",
             "path": "database/migrations/2026_12_05_110000_deploy_pedidosweb_deuda_consulta_sp.php",
-            "checksum": "7185dc8b64850b0b1c8d06bf0431afd8b9492d3be610798778ecca8a60f6284b",
+            "checksum": "349dc7f454dc8e5b3632da18a4dd40eb25846c8ce90de89b2ac09586088bbb17",
             "dependsOn": []
         },
         {
@@ -365,7 +365,7 @@
             "kind": "migration",
             "target": "dictionary",
             "path": "database/migrations/2026_12_05_120000_deploy_pedidosweb_cheques_consulta_sp.php",
-            "checksum": "eb6bc6f1d815145c01be62fcc4c51f8d009ce6983cd3c91a5f7634e22a4a78d5",
+            "checksum": "a33b4bf681d9c2d81973fd03ac68717b4f97c10729a1f8e67b14e18efefabbcf",
             "dependsOn": []
         },
         {
@@ -373,7 +373,7 @@
             "kind": "migration",
             "target": "dictionary",
             "path": "database/migrations/2026_12_05_130000_deploy_pedidosweb_historial_ventas_consulta_sp.php",
-            "checksum": "4307dbc9e2d6cb426c126a3e03eeb8749e401ec1933a478549f4e17603bb8711",
+            "checksum": "c8382465f2bb25d11d4517f7514c99f162a6f6408f8320139cee4c0e6b71facb",
             "dependsOn": []
         },
         {
@@ -381,7 +381,7 @@
             "kind": "migration",
             "target": "dictionary",
             "path": "database/migrations/2026_12_05_140000_deploy_pedidosweb_stock_consulta_sp.php",
-            "checksum": "fd6ce2bd886106ad3f62039a7c3d9968152ad12805159ef02e87cefbf8c41d8e",
+            "checksum": "bc2c82ad6c58ffa1cb69326dc0fadb2d8012092997f11b406bf8891c092ef94d",
             "dependsOn": []
         },
         {
@@ -389,7 +389,7 @@
             "kind": "migration",
             "target": "dictionary",
             "path": "database/migrations/2026_12_05_150000_deploy_pedidosweb_comprobante_consulta_sp.php",
-            "checksum": "f7b4c8eb3fbab419c8a39df823371ac8e311e7e062f1340636a0d15a4f5764ac",
+            "checksum": "7451cc6d7e3cd83ca53084818cc8886a243b96f60e52f981c208b2d592be28f3",
             "dependsOn": []
         },
         {
@@ -397,7 +397,7 @@
             "kind": "migration",
             "target": "dictionary",
             "path": "database/migrations/2026_12_05_160000_deploy_pedidosweb_detalle_pedidos_consulta_sp.php",
-            "checksum": "85262cce5f2f2b2c585a1f7f3c0bb368320adb0657fffea2bfc548687d0066cb",
+            "checksum": "d9e77ae230f23d894b36ad104cd7a05ba946c244427650bc378c4e795ebf19a4",
             "dependsOn": []
         },
         {
@@ -405,7 +405,7 @@
             "kind": "migration",
             "target": "dictionary",
             "path": "database/migrations/2026_12_05_170000_deploy_pedidosweb_carga_catalogo_sp.php",
-            "checksum": "571ab7aa9970e6d45bee3ad9d06760c03dc0f0aff07ce009be02d7069d51c293",
+            "checksum": "fbfc11a2bc709c37164db00c3afbec70a1dc7a17f2bfd9393846cb6776e8a621",
             "dependsOn": []
         },
         {
@@ -413,7 +413,7 @@
             "kind": "migration",
             "target": "dictionary",
             "path": "database/migrations/2026_12_05_180000_deploy_pedidosweb_cabecera_inicial_sp.php",
-            "checksum": "1ecd69978d2f28d4d2be4c2b3b09611e3919bbc857835108e02e4e50ab236c94",
+            "checksum": "0439a93e214e7b171de0b9370638c34d58dabe5a48e608bd761c84362bce194c",
             "dependsOn": []
         },
         {
@@ -421,7 +421,7 @@
             "kind": "migration",
             "target": "dictionary",
             "path": "database/migrations/2026_12_05_190000_deploy_pedidosweb_grabacion_cabecera_refs_sp.php",
-            "checksum": "d14ac7b8688a095fd9c58c6d3681b90e452c57b7ec3f6cbac8be26d1fef6ace8",
+            "checksum": "0d00a53b18acaa06d9cc4634bde8270b804bc067f572944e8c99dcdf885af10b",
             "dependsOn": []
         },
         {
@@ -429,7 +429,7 @@
             "kind": "migration",
             "target": "dictionary",
             "path": "database/migrations/2026_12_05_200000_deploy_pedidosweb_pedido_read_sp.php",
-            "checksum": "4faeb9ce95ddfad8e812404dd5f7aed5fb6a134cc3c5a025b401cc2e647cd580",
+            "checksum": "137a67830890c225484435e1c99808cde9fcafa13741d315cb467b0972d81fb9",
             "dependsOn": []
         },
         {
@@ -437,7 +437,7 @@
             "kind": "migration",
             "target": "dictionary",
             "path": "database/migrations/2026_12_05_210000_deploy_pedidosweb_pedido_write_sp.php",
-            "checksum": "e5227d189594e077e4eb095cd70c88bf78ce9f15f4a51643cfdea97d1544acca",
+            "checksum": "2d807ab5456e52465450cf5b574537c703205f45a6dcdf8d7c215ae1f2c06097",
             "dependsOn": []
         },
         {
@@ -445,7 +445,7 @@
             "kind": "migration",
             "target": "dictionary",
             "path": "database/migrations/2026_12_05_220000_deploy_pedidosweb_pedido_aux_sp.php",
-            "checksum": "d69cd6d4ea1f7e5fad153099955f8378086971c0a274300754e73fee9bb9e4c1",
+            "checksum": "3ee424e06bc441d83f2260cd8eec8410cad5ededf437c354b1389f0076fa733b",
             "dependsOn": []
         },
         {
@@ -453,7 +453,7 @@
             "kind": "migration",
             "target": "dictionary",
             "path": "database/migrations/2026_12_05_230000_deploy_pedidosweb_articulo_lookup_sp.php",
-            "checksum": "5c896ebcc864255eb6fea55c145ecfde3ffb0c8a3ed47fbab3eee26b9d8d4812",
+            "checksum": "aa212d489b93a88fc08f5521d8968bf6c96c96cf5f11da08091f48e40194975b",
             "dependsOn": []
         },
         {
@@ -461,7 +461,7 @@
             "kind": "migration",
             "target": "dictionary",
             "path": "database/migrations/2026_12_05_240000_deploy_pedidosweb_articulo_carga_lookup_sp.php",
-            "checksum": "22e91c7d3b446070352dd8293acc3846712ac11243e2b5fd9046e74d68b576b2",
+            "checksum": "ba7e2e61e10860a4d0a2e4799135f72da477a35f31aa4f70b2ecc492cb39c63d",
             "dependsOn": []
         },
         {
@@ -469,7 +469,7 @@
             "kind": "migration",
             "target": "dictionary",
             "path": "database/migrations/2026_12_05_250000_deploy_pedidosweb_cliente_lookup_sp.php",
-            "checksum": "d11a1d8061cc1658c304b17d019921821d41ee1b050cc17fb480a918402b8f98",
+            "checksum": "f2614c4b88d00578d25df191460622f59c6db5eaf790c04a975621b5962c73a9",
             "dependsOn": []
         },
         {
@@ -477,7 +477,7 @@
             "kind": "migration",
             "target": "dictionary",
             "path": "database/migrations/2026_12_05_260000_deploy_pedidosweb_asistente_lookup_sp.php",
-            "checksum": "2f064285f429c36079a866c4d631bb2fb9c0b702c683b6a2999efc75a7576c37",
+            "checksum": "d72e244b7f86067a483133a0abd3ebb9b659b22af0678540fed0bb7f1a15e846",
             "dependsOn": []
         },
         {
@@ -485,7 +485,7 @@
             "kind": "migration",
             "target": "dictionary",
             "path": "database/migrations/2026_12_05_270000_deploy_pedidosweb_dashboard_sp.php",
-            "checksum": "17a8d91a7d68cc8609d95a4a58233ac3c649b322e5846537c52dbf70ed0d7116",
+            "checksum": "c94d9f4c5ae5f2a965a36752014d1051fc00bc5bb9e3bfbe907feddb51ad0d08",
             "dependsOn": []
         },
         {
@@ -493,7 +493,7 @@
             "kind": "migration",
             "target": "dictionary",
             "path": "database/migrations/2026_12_05_280000_deploy_pedidosweb_visibility_api_sp.php",
-            "checksum": "c4726b63af4e0eb3c08d82401197fcb3e5a2360227734bf75719d7e185ddbe7e",
+            "checksum": "cec9f6be07429a9307c0941177b899e0a89c21db893a8e7911e2e220a5b1f02a",
             "dependsOn": []
         }
     ]

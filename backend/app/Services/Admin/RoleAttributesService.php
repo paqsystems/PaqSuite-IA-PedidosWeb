@@ -4,10 +4,12 @@ namespace App\Services\Admin;
 
 use App\Exceptions\AuthFlowException;
 use App\Models\PqMenu;
+use App\Models\PqRol;
 use App\Models\PqRolAtributo;
+use App\Support\Admin\AdminRoleGen06Bridge;
 use App\Support\AuthErrorCodes;
 use App\Support\SqlServerIsolation;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Collection;
 
 final class RoleAttributesService
 {
@@ -21,51 +23,22 @@ final class RoleAttributesService
     public function getForRole(int $rolId): array
     {
         $rol = $this->adminRoleService->findRoleOrFail($rolId);
-        $readOnly = (bool) $rol->acceso_total;
-
-        if ($readOnly) {
-            return [
-                'readOnly' => true,
-                'rol' => $this->mapRolHeader($rol),
-                'items' => [],
-            ];
-        }
-
-        $existingByProcedimiento = PqRolAtributo::query()
-            ->where('id_rol', $rol->id)
-            ->get()
-            ->keyBy('procedimiento');
-
-        $menuKeyByProcedimiento = collect(config('paqsuite_mvp.menuItems', []))
-            ->keyBy('procedimiento');
-
-        $items = $this->eligibleMenus()->map(function (PqMenu $menu) use ($existingByProcedimiento, $menuKeyByProcedimiento): array {
-            $procedimiento = (string) $menu->procedimiento;
-            /** @var PqRolAtributo|null $existing */
-            $existing = $existingByProcedimiento->get($procedimiento);
-            $configItem = $menuKeyByProcedimiento->get($procedimiento);
-
-            return [
-                'procedimiento' => $procedimiento,
-                'menuText' => (string) $menu->text,
-                'menuKey' => is_array($configItem) ? (string) $configItem['menuKey'] : $procedimiento,
-                'permisoAlta' => (bool) ($existing?->permiso_alta ?? false),
-                'permisoBaja' => (bool) ($existing?->permiso_baja ?? false),
-                'permisoModi' => (bool) ($existing?->permiso_modi ?? false),
-                'permisoRepo' => (bool) ($existing?->permiso_repo ?? false),
-            ];
-        })->values()->all();
+        $accesoTotal = (bool) $rol->acceso_total;
+        $arbol = $this->buildArbolForSdk();
+        $items = $accesoTotal ? [] : $this->buildItemsForSdk($rol, $arbol);
 
         return [
-            'readOnly' => false,
+            'accesoTotal' => $accesoTotal,
+            'readOnly' => $accesoTotal,
             'rol' => $this->mapRolHeader($rol),
             'items' => $items,
+            'arbol' => $arbol,
         ];
     }
 
     /**
      * @param  array<int, array<string, mixed>>  $items
-     * @return array{actualizados: int, eliminados: int}
+     * @return array<string, mixed>
      */
     public function syncForRole(int $rolId, array $items): array
     {
@@ -75,17 +48,48 @@ final class RoleAttributesService
             throw new AuthFlowException(AuthErrorCodes::validationFailed, 'admin.roles.atributosAccesoTotalReadOnly', 422);
         }
 
-        $eligibleProcedimientos = $this->eligibleMenus()
+        $menuIdToProcedimiento = $this->procesoMenusById()
+            ->mapWithKeys(static fn (PqMenu $menu): array => [(int) $menu->id => (string) $menu->procedimiento])
+            ->all();
+        $allowedProcedimientos = array_fill_keys(array_values($menuIdToProcedimiento), true);
+
+        $normalized = [];
+        foreach ($items as $item) {
+            $procedimiento = (string) ($item['procedimiento'] ?? '');
+            if ($procedimiento === '') {
+                $menuId = (int) ($item['menuId'] ?? $item['menu_id'] ?? 0);
+                if ($menuId <= 0 || ! isset($menuIdToProcedimiento[$menuId])) {
+                    throw new AuthFlowException(AuthErrorCodes::validationFailed, 'validation.invalid', 422);
+                }
+                $procedimiento = $menuIdToProcedimiento[$menuId];
+            } elseif (! isset($allowedProcedimientos[$procedimiento])) {
+                throw new AuthFlowException(AuthErrorCodes::validationFailed, 'validation.invalid', 422);
+            }
+
+            $row = AdminRoleGen06Bridge::normalizeAtributoSyncItem($item, 0, $procedimiento);
+            if ($row !== null) {
+                $normalized[] = $row;
+            }
+        }
+
+        $this->applySync($rol, $normalized);
+
+        return $this->getForRole($rolId);
+    }
+
+    /**
+     * @param  list<array{procedimiento: string, permisoAlta: bool, permisoBaja: bool, permisoModi: bool, permisoRepo: bool}>  $items
+     */
+    private function applySync(PqRol $rol, array $items): void
+    {
+        $eligibleProcedimientos = $this->eligibleProcessMenus()
             ->pluck('procedimiento')
             ->map(static fn ($value): string => (string) $value)
             ->all();
 
         $eligibleLookup = array_fill_keys($eligibleProcedimientos, true);
 
-        $actualizados = 0;
-        $eliminados = 0;
-
-        SqlServerIsolation::transaction(function () use ($items, $rol, $eligibleLookup, &$actualizados, &$eliminados): void {
+        SqlServerIsolation::transaction(function () use ($items, $rol, $eligibleLookup): void {
             foreach ($items as $item) {
                 $procedimiento = (string) ($item['procedimiento'] ?? '');
 
@@ -103,14 +107,10 @@ final class RoleAttributesService
                 $hasAny = $flags['permiso_alta'] || $flags['permiso_baja'] || $flags['permiso_modi'] || $flags['permiso_repo'];
 
                 if (! $hasAny) {
-                    $deleted = PqRolAtributo::query()
+                    PqRolAtributo::query()
                         ->where('id_rol', $rol->id)
                         ->where('procedimiento', $procedimiento)
                         ->delete();
-
-                    if ($deleted > 0) {
-                        $eliminados++;
-                    }
 
                     continue;
                 }
@@ -125,36 +125,121 @@ final class RoleAttributesService
                         'procedimiento' => $procedimiento,
                     ])
                 );
-
-                $actualizados++;
             }
         });
-
-        return [
-            'actualizados' => $actualizados,
-            'eliminados' => $eliminados,
-        ];
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, PqMenu>
+     * @param  list<array<string, mixed>>  $arbol
+     * @return list<array<string, mixed>>
      */
-    private function eligibleMenus()
+    private function buildItemsForSdk(PqRol $rol, array $arbol): array
+    {
+        $existingByProcedimiento = PqRolAtributo::query()
+            ->where('id_rol', $rol->id)
+            ->get()
+            ->keyBy('procedimiento');
+
+        $procedimientoByMenuId = $this->procesoMenusById()
+            ->mapWithKeys(static fn (PqMenu $menu): array => [(int) $menu->id => (string) $menu->procedimiento]);
+
+        $items = [];
+        foreach ($arbol as $node) {
+            if (! ($node['esProceso'] ?? false)) {
+                continue;
+            }
+            $menuId = (int) ($node['menuId'] ?? 0);
+            $procedimiento = (string) ($procedimientoByMenuId->get($menuId) ?? '');
+            if ($procedimiento === '') {
+                continue;
+            }
+            /** @var PqRolAtributo|null $existing */
+            $existing = $existingByProcedimiento->get($procedimiento);
+
+            $items[] = [
+                'menuId' => $menuId,
+                'permisoAlta' => (bool) ($existing?->permiso_alta ?? false),
+                'permisoBaja' => (bool) ($existing?->permiso_baja ?? false),
+                'permisoModi' => (bool) ($existing?->permiso_modi ?? false),
+                'permisoRepo' => (bool) ($existing?->permiso_repo ?? false),
+            ];
+        }
+
+        return $items;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function buildArbolForSdk(): array
+    {
+        return $this->enabledMenus()
+            ->map(function (PqMenu $menu): array {
+                $parent = (int) ($menu->idparent ?? 0);
+
+                return [
+                    'menuId' => (int) $menu->id,
+                    'padreId' => $parent > 0 ? $parent : null,
+                    'titulo' => (string) $menu->text,
+                    'esProceso' => $this->isProcessMenu($menu),
+                ];
+            })
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return Collection<int, PqMenu>
+     */
+    private function enabledMenus(): Collection
     {
         return PqMenu::query()
             ->where('enabled', true)
-            ->whereNotNull('procedimiento')
-            ->where('procedimiento', '!=', '')
-            ->where('procedimiento', 'not like', 'grp_%')
             ->orderBy('orden')
             ->orderBy('id')
             ->get();
     }
 
     /**
+     * @return Collection<int, PqMenu>
+     */
+    private function eligibleProcessMenus(): Collection
+    {
+        return $this->enabledMenus()->filter(fn (PqMenu $menu): bool => $this->isProcessMenu($menu))->values();
+    }
+
+    /**
+     * @return Collection<int, PqMenu>
+     */
+    private function procesoMenusById(): Collection
+    {
+        return $this->eligibleProcessMenus()->keyBy(static fn (PqMenu $menu): int => (int) $menu->id);
+    }
+
+    private function isProcessMenu(PqMenu $menu): bool
+    {
+        $procedimiento = (string) ($menu->procedimiento ?? '');
+        if ($procedimiento !== '' && str_starts_with($procedimiento, 'grp_')) {
+            return false;
+        }
+
+        $route = (string) ($menu->routeName ?? $menu->getAttribute('routeName') ?? '');
+        if (trim($route) !== '') {
+            return true;
+        }
+
+        $tipoProceso = strtoupper((string) ($menu->tipo_proceso ?? ''));
+        if ($tipoProceso === 'A') {
+            return true;
+        }
+
+        return $procedimiento !== '' && ! str_starts_with($procedimiento, 'grp_');
+    }
+
+    /**
      * @return array<string, mixed>
      */
-    private function mapRolHeader(\App\Models\PqRol $rol): array
+    private function mapRolHeader(PqRol $rol): array
     {
         return [
             'id' => (int) $rol->id,

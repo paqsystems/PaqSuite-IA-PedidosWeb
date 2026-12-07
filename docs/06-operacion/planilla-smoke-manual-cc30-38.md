@@ -180,7 +180,7 @@ Ref: [SPEC-101-29](../05-open-spec/updates/101-PedidosWeb/SPEC-101-29-cc38-excel
 
 | CC | Smoke completado | PQ actualizado | Jira comentado |
 |----|------------------|----------------|----------------|
-| 29 | [x] 06/12/2026 | [x] | [ ] PIAPEDWEB-68 (mover a Finalizado manual si MCP no disponible) |
+| 29 | [x] 06/12/2026 | [x] | [x] PIAPEDWEB-68 → Finalizado (06/12/2026) |
 | 37 | [x] 04/12/2026 | [x] | [x] PIAPEDWEB-75 |
 | 33 | [x] 04/12/2026 | [x] | [x] PIAPEDWEB-76 |
 | 34 | [x] 04/12/2026 | [x] | [x] PIAPEDWEB-71 |

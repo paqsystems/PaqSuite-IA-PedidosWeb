@@ -147,33 +147,12 @@ final class SecurityMvpSeeder extends Seeder
         );
 
         if ($userSeed['commercialTable'] === 'cliente') {
-            $this->seedUpsertService->upsertByNaturalKey(
-                new \App\Models\PqPedidoswebCliente(),
-                ['cod_client' => $codLogin],
-                [
-                    'nombre' => $userSeed['name'],
-                    'cod_login' => $codLogin,
-                    'lista_precios' => 1,
-                    'cod_condvta' => 1,
-                    'bonificacion' => 0,
-                    'nivel' => 0,
-                ],
-                ['nombre', 'cod_login'],
-            );
+            $this->upsertClienteMvp($userSeed, $codLogin);
 
             return;
         }
 
-        $this->seedUpsertService->upsertByNaturalKey(
-            new \App\Models\PqPedidoswebVendedor(),
-            ['cod_vended' => $codLogin],
-            [
-                'nombre' => $userSeed['name'],
-                'cod_login' => $codLogin,
-                'supervisor' => (bool) $userSeed['supervisor'],
-            ],
-            ['nombre', 'cod_login', 'supervisor'],
-        );
+        $this->upsertVendedorMvp($userSeed, $codLogin);
     }
 
     /**
@@ -197,19 +176,76 @@ final class SecurityMvpSeeder extends Seeder
             ['cod_usuario_web', 'tipo_cuenta', 'cod_asociado', 'e_mail', 'primer_login'],
         );
 
+        $this->upsertVendedorMvp($userSeed, $codLogin, false);
+
+        $this->upsertClienteMvp($userSeed, $codLogin, $codLogin);
+    }
+
+    /**
+     * @param  array<string, mixed>  $userSeed
+     */
+    private function upsertClienteMvp(array $userSeed, string $codLogin, ?string $codVendedOverride = null): void
+    {
+        $codVended = $codVendedOverride ?? $this->resolveClienteCodVended($userSeed);
+        $this->ensureVendedorStub($codVended, 'Vendedor MVP seed');
+
+        $email = (string) ($userSeed['email'] ?? '');
+        $nombre = (string) $userSeed['name'];
+
         $this->seedUpsertService->upsertByNaturalKey(
             new \App\Models\PqPedidoswebCliente(),
             ['cod_client' => $codLogin],
             [
-                'nombre' => $userSeed['name'],
+                'nombre' => $nombre,
+                'fantasia' => $nombre,
                 'cod_login' => $codLogin,
+                'cod_vended' => $codVended,
                 'lista_precios' => 1,
                 'cod_condvta' => 1,
+                'cod_transpor' => (string) config('paqsuite_seed.mvpClienteCodTranspor', 'MVP'),
                 'bonificacion' => 0,
                 'nivel' => 0,
+                'expreso' => '',
+                'expreso_dire' => '',
+                'e_mail' => $email !== '' ? $email : null,
+                'razon_soci' => $nombre,
+                'inhabilitado' => false,
             ],
-            ['nombre', 'cod_login'],
+            [
+                'nombre',
+                'fantasia',
+                'cod_login',
+                'cod_vended',
+                'cod_transpor',
+                'expreso',
+                'expreso_dire',
+                'e_mail',
+                'razon_soci',
+                'inhabilitado',
+            ],
         );
+    }
+
+    /**
+     * @param  array<string, mixed>  $userSeed
+     */
+    private function resolveClienteCodVended(array $userSeed): string
+    {
+        $fromSeed = $userSeed['codVended'] ?? $userSeed['cod_vended'] ?? null;
+        if (is_string($fromSeed) && trim($fromSeed) !== '') {
+            return trim($fromSeed);
+        }
+
+        return (string) config('paqsuite_seed.mvpClienteCodVended', 'VENACOT01');
+    }
+
+    /**
+     * @param  array<string, mixed>  $userSeed
+     */
+    private function upsertVendedorMvp(array $userSeed, string $codLogin, ?bool $supervisorOverride = null): void
+    {
+        $supervisor = $supervisorOverride ?? (bool) $userSeed['supervisor'];
+        $email = (string) ($userSeed['email'] ?? '');
 
         $this->seedUpsertService->upsertByNaturalKey(
             new \App\Models\PqPedidoswebVendedor(),
@@ -217,10 +253,28 @@ final class SecurityMvpSeeder extends Seeder
             [
                 'nombre' => $userSeed['name'],
                 'cod_login' => $codLogin,
-                'supervisor' => false,
+                'supervisor' => $supervisor,
+                'mail_supervisor' => $supervisor ? $email : '',
+                'e_mail' => $email !== '' ? $email : null,
             ],
-            ['nombre', 'cod_login', 'supervisor'],
+            ['cod_login', 'supervisor'],
         );
+    }
+
+    private function ensureVendedorStub(string $codVended, string $nombre): void
+    {
+        if (\App\Models\PqPedidoswebVendedor::query()->where('cod_vended', $codVended)->exists()) {
+            return;
+        }
+
+        \App\Models\PqPedidoswebVendedor::query()->create([
+            'cod_vended' => $codVended,
+            'nombre' => $nombre,
+            'cod_login' => $codVended,
+            'supervisor' => false,
+            'mail_supervisor' => '',
+            'e_mail' => null,
+        ]);
     }
 
     /**

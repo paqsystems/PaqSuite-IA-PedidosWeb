@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CellPreparedEvent } from 'devextreme/ui/data_grid';
-import { Column } from 'devextreme-react/data-grid';
+import { Column, Button as DataGridButton } from 'devextreme-react/data-grid';
+import type { DataGridRowAction } from '../../../shared/ui/grids';
 import { ConsultaGrillaPivotShellSdkAdapter } from '../../../shared/pivot/components/ConsultaGrillaPivotShellSdkAdapter';
 import { ProcessDataGrid } from '@paqsuite/react-core';
+import { useProcessGridSdkProps } from '../../../shared/grid/useProcessGridSdkProps';
 import type { ConsultaMeta } from '../api/consultaApi';
 import { formatConsultaFechaProceso } from '../utils/formatConsultaFechaProceso';
 import { ConsultaEmitReportToolbarItem } from '../../emissions/ConsultaEmitReportToolbarItem';
@@ -21,10 +23,12 @@ type ConsultaInformePivotPageProps<TRecord extends BaseRow> = {
   testIdPrefix: string;
   loadData: () => Promise<{ items: TRecord[]; meta: ConsultaMeta | null }>;
   columns: React.ReactNode;
+  rowActions?: DataGridRowAction<TRecord>[];
   headerExtra?: React.ReactNode;
   enableDrillDown?: boolean;
   onCellPrepared?: (event: CellPreparedEvent) => void;
   emissionProcessCode?: string;
+  refreshToken?: number;
 };
 
 export function ConsultaInformePivotPage<TRecord extends BaseRow>({
@@ -36,11 +40,14 @@ export function ConsultaInformePivotPage<TRecord extends BaseRow>({
   testIdPrefix,
   loadData,
   columns,
+  rowActions = [],
   headerExtra,
   onCellPrepared,
   emissionProcessCode,
+  refreshToken: externalRefreshToken = 0,
 }: ConsultaInformePivotPageProps<TRecord>) {
   const { t, i18n } = useTranslation();
+  const { accessToken, platform } = useProcessGridSdkProps();
   const [rows, setRows] = useState<TRecord[]>([]);
   const [meta, setMeta] = useState<ConsultaMeta | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -107,7 +114,7 @@ export function ConsultaInformePivotPage<TRecord extends BaseRow>({
     return () => {
       mounted = false;
     };
-  }, [loadData, refreshToken, t]);
+  }, [externalRefreshToken, loadData, refreshToken, t]);
 
   return (
     <section data-testid={pageTestId}>
@@ -123,8 +130,9 @@ export function ConsultaInformePivotPage<TRecord extends BaseRow>({
         consultaId={pivotConsultaId}
         proceso={proceso}
         refreshToken={refreshToken}
-        gridContent={
+        renderGridView={(pivotToggleLeading) => (
           <ProcessDataGrid
+            key={`${gridId}-${i18n.language}`}
             proceso={proceso}
             gridId={gridId}
             dataSource={rows}
@@ -132,14 +140,52 @@ export function ConsultaInformePivotPage<TRecord extends BaseRow>({
             loading={isLoading}
             locale={i18n.language}
             t={(key) => t(key)}
+            accessToken={accessToken}
+            platform={platform}
             onRefresh={() => setRefreshToken((value) => value + 1)}
-            toolbarLeading={toolbarEnd}
+            toolbarLeading={
+              <>
+                {pivotToggleLeading}
+                {toolbarEnd}
+              </>
+            }
             onCellPrepared={onCellPrepared}
           >
             <Column dataField="id" visible={false} />
+            {rowActions.length > 0 ? (
+              <Column
+                type="buttons"
+                width={Math.max(44, rowActions.length * 40)}
+                caption={t('grid.column.actions')}
+              >
+                {rowActions.map((action) => (
+                  <DataGridButton
+                    key={action.actionKey}
+                    icon={action.icon}
+                    hint={t(action.hintKey)}
+                    visible={(cell) => {
+                      const row = cell.row?.data as TRecord | undefined;
+                      if (!row) {
+                        return false;
+                      }
+                      if (action.visible === undefined) {
+                        return true;
+                      }
+                      return typeof action.visible === 'function' ? action.visible(row) : action.visible;
+                    }}
+                    onClick={(event) => {
+                      const row = event.row?.data as TRecord | undefined;
+                      if (row) {
+                        action.onClick(row);
+                      }
+                    }}
+                  />
+                ))}
+              </Column>
+            ) : null}
             {columns}
           </ProcessDataGrid>
-        }
+        )}
       />
     </section>
   );

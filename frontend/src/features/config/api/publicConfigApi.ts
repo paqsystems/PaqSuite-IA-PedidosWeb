@@ -6,6 +6,7 @@ export type PublicConfig = {
   pivotLayoutsEnabled: boolean;
   excelImportEnabled: boolean;
   securityAdminEnabled: boolean;
+  emissionDxReportingMode: 'fake' | 'remote';
 };
 
 export async function fetchPublicConfig(): Promise<PublicConfig> {
@@ -17,5 +18,7 @@ export async function fetchPublicConfig(): Promise<PublicConfig> {
     pivotLayoutsEnabled: Boolean(response.resultado.pivotLayoutsEnabled),
     excelImportEnabled: Boolean(response.resultado.excelImportEnabled),
     securityAdminEnabled: Boolean(response.resultado.securityAdminEnabled),
+    emissionDxReportingMode:
+      response.resultado.emissionDxReportingMode === 'remote' ? 'remote' : 'fake',
   };
 }

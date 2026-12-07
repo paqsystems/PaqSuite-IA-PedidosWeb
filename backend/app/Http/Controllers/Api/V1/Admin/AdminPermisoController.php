@@ -8,6 +8,7 @@ use App\Http\Responses\ApiResponse;
 use App\Services\Admin\AdminPermisoService;
 use App\Services\Admin\PermisoBatchService;
 use App\Services\Security\AdminSecurityAccessService;
+use App\Support\Admin\AdminPermisoGen06Bridge;
 use App\Support\AuthErrorCodes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,12 +24,17 @@ final class AdminPermisoController extends Controller
     public function index(Request $request): JsonResponse
     {
         return $this->runAuthorized($request, 'permisos', 'repo', function () use ($request): JsonResponse {
-            $usuarioId = $request->query('usuarioId');
-            $rolId = $request->query('rolId');
+            $filters = AdminPermisoGen06Bridge::normalizeListFilters(
+                $request->query('userId') !== null ? (int) $request->query('userId') : null,
+                $request->query('usuarioId') !== null ? (int) $request->query('usuarioId') : null,
+                $request->query('empresaId') !== null ? (int) $request->query('empresaId') : null,
+                $request->query('rolId') !== null ? (int) $request->query('rolId') : null,
+            );
 
             return ApiResponse::success($this->adminPermisoService->list(
-                $usuarioId !== null ? (int) $usuarioId : null,
-                $rolId !== null ? (int) $rolId : null,
+                $filters['usuarioId'],
+                $filters['rolId'],
+                $filters['empresaId'],
             ));
         });
     }
@@ -36,18 +42,20 @@ final class AdminPermisoController extends Controller
     public function store(Request $request): JsonResponse
     {
         return $this->runAuthorized($request, 'permisos', 'alta', function () use ($request): JsonResponse {
-            return ApiResponse::success(
-                $this->adminPermisoService->create($request->all()),
-                'ok',
-                201
+            $item = $this->adminPermisoService->create(
+                AdminPermisoGen06Bridge::normalizeCreatePayload($request->all())
             );
+
+            return ApiResponse::success(['item' => $item], 'ok', 201);
         });
     }
 
     public function update(Request $request, int $id): JsonResponse
     {
         return $this->runAuthorized($request, 'permisos', 'modi', function () use ($request, $id): JsonResponse {
-            return ApiResponse::success($this->adminPermisoService->update($id, $request->all()));
+            return ApiResponse::success(
+                $this->adminPermisoService->update($id, AdminPermisoGen06Bridge::normalizeUpdatePayload($request->all()))
+            );
         });
     }
 
@@ -56,14 +64,21 @@ final class AdminPermisoController extends Controller
         return $this->runAuthorized($request, 'permisos', 'baja', function () use ($id): JsonResponse {
             $this->adminPermisoService->delete($id);
 
-            return ApiResponse::success([]);
+            return ApiResponse::success(['deleted' => true]);
         });
     }
 
     public function batch(Request $request): JsonResponse
     {
         return $this->runAuthorized($request, 'permisos', 'alta', function () use ($request): JsonResponse {
-            $resultado = $this->permisoBatchService->createBatch($request->all());
+            $body = $request->all();
+            if (isset($body['items']) && is_array($body['items'])) {
+                $resultado = $this->permisoBatchService->createBatchFromGenItems(
+                    AdminPermisoGen06Bridge::normalizeBatchItems($body['items'])
+                );
+            } else {
+                $resultado = $this->permisoBatchService->createBatch($body);
+            }
 
             return ApiResponse::success($resultado, 'admin.permisos.bulk.successMessage');
         });

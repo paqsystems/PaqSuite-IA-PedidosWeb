@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ConsultaGridPage } from '../../consultas/components/ConsultaGridPage';
+import { ConsultaComprobantePivotPage } from '../../consultas/components/ConsultaComprobantePivotPage';
 import { ComprobanteConsultaColumns } from '../../consultas/components/ComprobanteConsultaColumns';
 import { useComprobanteConsultaActions } from '../../consultas/hooks/useComprobanteConsultaActions';
 import { fetchPedidosIngresados, type PedidoConsultaRow } from '../../consultas/api/consultaApi';
@@ -8,6 +8,7 @@ import type { DataGridRowAction } from '../../../shared/ui/grids';
 
 const proceso = 'pw_pedidosingresados';
 const gridId = 'pw_pedidosingresados';
+const pivotConsultaId = 'CONSULTA_PEDIDOS_INGRESADOS';
 
 export function PedidosIngresadosWebView() {
   const { t } = useTranslation();
@@ -62,11 +63,13 @@ export function PedidosIngresadosWebView() {
   );
 
   return (
-    <ConsultaGridPage<PedidoConsultaRow>
+    <ConsultaComprobantePivotPage<PedidoConsultaRow>
       pageTestId="page-pedidos-ingresados"
       pageTitleKey="pages.pedidosIngresados"
       proceso={proceso}
       gridId={gridId}
+      pivotConsultaId={pivotConsultaId}
+      testIdPrefix="pedidosIngresados"
       loadData={loadData}
       rowActions={rowActions}
       refreshToken={refreshToken}

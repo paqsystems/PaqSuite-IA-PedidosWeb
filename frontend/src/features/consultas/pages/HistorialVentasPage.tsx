@@ -18,6 +18,7 @@ import {
 } from '../api/consultaApi';
 import { getHistorialDetailFields, renderHistorialCard } from '../components/consultaMobileRenderers';
 import { ConsultaEmitReportToolbarItem } from '../../emissions/ConsultaEmitReportToolbarItem';
+import { useProcessGridSdkProps } from '../../../shared/grid/useProcessGridSdkProps';
 import '../consultasShared.css';
 const proceso = 'pw_historialventas';
 const gridId = 'pw_historialventas';
@@ -150,6 +151,7 @@ function HistorialVentasFiltrosFecha({
 
 function HistorialVentasWebView() {
   const { t, i18n } = useTranslation();
+  const { accessToken, platform } = useProcessGridSdkProps();
   const [rows, setRows] = useState<HistorialVentasRow[]>([]);
   const [meta, setMeta] = useState<ConsultaMeta | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -245,7 +247,7 @@ function HistorialVentasWebView() {
         consultaId={pivotConsultaId}
         proceso={proceso}
         refreshToken={refreshToken}
-        gridContent={
+        renderGridView={(pivotToggleLeading) => (
           <ProcessDataGrid
             proceso={proceso}
             gridId={gridId}
@@ -254,8 +256,15 @@ function HistorialVentasWebView() {
             loading={isLoading}
             locale={i18n.language}
             t={(key) => t(key)}
+            accessToken={accessToken}
+            platform={platform}
             onRefresh={() => setRefreshToken((value) => value + 1)}
-            toolbarLeading={toolbarLeading}
+            toolbarLeading={
+              <>
+                {pivotToggleLeading}
+                {toolbarLeading}
+              </>
+            }
           >
             <Column type="buttons" width={44} caption={t('grid.column.actions')}>
               <DataGridButton
@@ -271,7 +280,7 @@ function HistorialVentasWebView() {
             </Column>
             {historialColumns(t)}
           </ProcessDataGrid>
-        }
+        )}
       />
       <Popup
         visible={detalleVisible}
@@ -292,6 +301,8 @@ function HistorialVentasWebView() {
           layoutsEnabled={false}
           locale={i18n.language}
           t={(key) => t(key)}
+          accessToken={accessToken}
+          platform={platform}
         >
           {historialColumns(t)}
         </ProcessDataGrid>

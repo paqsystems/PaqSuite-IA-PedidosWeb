@@ -16,6 +16,11 @@ return [
         'previewTtlMinutes' => 15,
         'dxReporting' => [
             'mode' => env('PAQSUITE_EMISSION_DX_MODE', 'fake'),
+            /** Montar panel host del diseñador aunque el PDF siga en fake (GEN-15 Fase A). */
+            'designerHostPanel' => filter_var(
+                env('PAQSUITE_EMISSION_DESIGNER_HOST_PANEL', true),
+                FILTER_VALIDATE_BOOLEAN
+            ),
         ],
         /**
          * Procesos emisibles enlazados a informes PedidosWeb (CC #19).

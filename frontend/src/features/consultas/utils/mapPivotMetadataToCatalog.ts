@@ -63,7 +63,7 @@ function resolveArea(campo: PivotCampoMetadata): PivotCampoCatalogDto['area'] {
     return 'column';
   }
 
-  if (['valor', 'valores', 'data', 'dato', 'metrica', 'métrica'].includes(role)) {
+  if (['valor', 'valores', 'data', 'dato', 'metrica', 'métrica', 'metric'].includes(role)) {
     return 'data';
   }
 
@@ -71,7 +71,104 @@ function resolveArea(campo: PivotCampoMetadata): PivotCampoCatalogDto['area'] {
     return 'filter';
   }
 
+  /** Catálogo host (CC PQ #4): `dimension` / `metrica` — el layout inicial viene de `pivotBase`. */
+  if (['dimension', 'dimensiones'].includes(role)) {
+    return undefined;
+  }
+
   return undefined;
+}
+
+function resolveMetadataDataField(ref: string, metadataCampos: PivotCampoMetadata[]): string | null {
+  const byId = metadataCampos.find((campo) => campo.campoId === ref);
+  if (byId) {
+    return byId.dataField;
+  }
+
+  const byField = metadataCampos.find((campo) => campo.dataField === ref);
+  if (byField) {
+    return byField.dataField;
+  }
+
+  return ref.trim() !== '' ? ref : null;
+}
+
+/**
+ * Aplica `pivot_base_json` al catálogo SDK (filas/columnas/valores).
+ * Sin esto, campos `dimension` quedan sin `area` y el PivotGrid DX arranca vacío.
+ */
+export function applyPivotBaseToCatalog(
+  campos: PivotCampoCatalogDto[],
+  pivotBase: Record<string, unknown>,
+  metadataCampos: PivotCampoMetadata[],
+): PivotCampoCatalogDto[] {
+  if (campos.length === 0 || Object.keys(pivotBase).length === 0) {
+    return campos;
+  }
+
+  const next = campos.map((campo) => ({ ...campo }));
+
+  const patchField = (dataField: string, changes: Partial<PivotCampoCatalogDto>) => {
+    const index = next.findIndex((campo) => campo.dataField === dataField);
+    if (index >= 0) {
+      next[index] = { ...next[index], ...changes };
+    }
+  };
+
+  const assignAreaList = (refs: unknown, area: NonNullable<PivotCampoCatalogDto['area']>) => {
+    if (!Array.isArray(refs)) {
+      return;
+    }
+
+    refs.forEach((ref) => {
+      const dataField = resolveMetadataDataField(String(ref), metadataCampos);
+      if (dataField) {
+        patchField(dataField, { area });
+      }
+    });
+  };
+
+  assignAreaList(pivotBase.filas, 'row');
+  assignAreaList(pivotBase.columnas, 'column');
+  assignAreaList(pivotBase.filtrosInternos, 'filter');
+
+  const valores = pivotBase.valores;
+  if (Array.isArray(valores)) {
+    valores.forEach((valor) => {
+      const typed = valor as { campoId?: string; agregacion?: string };
+      const ref = String(typed.campoId ?? '');
+      const meta =
+        metadataCampos.find((campo) => campo.campoId === ref || campo.dataField === ref) ?? null;
+      const dataField = meta?.dataField ?? (ref || null);
+      if (!dataField) {
+        return;
+      }
+
+      const summaryType = meta
+        ? resolveSummaryType({
+            ...meta,
+            agregacionDefault: typed.agregacion ?? meta.agregacionDefault,
+          })
+        : typed.agregacion
+          ? resolveSummaryType({
+              campoId: ref,
+              dataField,
+              caption: dataField,
+              tipoDato: 'number',
+              rolCampo: 'metrica',
+              rolesPermitidos: [],
+              agregacionDefault: typed.agregacion,
+            })
+          : 'sum';
+
+      patchField(dataField, {
+        area: 'data',
+        summaryType: summaryType ?? 'sum',
+      });
+    });
+  }
+
+  return next;
 }
 
 function mapCampo(campo: PivotCampoMetadata): PivotCampoCatalogDto {
@@ -92,11 +189,17 @@ export function mapPivotMetadataToCatalog(
   const mostrarGrillaYPivot = metadata.configuracionGeneral.mostrarGrillaYPivot === true;
   const soloPivot = metadata.configuracionGeneral.soloPivot === true;
 
+  const campos = applyPivotBaseToCatalog(
+    metadata.campos.map(mapCampo),
+    metadata.pivotBase ?? {},
+    metadata.campos,
+  );
+
   return {
     consultaId: metadata.consultaId,
     proceso,
     mostrarGrillaYPivot,
     soloPivot,
-    campos: metadata.campos.map(mapCampo),
+    campos,
   };
 }

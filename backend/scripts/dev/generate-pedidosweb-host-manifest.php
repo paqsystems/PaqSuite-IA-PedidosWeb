@@ -8,6 +8,17 @@ declare(strict_types=1);
  */
 
 $backendRoot = dirname(__DIR__, 2);
+
+function pedidosweb_manifest_file_checksum(string $absolutePath): string
+{
+    $content = file_get_contents($absolutePath);
+    if ($content === false) {
+        throw new RuntimeException("Cannot read {$absolutePath}");
+    }
+
+    return hash('sha256', str_replace(["\r\n", "\r"], "\n", $content));
+}
+
 $composer = json_decode((string) file_get_contents($backendRoot . '/composer.json'), true);
 $semver = trim((string) ($composer['require']['paqsuite/laravel-core'] ?? ''));
 if ($semver === '') {
@@ -71,7 +82,7 @@ foreach ($files as $absolute) {
         'kind' => 'migration',
         'target' => 'dictionary',
         'path' => $relative,
-        'checksum' => hash_file('sha256', $absolute),
+        'checksum' => pedidosweb_manifest_file_checksum($absolute),
         'dependsOn' => $dependsOnByBase[$base] ?? [],
     ];
 }
@@ -97,7 +108,7 @@ foreach ($designerSchemaFiles as $absolute) {
         'kind' => 'emissionDesignerSchema',
         'target' => 'dictionary',
         'path' => $relative,
-        'checksum' => hash_file('sha256', $absolute),
+        'checksum' => pedidosweb_manifest_file_checksum($absolute),
         'dependsOn' => [
             'fw-migration-2026_11_03_000041_create_pq_emission_designer_schemas_table',
             'fw-sp-pq_sp_emission_designer_schema',
