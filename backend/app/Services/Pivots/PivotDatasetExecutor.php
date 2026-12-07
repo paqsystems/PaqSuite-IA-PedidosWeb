@@ -59,21 +59,16 @@ final class PivotDatasetExecutor
 
         $totalRegistros = (int) ($result['totalRegistros'] ?? 0);
         $bloquear = (bool) ($restricciones['bloquearSiExcedeVolumen'] ?? true);
+        $volumenExcedido = $bloquear && $totalRegistros > $maxRegistros;
 
-        if ($bloquear && $totalRegistros > $maxRegistros) {
-            throw new PivotFlowException(
-                PivotErrorCodes::volumeExceeded,
-                'pivot.volumeExceeded',
-                422
-            );
-        }
-
-        $truncado = $totalRegistros > ($page * $pageSize);
+        // Consultas paginadas (grilla/pivot): no cortar en seco; marcar truncado y entregar la página pedida.
+        $truncado = $totalRegistros > ($page * $pageSize) || $volumenExcedido;
 
         return [
             'items' => $result['items'],
             'totalRegistros' => $totalRegistros,
             'truncado' => $truncado,
+            'volumenExcedido' => $volumenExcedido,
         ];
     }
 

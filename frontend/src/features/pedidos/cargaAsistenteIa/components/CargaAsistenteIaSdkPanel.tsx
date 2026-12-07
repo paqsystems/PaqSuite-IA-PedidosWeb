@@ -15,6 +15,10 @@ import type { CargaAsistentePendingChoice } from '../model/cargaAsistenteTypes';
 import { applyCargaAsistenteActions } from '../utils/applyCargaAsistenteActions';
 import { extractShowConsultaPayload, type ShowConsultaPayload } from '../utils/formatShowConsulta';
 import { isPendingChoiceReply } from '../utils/isPendingChoiceReply';
+import {
+  extractSearchedQFromActions,
+  resolveAsistenteReplyText,
+} from '../utils/resolveAsistenteReplyText';
 import { CargaAsistenteConsultaTable } from './CargaAsistenteConsultaTable';
 import type { CargaAsistenteIaPanelProps } from './CargaAsistenteIaPanel';
 
@@ -83,9 +87,14 @@ export function CargaAsistenteIaSdkPanel(props: CargaAsistenteIaPanelProps) {
 
   const appendAssistantResponse = useCallback(
     (replyText: string, actions: Parameters<typeof applyCargaAsistenteActions>[0]) => {
+      const displayText = resolveAsistenteReplyText(
+        replyText,
+        t,
+        extractSearchedQFromActions(actions),
+      );
       setThreadMessages((current) => [
         ...current,
-        { role: 'assistant', text: replyText || t('pedidos.carga.asistente.emptyHint') },
+        { role: 'assistant', text: displayText },
       ]);
 
       const consulta = extractShowConsultaPayload(actions);

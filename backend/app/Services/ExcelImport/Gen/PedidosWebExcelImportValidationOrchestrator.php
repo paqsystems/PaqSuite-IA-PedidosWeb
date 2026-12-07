@@ -21,6 +21,7 @@ final class PedidosWebExcelImportValidationOrchestrator
 {
     public function __construct(
         private readonly ExcelImportRepository $repository,
+        private readonly PedidosWebSpExcelImportRepository $hostCatalogRepository,
         private readonly ExcelImportHandlerRegistry $handlers,
         private readonly ExcelWorkbookParser $parser,
         private readonly ExcelImportCapabilityGuard $guard,
@@ -165,11 +166,7 @@ final class PedidosWebExcelImportValidationOrchestrator
 
     private function resolveActiveProcesoWithCampos(string $processCode): ?\App\Models\PqExcelProceso
     {
-        if ($this->repository instanceof PedidosWebSpExcelImportRepository) {
-            return $this->repository->findActiveProcesoWithCampos($processCode);
-        }
-
-        return null;
+        return $this->hostCatalogRepository->findActiveProcesoWithCampos($processCode);
     }
 
     /**
@@ -177,11 +174,7 @@ final class PedidosWebExcelImportValidationOrchestrator
      */
     private function countStagedRowsByValidity(string $batchId): array
     {
-        if ($this->repository instanceof PedidosWebSpExcelImportRepository) {
-            return $this->repository->countStagedRowsByValidity($batchId);
-        }
-
-        return ['valid' => 0, 'invalid' => 0];
+        return $this->hostCatalogRepository->countStagedRowsByValidity($batchId);
     }
 
     /**
