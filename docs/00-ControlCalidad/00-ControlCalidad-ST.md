@@ -13,12 +13,12 @@
 
 | # | Fecha | Estado | Resumen |
 |---|-------|--------|---------|
-| 9 | 06/12/2026 | **Pendiente** | Preferencias / LLM BYOK — UI modal, credencial duplicada, IA inoperante · [CC #9](#control-de-calidad-9--preferencias--llm) · [PIAPEDWEB-86](https://paqsystems.atlassian.net/browse/PIAPEDWEB-86) |
+| 9 | 06/12/2026 | **Pendiente de Revisión** | Preferencias / LLM BYOK — modal Cerrar, puente GEN-16 chat/carga · [CC #9](#control-de-calidad-9--preferencias--llm) · [PIAPEDWEB-86](https://paqsystems.atlassian.net/browse/PIAPEDWEB-86) |
 | 8 | 06/12/2026 | **Pendiente de Revisión** | Toggle «Abrir en pestaña nueva» — race GET/PATCH preferencias · [CC #8](#control-de-calidad-8--abrir-en-pestaña-nueva) · [PIAPEDWEB-84](https://paqsystems.atlassian.net/browse/PIAPEDWEB-84) |
 | 7 | 06/12/2026 | **Pendiente de Revisión** | Excel import — manifest GEN-14, i18n transport, comentarios plantilla · [CC #7](#control-de-calidad-7--excel-import-carga-pedidos) · [PIAPEDWEB-85](https://paqsystems.atlassian.net/browse/PIAPEDWEB-85) |
 | 6 | 06/12/2026 | **Pendiente de Revisión** | Carga pedidos — Smart Capture i18n `genSmartCapture` · [CC #6](#control-de-calidad-6--smart-capture-carga-pedidos) · [PIAPEDWEB-83](https://paqsystems.atlassian.net/browse/PIAPEDWEB-83) |
 | 5 | 06/12/2026 | **Pendiente de Revisión** | Diseñador informes — panel piloto fake + i18n `emission.design.*` · [CC #5](#control-de-calidad-5--diseñador-de-informes) · [PIAPEDWEB-82](https://paqsystems.atlassian.net/browse/PIAPEDWEB-82) |
-| 4 | 06/12/2026 | **Pendiente** | ABM roles — `infra.transport`; atributos sin opciones de menú · [CC #4](#control-de-calidad-4--abm-roles-y-atributos) · [PIAPEDWEB-81](https://paqsystems.atlassian.net/browse/PIAPEDWEB-81) |
+| 4 | 06/12/2026 | **Pendiente de Revisión** | ABM roles — `infra.transport`; atributos sin opciones de menú · [CC #4](#control-de-calidad-4--abm-roles-y-atributos) · [PIAPEDWEB-81](https://paqsystems.atlassian.net/browse/PIAPEDWEB-81) |
 | 3 | 06/12/2026 | **Pendiente de Revisión** | Admin permisos — contrato GEN-06 API alineado al SDK · [CC #3](#control-de-calidad-3--administración-de-permisos) · [PIAPEDWEB-80](https://paqsystems.atlassian.net/browse/PIAPEDWEB-80) |
 | 2 | 06/12/2026 | **Pendiente de Revisión** | Consulta parámetros — error `infra.transport` · [CC #2](#control-de-calidad-2--carga--consulta-de-parámetros) · [PIAPEDWEB-79](https://paqsystems.atlassian.net/browse/PIAPEDWEB-79) |
 | 1 | 06/12/2026 | **Pendiente de Revisión** | Informes — sin opción Pivot ni componente Plantillas · [CC #1](#control-de-calidad-1--informes) · [PIAPEDWEB-78](https://paqsystems.atlassian.net/browse/PIAPEDWEB-78) |
@@ -369,9 +369,9 @@
 |-------|--------|
 | **Fecha** | 06/12/2026 |
 | **Responsable** | ST |
-| **Estado** | **Pendiente** |
-| **Proceso** | Preferencias · `LlmPreferencesPanel` (GEN-16) / chat (GEN-21) |
-| **Jira** | [PIAPEDWEB-86](https://paqsystems.atlassian.net/browse/PIAPEDWEB-86) — **Backlog** |
+| **Estado** | **Pendiente de Revisión** |
+| **Proceso** | Preferencias · `LlmPreferencesPanel` (GEN-16) / chat (GEN-21) / Smart Capture carga |
+| **Jira** | [PIAPEDWEB-86](https://paqsystems.atlassian.net/browse/PIAPEDWEB-86) — **Verificando** (07/12/2026) |
 
 ### Hallazgos
 
@@ -386,6 +386,24 @@
 - [ ] **CA-ST-09-01** Modal preferencias: acción cerrar coherente con patrón auth/SDK (o documentar excepción).
 - [ ] **CA-ST-09-02** Una credencial BYOK activa → chat/asistente operativo con envelope éxito.
 - [ ] **CA-ST-09-03** Listado de credenciales sin duplicados fantasma; reload muestra el registro guardado.
+
+### Corrección aplicada (07/12/2026 — CC #9 ST · SDD G→D)
+
+| Hallazgo | Causa | Cambio |
+|----------|-------|--------|
+| 9.1 Sin **Cerrar** en modal | Pie del modal solo `Cancelar` | SDK `LlmPreferencesPanel`: `showCloseButton` + botón `llmPreferences.actions.close` (`data-testid=llmPreferences.modalClose`) — react-core **2.4.30-beta.23** |
+| 9.2 IA inoperante tras BYOK en preferencias | Chat/carga resolvían solo `pq_asistente_ia_*`; hook `useLlmCredentialSelection` no revalidaba (`maybeRevalidate` sin invocar) en pin antiguo | BE: `ChatAssistantCredentialResolver` + `ChatAssistantConfigurationReadiness` priorizan `pq_llm_credentials` (GEN-16). FE carga: `useCargaAsistenteLlmCredential` → GEN-16 + sync. SDK: fix revalidación (beta.23) |
+| 9.3 Duplicados / no se ve al recargar | Form popup no reseteaba estado entre alta/edición; preferencia activa no se seteaba tras POST | SDK form: `useEffect` reset + `setActiveCredentialPreference` en alta; panel recarga + `ensureActive` tras mutación |
+
+**Archivos host:** `ChatAssistantCredentialResolver.php`, `ChatAssistantConfigurationReadiness.php`, `PedidosWebLlmProviderIdMapper.php`, `useCargaAsistenteLlmCredential.ts`, `genLlmChat.*.json`, `CargaAsistenteIaSdkPanel.tsx`.
+
+**TR:** [D-CC-ST-9-llm-preferences.md](../04-tareas/101-PedidosWeb/D-CC-ST-9-llm-preferences.md).
+
+**Ops:** publicar `@paqsuite/react-core@2.4.30-beta.23` (Cloudsmith) y bump pin en PedidosWeb **o** `PAQ_REPO_LAB=true` en dev. Sin cambios SQL.
+
+**Automatizado:** `backend/tests/Unit/Services/Llm/PedidosWebLlmProviderIdMapperTest.php` · Framework `LlmPreferencesPanel.accessKey.test.tsx`.
+
+**Smoke ST:** avatar → Preferencias LLM → Cerrar; alta credencial → `/chat-assistant` turno OK; carga pedidos → panel IA con misma credencial.
 
 ---
 

@@ -28,6 +28,7 @@
     "chatAssistant.turnError":  "Impossible de terminer le tour.",
     "chatAssistant.title":  "Assistant IA",
     "llmPreferences.actions.cancel":  "Cancel",
+    "llmPreferences.actions.close":  "Fermer",
     "chatAssistant.dropZone.title":  "Joindre des images (facultatif)",
     "llmPreferences.fields.secreto.tooltip":  "La clé privée fournie par le fournisseur pour autoriser l\u0027usage. Elle est stockée de façon sécurisée et n\u0027est plus affichée. Elle est confidentielle. Utilisez le lien d\u0027aide du fournisseur si vous ne savez pas où l\u0027obtenir.",
     "llmPreferences.sectionTitle":  "Chat Assistant IA — comment configurer un fournisseur",

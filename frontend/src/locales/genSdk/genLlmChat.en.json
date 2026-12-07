@@ -28,6 +28,7 @@
     "chatAssistant.turnError":  "Could not complete the turn.",
     "chatAssistant.title":  "AI Assistant",
     "llmPreferences.actions.cancel":  "Cancel",
+    "llmPreferences.actions.close":  "Close",
     "chatAssistant.dropZone.title":  "Attach images (optional)",
     "llmPreferences.fields.secreto.tooltip":  "The private key from your provider that authorizes usage. It is stored securely and is not shown again. Keep it confidential; do not share it. If you do not know where to get it, use the provider help link.",
     "llmPreferences.sectionTitle":  "AI Assistant Chat — how to configure a provider",

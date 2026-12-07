@@ -6,10 +6,7 @@ import {
   setActiveCredentialPreference,
 } from '@paqsuite/react-core';
 
-/**
- * Host shim — misma semántica que `ensureActiveLlmCredentialPreference` (Framework).
- * Sustituir por el export del SDK cuando el pin incluya `ensureActiveLlmCredentialPreference` (CC #36).
- */
+/** Semántica `ensureActiveLlmCredentialPreference` (SDK ≥ 2.4.30-beta.23). */
 export async function pedidosWebEnsureActiveLlmCredential(): Promise<void> {
   const [listResult, prefResult] = await Promise.all([
     listLlmCredentials(),

@@ -28,6 +28,7 @@
     "chatAssistant.turnError":  "Impossibile completare il turno.",
     "chatAssistant.title":  "Assistente IA",
     "llmPreferences.actions.cancel":  "Cancel",
+    "llmPreferences.actions.close":  "Chiudi",
     "chatAssistant.dropZone.title":  "Allega immagini (opzionale)",
     "llmPreferences.fields.secreto.tooltip":  "La chiave privata del provider che autorizza l\u0027uso. È salvata in modo sicuro e non viene più mostrata. È riservata. Se non sai dove ottenerla, usa il link di aiuto del provider.",
     "llmPreferences.sectionTitle":  "Chat Assistente IA — come configurare un provider",
