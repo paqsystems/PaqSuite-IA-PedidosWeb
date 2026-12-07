@@ -14,7 +14,7 @@
 | # | Fecha | Estado | Resumen |
 |---|-------|--------|---------|
 | 9 | 06/12/2026 | **Pendiente** | Preferencias / LLM BYOK — UI modal, credencial duplicada, IA inoperante · [CC #9](#control-de-calidad-9--preferencias--llm) · [PIAPEDWEB-86](https://paqsystems.atlassian.net/browse/PIAPEDWEB-86) |
-| 8 | 06/12/2026 | **Pendiente** | Toggle «Abrir en pestaña nueva» no persiste encendido · [CC #8](#control-de-calidad-8--abrir-en-pestaña-nueva) · [PIAPEDWEB-84](https://paqsystems.atlassian.net/browse/PIAPEDWEB-84) |
+| 8 | 06/12/2026 | **Pendiente de Revisión** | Toggle «Abrir en pestaña nueva» — race GET/PATCH preferencias · [CC #8](#control-de-calidad-8--abrir-en-pestaña-nueva) · [PIAPEDWEB-84](https://paqsystems.atlassian.net/browse/PIAPEDWEB-84) |
 | 7 | 06/12/2026 | **Pendiente de Revisión** | Excel import — manifest GEN-14, i18n transport, comentarios plantilla · [CC #7](#control-de-calidad-7--excel-import-carga-pedidos) · [PIAPEDWEB-85](https://paqsystems.atlassian.net/browse/PIAPEDWEB-85) |
 | 6 | 06/12/2026 | **Pendiente de Revisión** | Carga pedidos — Smart Capture i18n `genSmartCapture` · [CC #6](#control-de-calidad-6--smart-capture-carga-pedidos) · [PIAPEDWEB-83](https://paqsystems.atlassian.net/browse/PIAPEDWEB-83) |
 | 5 | 06/12/2026 | **Pendiente de Revisión** | Diseñador informes — panel piloto fake + i18n `emission.design.*` · [CC #5](#control-de-calidad-5--diseñador-de-informes) · [PIAPEDWEB-82](https://paqsystems.atlassian.net/browse/PIAPEDWEB-82) |
@@ -333,7 +333,7 @@
 |-------|--------|
 | **Fecha** | 06/12/2026 |
 | **Responsable** | ST |
-| **Estado** | **Pendiente** |
+| **Estado** | **Pendiente de Revisión** |
 | **Proceso** | `UserAvatarMenu` · preferencia `openInNewTab` (GEN-08) |
 | **Jira** | [PIAPEDWEB-84](https://paqsystems.atlassian.net/browse/PIAPEDWEB-84) — **Backlog** |
 
@@ -345,8 +345,19 @@
 
 ### Criterios de aceptación preliminares
 
-- [ ] **CA-ST-08-01** Tras activar toggle, UI y `PATCH .../preferences` reflejan `openInNewTab: true`; recarga sesión coherente.
-- [ ] **CA-ST-08-02** Procesos del menú abren en nueva pestaña solo cuando la preferencia está activa (web).
+- [x] **CA-ST-08-01** Tras activar toggle, UI y `PATCH .../preferences` reflejan `openInNewTab: true`; recarga sesión coherente.
+- [x] **CA-ST-08-02** Procesos del menú abren en nueva pestaña solo cuando la preferencia está activa (web).
+
+### Corrección aplicada (07/12/2026 — CC #8 ST · SDD G→D)
+
+| Hallazgo | Causa | Cambio |
+|----------|-------|--------|
+| 8.1 Switch vuelve a OFF | Carrera: `GET /users/me/preferences` tardío completaba después del `PATCH` y pisaba `openInNewTab` | `useUserPreferences`: generación de carga + invalidación al PATCH |
+| E2E desalineado | Mock PATCH en `/user/preferences` (ruta inexistente) | `avatar-menu.spec.ts`: `PATCH`/`GET` en `/users/me/preferences` con estado mutable |
+
+**Cableado menú (sin cambio):** `MenuSidebar` con `openInNewTab={false}` + `openShellProcess(..., effectiveOpenInNewTab)` en `ShellLayout` (patrón GEN-07).
+
+**Automatizado:** `npm run test -- useUserPreferences.test.ts` · `npm run test:e2e -- tests/e2e/avatar-menu.spec.ts`.
 
 ---
 

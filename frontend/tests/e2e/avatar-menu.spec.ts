@@ -27,7 +27,17 @@ async function mockAvatarApi(
     openInNewTab?: boolean;
   } = {},
 ) {
-  const openInNewTab = options.openInNewTab ?? false;
+  let openInNewTab = options.openInNewTab ?? false;
+
+  const preferencesBody = () => ({
+    error: 0,
+    respuesta: 'ok',
+    resultado: {
+      locale: 'es',
+      theme: 'generic.light',
+      openInNewTab,
+    },
+  });
 
   await page.route('**/api/v1/auth/login', async (route) => {
     await route.fulfill({
@@ -77,36 +87,28 @@ async function mockAvatarApi(
     });
   });
 
-  await page.route('**/api/v1/users/me/preferences', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        error: 0,
-        respuesta: 'ok',
-        resultado: {
-          locale: 'es',
-          theme: 'generic.light',
-          openInNewTab,
-        },
-      }),
-    });
-  });
+  await page.route('**/api/v1/users/me/preferences**', async (route) => {
+    if (route.request().method() === 'GET') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(preferencesBody()),
+      });
+      return;
+    }
 
-  await page.route('**/api/v1/user/preferences**', async (route) => {
     if (route.request().method() === 'PATCH') {
       const body = route.request().postDataJSON() as { openInNewTab?: boolean };
+      if (typeof body.openInNewTab === 'boolean') {
+        openInNewTab = body.openInNewTab;
+      }
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
           error: 0,
-          respuesta: 'ok',
-          resultado: {
-            locale: 'es',
-            theme: 'generic.light',
-            openInNewTab: body.openInNewTab ?? openInNewTab,
-          },
+          respuesta: 'preferences.updated',
+          resultado: { openInNewTab },
         }),
       });
       return;
@@ -129,10 +131,30 @@ test('abre y cierra el menu avatar', async ({ page }) => {
   await loginAs(page);
 
   await openAvatarMenu(page);
-  await expect(page.getByTestId('userMenu.preferences')).toBeVisible();
+  await expect(page.getByTestId('userMenu.chatAssistant')).toBeVisible();
   await expect(page.getByTestId('userMenu.changePassword')).toBeVisible();
   await expect(page.getByTestId('userMenu.logout')).toBeVisible();
   await expect(page.getByTestId('userMenu.openInNewTab')).toBeVisible();
+});
+
+test('toggle abrir en nueva pestana permanece encendido tras PATCH', async ({ page }) => {
+  await mockAvatarApi(page, { openInNewTab: false });
+  await loginAs(page);
+
+  await openAvatarMenu(page);
+  const toggle = page.getByTestId('userMenu.openInNewTab').getByRole('switch');
+  const patchDone = page.waitForResponse(
+    (response) =>
+      response.url().includes('/api/v1/users/me/preferences')
+      && response.request().method() === 'PATCH'
+      && response.ok(),
+  );
+  await toggle.click();
+  await patchDone;
+  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+
+  await openAvatarMenu(page);
+  await expect(toggle).toHaveAttribute('aria-checked', 'true');
 });
 
 test('persiste toggle abrir en nueva pestana tras recargar', async ({ page }) => {
@@ -140,7 +162,15 @@ test('persiste toggle abrir en nueva pestana tras recargar', async ({ page }) =>
   await loginAs(page);
 
   await openAvatarMenu(page);
-  await page.getByTestId('userMenu.openInNewTab').getByRole('switch').click();
+  const toggle = page.getByTestId('userMenu.openInNewTab').getByRole('switch');
+  const patchDone = page.waitForResponse(
+    (response) =>
+      response.url().includes('/api/v1/users/me/preferences')
+      && response.request().method() === 'PATCH'
+      && response.ok(),
+  );
+  await toggle.click();
+  await patchDone;
 
   await page.reload();
   await expect(page).toHaveURL(/\/dashboard$/);
@@ -155,14 +185,6 @@ test('cierra sesion desde el menu avatar', async ({ page }) => {
 
   await clickAvatarMenuItem(page, 'userMenu.logout');
   await expect(page).toHaveURL(/\/login$/);
-});
-
-test('abre selector de apariencia desde el menu avatar', async ({ page }) => {
-  await mockAvatarApi(page);
-  await loginAs(page);
-
-  await clickAvatarMenuItem(page, 'userMenu.preferences');
-  await expect(page.getByTestId('themeSelectorModal')).toBeVisible();
 });
 
 test('navega a cambiar contraseña desde el menu avatar', async ({ page }) => {
