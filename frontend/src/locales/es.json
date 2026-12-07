@@ -330,6 +330,8 @@
     "excelImport.error.4608": "El lote no admite procesamiento",
     "excelImport.error.4609": "Proceso de importación no encontrado",
     "excelImport.error.4611": "Handler de importación no registrado",
+    "excelImport.error.transport": "No se pudo comunicar con el servidor al importar. Verifique la conexión e intente de nuevo.",
+    "infra.transport": "No se pudo completar la solicitud",
     "excelImport.process.noValidRows": "No hay filas válidas para procesar",
     "excelImport.process.partialNotAllowed": "Hay errores y no se permite procesamiento parcial",
     "excelImport.process.notValidated": "Debe validar antes de procesar",

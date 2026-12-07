@@ -330,6 +330,8 @@
     "excelImport.error.4608": "Batch cannot be processed",
     "excelImport.error.4609": "Import process not found",
     "excelImport.error.4611": "Import handler not registered",
+    "excelImport.error.transport": "Could not reach the server while importing. Check your connection and try again.",
+    "infra.transport": "The request could not be completed",
     "excelImport.process.noValidRows": "No valid rows to process",
     "excelImport.process.partialNotAllowed": "Errors present and partial processing is not allowed",
     "excelImport.process.notValidated": "Validate before processing",

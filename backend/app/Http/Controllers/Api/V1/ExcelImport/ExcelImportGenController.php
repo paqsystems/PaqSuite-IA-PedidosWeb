@@ -89,6 +89,10 @@ final class ExcelImportGenController extends CapabilityEnvelopeController
             );
         } catch (ExcelImportException $exception) {
             return $this->fromException($exception);
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return ApiResponse::errorFromCatalog(PaqSuiteEnvelopeCatalog::EXCEL_IMPORT_VALIDATION_FAILED, 500);
         }
 
         return ApiResponse::success(

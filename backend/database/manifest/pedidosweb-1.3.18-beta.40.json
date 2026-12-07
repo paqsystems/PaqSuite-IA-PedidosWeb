@@ -337,6 +337,14 @@
             "dependsOn": []
         },
         {
+            "id": "pedidosweb-migration-2026_12_03_120000_create_pq_excel_gen_batch_tables",
+            "kind": "migration",
+            "target": "dictionary",
+            "path": "database/migrations/2026_12_03_120000_create_pq_excel_gen_batch_tables.php",
+            "checksum": "e0589db208862f3146057da7249843b2dcc26b51f84c269e122ebfbe1c499a99",
+            "dependsOn": []
+        },
+        {
             "id": "pedidosweb-migration-2026_12_04_100000_deploy_pedidosweb_log_integracion_sp",
             "kind": "migration",
             "target": "dictionary",
@@ -495,6 +503,16 @@
             "path": "database/migrations/2026_12_05_280000_deploy_pedidosweb_visibility_api_sp.php",
             "checksum": "cec9f6be07429a9307c0941177b899e0a89c21db893a8e7911e2e220a5b1f02a",
             "dependsOn": []
+        },
+        {
+            "id": "pedidosweb-migration-2026_12_06_120000_align_pq_excel_procesos_gen14_catalog",
+            "kind": "migration",
+            "target": "dictionary",
+            "path": "database/migrations/2026_12_06_120000_align_pq_excel_procesos_gen14_catalog.php",
+            "checksum": "a1b0f198deb86f163a1d756a0e93b7503e21d476ba6f49028e1cbb2350b11d66",
+            "dependsOn": [
+                "pedidosweb-migration-2026_12_03_120000_create_pq_excel_gen_batch_tables"
+            ]
         }
     ]
 }

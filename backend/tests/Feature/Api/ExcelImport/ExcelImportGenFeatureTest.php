@@ -42,4 +42,28 @@ final class ExcelImportGenFeatureTest extends ExcelImportFeatureTestCase
         $this->postJson('/api/v1/excel-import/batches', [], $this->tenantHeaders())
             ->assertUnauthorized();
     }
+
+    public function testGenBatchesUploadReturnsEnvelope(): void
+    {
+        Sanctum::actingAs($this->supervisorUser());
+
+        $file = $this->buildExcelImportUploadedFile(
+            ['codigo cliente', 'codigo de articulo', 'cantidad'],
+            [['CLIMVP001', 'ART-HP-001', 1]],
+            'pedido_individual_gen.xlsx',
+            'Hoja1',
+        );
+
+        $response = $this->post('/api/v1/excel-import/batches', [
+            'file' => $file,
+            'processCode' => 'PEDIDO_INDIVIDUAL',
+            'sheetName' => 'Hoja1',
+        ], array_merge($this->tenantHeaders(), ['Accept' => 'application/json']));
+
+        $response->assertCreated();
+        $response->assertJsonPath('error', 0);
+        $response->assertJsonStructure([
+            'resultado' => ['batchId', 'status', 'processCode'],
+        ]);
+    }
 }

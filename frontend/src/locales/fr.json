@@ -425,6 +425,8 @@
     "excelImport.error.4605": "Format non supporte",
     "excelImport.error.4606": "Erreur structurelle du fichier",
     "excelImport.error.4609": "Processus introuvable",
+    "excelImport.error.transport": "Impossible de joindre le serveur lors de l'import. Verifiez la connexion et reessayez.",
+    "infra.transport": "La requete n'a pas pu etre terminee",
     "excelImport.process.noValidRows": "Aucune ligne valide",
     "excelImport.process.partialNotAllowed": "Erreurs : traitement partiel interdit",
     "excelImport.process.notValidated": "Valider avant de traiter",

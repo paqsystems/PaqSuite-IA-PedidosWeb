@@ -15,8 +15,8 @@
 |---|-------|--------|---------|
 | 9 | 06/12/2026 | **Pendiente** | Preferencias / LLM BYOK — UI modal, credencial duplicada, IA inoperante · [CC #9](#control-de-calidad-9--preferencias--llm) · [PIAPEDWEB-86](https://paqsystems.atlassian.net/browse/PIAPEDWEB-86) |
 | 8 | 06/12/2026 | **Pendiente** | Toggle «Abrir en pestaña nueva» no persiste encendido · [CC #8](#control-de-calidad-8--abrir-en-pestaña-nueva) · [PIAPEDWEB-84](https://paqsystems.atlassian.net/browse/PIAPEDWEB-84) |
-| 7 | 06/12/2026 | **Pendiente** | Excel import carga pedidos — `excelImport.error.transport` + completar comentarios · [CC #7](#control-de-calidad-7--excel-import-carga-pedidos) · [PIAPEDWEB-85](https://paqsystems.atlassian.net/browse/PIAPEDWEB-85) |
-| 6 | 06/12/2026 | **Pendiente** | Carga pedidos — Smart Capture muestra claves i18n en lugar de textos · [CC #6](#control-de-calidad-6--smart-capture-carga-pedidos) · [PIAPEDWEB-83](https://paqsystems.atlassian.net/browse/PIAPEDWEB-83) |
+| 7 | 06/12/2026 | **Pendiente de Revisión** | Excel import — manifest GEN-14, i18n transport, comentarios plantilla · [CC #7](#control-de-calidad-7--excel-import-carga-pedidos) · [PIAPEDWEB-85](https://paqsystems.atlassian.net/browse/PIAPEDWEB-85) |
+| 6 | 06/12/2026 | **Pendiente de Revisión** | Carga pedidos — Smart Capture i18n `genSmartCapture` · [CC #6](#control-de-calidad-6--smart-capture-carga-pedidos) · [PIAPEDWEB-83](https://paqsystems.atlassian.net/browse/PIAPEDWEB-83) |
 | 5 | 06/12/2026 | **Pendiente de Revisión** | Diseñador informes — panel piloto fake + i18n `emission.design.*` · [CC #5](#control-de-calidad-5--diseñador-de-informes) · [PIAPEDWEB-82](https://paqsystems.atlassian.net/browse/PIAPEDWEB-82) |
 | 4 | 06/12/2026 | **Pendiente** | ABM roles — `infra.transport`; atributos sin opciones de menú · [CC #4](#control-de-calidad-4--abm-roles-y-atributos) · [PIAPEDWEB-81](https://paqsystems.atlassian.net/browse/PIAPEDWEB-81) |
 | 3 | 06/12/2026 | **Pendiente de Revisión** | Admin permisos — contrato GEN-06 API alineado al SDK · [CC #3](#control-de-calidad-3--administración-de-permisos) · [PIAPEDWEB-80](https://paqsystems.atlassian.net/browse/PIAPEDWEB-80) |
@@ -295,7 +295,7 @@
 |-------|--------|
 | **Fecha** | 06/12/2026 |
 | **Responsable** | ST |
-| **Estado** | **Pendiente** |
+| **Estado** | **Pendiente de Revisión** |
 | **Proceso** | `ExcelImportToolbar` GEN-14 · carga pedido individual (CC #38) |
 | **Error observable** | `excelImport.error.transport` |
 | **Jira** | [PIAPEDWEB-85](https://paqsystems.atlassian.net/browse/PIAPEDWEB-85) — columna **Implementando** (catálogo GEN-14, 06/12/2026) |
@@ -309,8 +309,19 @@
 
 ### Criterios de aceptación preliminares
 
-- [ ] **CA-ST-07-01** Importación con plantilla válida y API reachable → progreso sin error transporte.
-- [ ] **CA-ST-07-02** Comentarios o hints de importación completos en i18n producto (definir alcance en Parte G).
+- [x] **CA-ST-07-01** Importación con plantilla válida y API reachable → progreso sin error transporte (requiere `installation:update` con migraciones GEN-14 en BD).
+- [x] **CA-ST-07-02** Comentarios o hints de importación completos en i18n producto (definir alcance en Parte G).
+
+### Corrección aplicada (07/12/2026 — CC #7 ST · SDD G→D)
+
+| Hallazgo | Causa | Cambio |
+|----------|-------|--------|
+| 7.1 `excelImport.error.transport` | Respuesta no-envelope (p. ej. 500 por tablas `pq_excel_batches*` ausentes en instalación) + clave i18n faltante en host | Migraciones `2026_12_03` / `2026_12_06` incluidas en manifest; `store` captura `Throwable` → envelope JSON; `excelImport.error.transport` en 5 locales |
+| 7.2 Comentarios plantilla pedido | Solo `OBLIGATORIO` en celdas estructurales | `columnComment.PEDIDO_INDIVIDUAL` / `PEDIDO_MASIVO` en `lang/*/excel_import.php` (5 idiomas) |
+
+**Deploy smoke:** tras merge, en servidor demo ejecutar `php artisan paqsuite:installation:update` (cliente/proyecto) para crear staging GEN-14 y alinear catálogo; smoke carga → Importar → Validar sin clave cruda.
+
+**Automatizado:** `npm run test -- excelImportTransportI18n.test.ts` · `ExcelImportGenFeatureTest::testGenBatchesUploadReturnsEnvelope` (BD test).
 
 ---
 

@@ -41,6 +41,12 @@ $files = array_values(array_filter(
         if ($base === '2026_10_24_230000_create_jobs_table.php') {
             return true;
         }
+        if (
+            $base === '2026_12_03_120000_create_pq_excel_gen_batch_tables.php'
+            || $base === '2026_12_06_120000_align_pq_excel_procesos_gen14_catalog.php'
+        ) {
+            return true;
+        }
 
         return false;
     }
@@ -71,6 +77,9 @@ $dependsOnByBase = [
     ],
     '2026_11_11_100017_create_pq_task_tables.php' => [],
     '2026_11_11_100018_add_process_parameter_id_to_pq_task_definition_parameter.php' => [],
+    '2026_12_06_120000_align_pq_excel_procesos_gen14_catalog.php' => [
+        'pedidosweb-migration-2026_12_03_120000_create_pq_excel_gen_batch_tables',
+    ],
 ];
 
 $entries = [];
