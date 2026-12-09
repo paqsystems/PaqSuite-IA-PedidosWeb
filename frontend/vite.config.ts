@@ -61,6 +61,7 @@ export default defineConfig(({ mode }) => {
       ],
     },
     optimizeDeps: {
+      exclude: useRepoLabSdk ? ['@paqsuite/react-core'] : [],
       include: [
         'react-router',
         'react-router-dom',

@@ -13,7 +13,9 @@ type ThemeProviderProps = {
 };
 
 function applyTheme(themeKey: string): void {
-  void applyPedidosWebAppearance(themeKey);
+  void applyPedidosWebAppearance(
+    themeKey.trim().startsWith('paqsuite.') ? themeKey.trim() : normalizeThemeKey(themeKey),
+  );
 }
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
@@ -42,7 +44,10 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   }, [isAuthenticated, sessionContext?.theme]);
 
   const previewTheme = useCallback((requestedTheme: string) => {
-    const normalizedTheme = normalizeThemeKey(requestedTheme);
+    const trimmed = requestedTheme.trim();
+    const normalizedTheme = trimmed.startsWith('paqsuite.')
+      ? trimmed
+      : normalizeThemeKey(requestedTheme);
 
     setSaveErrorKey(null);
     applyTheme(normalizedTheme);
