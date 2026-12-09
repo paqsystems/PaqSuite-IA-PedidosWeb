@@ -15,6 +15,15 @@ import './tareasProgramadasShell.css';
 
 const BASE = '/general/tareas-programadas';
 
+const taskLegend = [
+  { key: 'ok', tone: 'ps-t-ok' },
+  { key: 'warn', tone: 'ps-t-warn' },
+  { key: 'fail', tone: 'ps-t-err' },
+  { key: 'running', tone: 'ps-t-info' },
+  { key: 'inactive', tone: 'ps-t-neu' },
+  { key: 'none', tone: 'ps-t-neu' },
+] as const;
+
 export function TareasProgramadasLayout() {
   const { t } = useTranslation();
   const location = useLocation();
@@ -52,6 +61,13 @@ export function TareasProgramadasLayout() {
           {t('tareasProgramadas.tabs.historial')}
         </NavLink>
       </nav>
+      <div className="pwTareasProgramadas__legend" data-testid="tareasProgramadas.legend">
+        {taskLegend.map((item) => (
+          <span key={item.key} className={`ps-pill ${item.tone}`}>
+            {t(`tareasProgramadas.legend.${item.key}`)}
+          </span>
+        ))}
+      </div>
       <div className="pwTareasProgramadas__body">
         <Outlet key={location.pathname} />
       </div>
@@ -63,10 +79,14 @@ export function TareasProgramadasIndexRedirect() {
   return <Navigate to="definiciones" replace />;
 }
 
-/** Anidamiento definiciones / nueva / editar (mismo patrón Partes). */
+/** La grilla queda detrás del panel lateral de alta/edición. */
 export function TareasProgramadasDefinicionesSection() {
-  const location = useLocation();
-  return <Outlet key={location.pathname} />;
+  return (
+    <>
+      <TareasProgramadasDefinicionesPage />
+      <Outlet />
+    </>
+  );
 }
 
 export function TareasProgramadasProcesosPage() {

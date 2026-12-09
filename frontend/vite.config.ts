@@ -26,6 +26,10 @@ export default defineConfig(({ mode }) => {
   const resolveAlias: Record<string, string> = {};
 
   if (useRepoLabSdk) {
+    resolveAlias['@paqsuite/react-core/paq.css'] = path.join(
+      frameworkReactCoreRoot,
+      'src/ui/professional/paq.css',
+    );
     resolveAlias['@paqsuite/react-core/auth.css'] = path.join(
       frameworkReactCoreRoot,
       'src/ui/auth/authLayout.css',
@@ -71,6 +75,9 @@ export default defineConfig(({ mode }) => {
       host: '127.0.0.1',
       port: 3010,
       strictPort: true,
+      fs: useRepoLabSdk
+        ? { allow: [path.resolve(__dirname), frameworkReactCoreRoot] }
+        : undefined,
       proxy: {
         '/api': {
           target: 'http://localhost:8088',

@@ -12,7 +12,6 @@ import { pedidosWebRoutes } from '../../routes/pedidosWebRoutes';
 import { adminSecurityRoutes } from '../../routes/adminSecurityRoutes';
 import {
   TareasProgramadasDefinicionFormPage,
-  TareasProgramadasDefinicionesPage,
   TareasProgramadasDefinicionesSection,
   TareasProgramadasEjecucionesPage,
   TareasProgramadasHistorialPage,
@@ -63,7 +62,7 @@ export const appRouter = createBrowserRouter([
                     path: 'definiciones',
                     element: <TareasProgramadasDefinicionesSection />,
                     children: [
-                      { index: true, element: <TareasProgramadasDefinicionesPage /> },
+                      { index: true, element: null },
                       { path: 'nueva', element: <TareasProgramadasDefinicionFormPage /> },
                       { path: ':id/editar', element: <TareasProgramadasDefinicionFormPage /> },
                     ],

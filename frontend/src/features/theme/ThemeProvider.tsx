@@ -5,15 +5,15 @@ import { ApiClientError } from '../../shared/http/client';
 import { updateThemePreference } from './api/updateThemePreference';
 import { CurrentThemeContext } from './hooks/useCurrentTheme';
 import { normalizeThemeKey, resolveInitialTheme } from './model/normalizeThemeKey';
+import { applyPedidosWebAppearance } from './applyPedidosWebAppearance';
 import { defaultThemeKey } from './model/supportedThemes';
-import { syncDevExtremeTheme } from './syncDevExtremeTheme';
 
 type ThemeProviderProps = {
   children: React.ReactNode;
 };
 
 function applyTheme(themeKey: string): void {
-  syncDevExtremeTheme(themeKey);
+  void applyPedidosWebAppearance(themeKey);
 }
 
 export function ThemeProvider({ children }: ThemeProviderProps) {

@@ -1,4 +1,5 @@
 import ReactDOM from 'react-dom/client';
+import '@paqsuite/react-core/paq.css';
 import '@paqsuite/react-core/auth.css';
 import '@paqsuite/react-core/shell.css';
 import './app/layout/pedidosWebShellMenuFix.css';
@@ -6,7 +7,7 @@ import './shared/ui/tokens/paqAuthTokens.css';
 import './features/i18n/i18n';
 import './init-devextreme-license';
 import { defaultThemeKey } from './features/theme/model/supportedThemes';
-import { syncDevExtremeTheme } from './features/theme/syncDevExtremeTheme';
+import { applyPedidosWebAppearance } from './features/theme/applyPedidosWebAppearance';
 import { bootstrapMobileRuntime } from './shared/mobile/mobileRuntime';
 import { bootstrapPedidosWebCliente } from './shared/tenancy/pedidosWebClienteBootstrap';
 import {
@@ -14,7 +15,7 @@ import {
   installApiAuthFetch,
 } from './features/auth/installApiAuthFetch';
 import { App } from './app/App';
-syncDevExtremeTheme(defaultThemeKey);
+void applyPedidosWebAppearance(defaultThemeKey);
 
 async function bootstrapApp() {
   await bootstrapMobileRuntime();

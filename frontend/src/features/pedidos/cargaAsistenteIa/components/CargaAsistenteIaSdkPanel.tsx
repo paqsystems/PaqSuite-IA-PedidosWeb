@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -21,6 +22,10 @@ import {
 } from '../utils/resolveAsistenteReplyText';
 import { CargaAsistenteConsultaTable } from './CargaAsistenteConsultaTable';
 import type { CargaAsistenteIaPanelProps } from './CargaAsistenteIaPanel';
+
+type CargaAsistenteIaSdkPanelProps = CargaAsistenteIaPanelProps & {
+  consultasHostId?: string;
+};
 
 type ConsultaEntry = {
   id: string;
@@ -66,7 +71,7 @@ function mapPendingChoice(
   };
 }
 
-export function CargaAsistenteIaSdkPanel(props: CargaAsistenteIaPanelProps) {
+export function CargaAsistenteIaSdkPanel(props: CargaAsistenteIaSdkPanelProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const {
@@ -77,6 +82,15 @@ export function CargaAsistenteIaSdkPanel(props: CargaAsistenteIaPanelProps) {
   const [threadMessages, setThreadMessages] = useState<SmartCaptureThreadMessage[]>([]);
   const [pendingChoice, setPendingChoice] = useState<CargaAsistentePendingChoice>(null);
   const [consultas, setConsultas] = useState<ConsultaEntry[]>([]);
+  const [consultasHost, setConsultasHost] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!props.consultasHostId) {
+      setConsultasHost(null);
+      return;
+    }
+    setConsultasHost(document.getElementById(props.consultasHostId));
+  }, [props.consultasHostId]);
 
   const credentials: SmartCaptureCredential[] = operationalConfigurations.map((configuration) => ({
     id: configuration.credentialId,
@@ -195,9 +209,14 @@ export function CargaAsistenteIaSdkPanel(props: CargaAsistenteIaPanelProps) {
     [handleSend, pendingChoice, selectedCredentialId],
   );
 
+  const consultasNode = consultas.map((consulta) => (
+    <CargaAsistenteConsultaTable key={consulta.id} payload={consulta.payload} />
+  ));
+
   return (
     <div data-testid="cargaAsistenteIaPanel">
       <SmartCapturePanel
+        presentation="dock"
         enabled
         credentials={credentials}
         activeCredentialId={selectedCredentialId}
@@ -214,9 +233,14 @@ export function CargaAsistenteIaSdkPanel(props: CargaAsistenteIaPanelProps) {
         }}
         t={t}
       />
-      {consultas.map((consulta) => (
-        <CargaAsistenteConsultaTable key={consulta.id} payload={consulta.payload} />
-      ))}
+      {consultasHost
+        ? createPortal(
+            <div className="cargaAsistenteConsultas">{consultasNode}</div>,
+            consultasHost,
+          )
+        : props.consultasHostId
+          ? null
+          : <div className="cargaAsistenteConsultas">{consultasNode}</div>}
     </div>
   );
 }

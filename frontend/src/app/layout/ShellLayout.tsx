@@ -8,6 +8,7 @@ import {
   MenuAuthProvider,
   MenuSidebar,
   ShellLayout as SdkShellLayout,
+  formatUserMenuAppearanceCaption,
   UserAvatarMenu,
   type MenuNode,
   type LocaleCode,
@@ -53,7 +54,7 @@ export function ShellLayout() {
   const [securityAdminEnabled, setSecurityAdminEnabled] = useState<boolean | null>(null);
 
   const { currentLocale, changeLocale, isSaving, saveErrorKey } = useCurrentLocale();
-  const { preferences, updateOpenInNewTab } = useUserPreferences(sessionContext);
+  const { preferences } = useUserPreferences(sessionContext);
   const {
     sidebarVisible: menuSidebarVisible,
     menuTreeExpanded,
@@ -239,20 +240,20 @@ export function ShellLayout() {
         avatarSlot={
           <UserAvatarMenu
             userName={sessionContext.user.displayName}
+            userRole={sessionContext.security.roles[0] ?? ''}
             locale={selectorLocale}
+            appearanceCaption={formatUserMenuAppearanceCaption(
+              selectorLocale,
+              sessionContext.theme,
+            )}
             isNativeApp={nativeApp}
-            showOpenInNewTab={!nativeApp}
-            showChat={!nativeApp}
-            showPreferences={false}
-            openInNewTab={effectiveOpenInNewTab}
-            onOpenInNewTabChange={(openInNewTab) => {
-              void updateOpenInNewTab(openInNewTab);
-            }}
-            onChat={() => {
-              if (nativeApp) {
-                navigate('/chat-assistant');
-                return;
-              }
+            showPreferences
+            showChat
+            showOpenInNewTab={false}
+            showOpenAssistantInNewTab={!nativeApp}
+            onPreferences={() => navigate('/preferences')}
+            onChat={() => navigate('/chat-assistant')}
+            onOpenAssistantInNewTab={() => {
               const chatUrl = `${window.location.origin}/chat-assistant`;
               const popup = window.open(chatUrl, '_blank', 'noopener,noreferrer');
               if (popup === null) {
@@ -266,8 +267,9 @@ export function ShellLayout() {
               void logout();
             }}
             labels={{
+              preferences: t('avatar.preferences'),
               chat: t('avatar.chatAssistant'),
-              openInNewTab: t('avatar.openInNewTab'),
+              openAssistantInNewTab: t('avatar.openAssistantInNewTab'),
               changePassword: t('avatar.changePassword'),
               logout: t('avatar.logout'),
             }}

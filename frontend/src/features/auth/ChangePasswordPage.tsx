@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AuthCardLayout } from '@paqsuite/react-core';
+import { AuthLoginLayout } from '@paqsuite/react-core';
 import Button from 'devextreme-react/button';
 import TextBox from 'devextreme-react/text-box';
 import { ApiClientError } from '../../shared/http/client';
@@ -12,7 +12,6 @@ import {
   type ChangePasswordFormValues,
 } from './changePasswordForm';
 import { updateStoredSessionContext } from './authStorage';
-import { resolveAuthClienteLogoUrl } from './authClienteLogo';
 import { getAuthenticatedHomePath } from '../mobile/mobileNavigation';
 import './ChangePasswordPage.css';
 
@@ -98,12 +97,19 @@ export function ChangePasswordPage({ forceFirstLogin = false }: ChangePasswordPa
   }
 
   return (
-    <div className="changePasswordPage">
-      <AuthCardLayout
-        testId="changePasswordModal"
-        title={t('changePassword.title')}
-        companyLogoUrl={resolveAuthClienteLogoUrl()}
-      >
+    <AuthLoginLayout
+      pageTestId="changePasswordModal"
+      showLogo={false}
+      hero={{
+        productTitle: t('login.title'),
+        headline: t('login.heroHeadline'),
+        productTagline: t('login.subtitle'),
+        companyLogoUrl: null,
+      }}
+      badge="PaqSystems® · Primero el problema. Después la herramienta."
+      cardTitle={t('changePassword.title')}
+      cardHint={t('changePassword.hint')}
+    >
         {isFirstLoginGate ? (
           <p className="changePasswordMessage changePasswordMessage--gate" data-testid="first-login-gate">
             {t('changePassword.firstLoginGate')}
@@ -197,11 +203,13 @@ export function ChangePasswordPage({ forceFirstLogin = false }: ChangePasswordPa
                 stylingMode="outlined"
                 text={t('changePassword.cancel')}
                 disabled={isSubmitting}
+                elementAttr={{ 'data-testid': 'changePasswordCancel' }}
                 onClick={handleClose}
               />
             ) : null}
             <Button
               type="default"
+              stylingMode="contained"
               text={isSubmitting ? t('changePassword.saving') : t('changePassword.submit')}
               disabled={isSubmitting}
               elementAttr={{ 'data-testid': 'changePasswordSubmit' }}
@@ -211,7 +219,6 @@ export function ChangePasswordPage({ forceFirstLogin = false }: ChangePasswordPa
             />
           </div>
         </form>
-      </AuthCardLayout>
-    </div>
+    </AuthLoginLayout>
   );
 }
