@@ -7,15 +7,46 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+}
+
+/* Bridge de click menú (ShellLayout PW) — debe llenar el aside para el pie margin-top:auto. */
+/* Pie fijo al borde del aside; scroll solo en `.paqMenuSidebarScroll` (árbol). */
+.pqShellAside .pedidosWebMenuNavigateBridge {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .pqShellAside .paqMenuSidebar {
   flex: 1 1 auto;
   min-height: 0;
+  height: 100%;
+  width: 100%;
+}
+
+.pqShellAside .paqMenuSidebarScroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.pqShellAside .paqMenuSidebarFoot {
+  flex-shrink: 0;
+}
+
+.pqShellAside .paqMenuSidebarScroll .paqMenuTree,
+.pqShellAside .paqMenuSidebarScroll .dx-treeview {
+  flex: 0 0 auto;
+  overflow: visible;
 }
 
 /* CC #28 — ítems del TreeView clicables y con caja de pintura (Chrome / smoke). */
-.pqShellAside .paqMenuTree [data-testid^='menuNode-'] {
+.pqShellAside .paqMenuSidebarScroll [data-testid^='menuNode-'] {
   display: block;
   min-height: 1.25rem;
   /* No capturar el clic: TreeView DEV debe recibir el evento (GEN-07 onItemClick). */
@@ -23,16 +54,16 @@
 }
 
 /* Jerárquica: no pintar hijos colapsados encima de raíces (CC #28). */
-.pqShellAside .paqMenuTree .dx-treeview-node.dx-treeview-node-is-leaf,
-.pqShellAside .paqMenuTree .dx-treeview-node:not(.dx-treeview-node-is-leaf) {
+.pqShellAside .paqMenuSidebarScroll .dx-treeview-node.dx-treeview-node-is-leaf,
+.pqShellAside .paqMenuSidebarScroll .dx-treeview-node:not(.dx-treeview-node-is-leaf) {
   position: relative;
   z-index: 0;
 }
 
-.pqShellAside .paqMenuTree .dx-treeview-node.dx-state-collapsed > .dx-treeview-node-container {
+.pqShellAside .paqMenuSidebarScroll .dx-treeview-node.dx-state-collapsed > .dx-treeview-node-container {
   display: none;
 }
 
-.pqShellAside .paqMenuTree .dx-treeview-node-container {
+.pqShellAside .paqMenuSidebarScroll .dx-treeview-node-container {
   overflow: hidden;
 }

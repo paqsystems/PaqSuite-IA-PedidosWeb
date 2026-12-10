@@ -176,5 +176,5 @@ test('atributos rol GEN-06 muestra árbol de menú', async ({ page }) => {
   await expect(page.getByTestId('adminRoleAtributosPage')).toBeVisible();
   await expect(page.getByTestId('admin.roles.atributos')).toBeVisible();
   await expect(page.getByRole('treeitem', { name: /Stock/ })).toBeVisible();
-  await expect(page.getByText('Modi', { exact: false })).toBeVisible();
+  await expect(page.getByText('Modificar', { exact: true })).toBeVisible();
 });

@@ -8,6 +8,11 @@ import {
   MenuAuthProvider,
   MenuSidebar,
   ShellLayout as SdkShellLayout,
+  ShellEmpresaChip,
+  ShellHeaderCrumb,
+  ShellHeaderToolbarButton,
+  NotificationsBell,
+  resolveShellHeaderCrumb,
   formatUserMenuAppearanceCaption,
   UserAvatarMenu,
   type MenuNode,
@@ -162,12 +167,27 @@ export function ShellLayout() {
       empty: t('shell.menu.empty'),
       loadError: t('shell.menu.error'),
       retry: t('menu.retry', { defaultValue: defaultMenuSidebarLabels.retry }),
+      title: t('shell.menu.brandTitle', { defaultValue: defaultMenuSidebarLabels.title }),
+      tag: t('shell.menu.brandTag', { defaultValue: defaultMenuSidebarLabels.tag }),
+      brand: t('shell.menu.footBrand', { defaultValue: defaultMenuSidebarLabels.brand }),
+      tagline: t('shell.menu.footTagline', { defaultValue: defaultMenuSidebarLabels.tagline }),
+      expandSidebarFromRail: t('shell.menu.expandFromRail', {
+        defaultValue: defaultMenuSidebarLabels.expandSidebarFromRail,
+      }),
     }),
     [menuDisplayMode, t, i18n.language],
   );
 
   const effectiveOpenInNewTab = nativeApp ? false : preferences.openInNewTab;
   const selectorLocale = resolveSelectorLocale(currentLocale);
+
+  const shellHeaderCrumb = useMemo(
+    () =>
+      resolveShellHeaderCrumb(menuItems, location.pathname, (key, fallback) =>
+        t(key, { defaultValue: fallback ?? key }),
+      ),
+    [location.pathname, menuItems, t, i18n.language],
+  );
 
   const navigateToMenuProcess = useCallback(
     (routeName: string) => {
@@ -219,6 +239,38 @@ export function ShellLayout() {
     <MenuAuthProvider value={{ items: menuItems, setItems: setMenuItems }}>
       <SdkShellLayout
         brand={t('app.title')}
+        navigationCrumb={
+          shellHeaderCrumb ? <ShellHeaderCrumb>{shellHeaderCrumb}</ShellHeaderCrumb> : null
+        }
+        headerToolbarSlot={
+          nativeApp ? null : (
+            <>
+              <ShellHeaderToolbarButton
+                icon="favorites"
+                testId="shellHeaderAssistant"
+                hint={t('avatar.chatAssistant')}
+                onClick={() => navigate('/chat-assistant')}
+              />
+              <NotificationsBell
+                platform={platform}
+                accessToken={accessToken}
+                t={(key) => t(key)}
+                onOpenLink={(url) => {
+                  if (url.startsWith('http')) {
+                    window.open(url, '_blank', 'noopener,noreferrer');
+                    return;
+                  }
+                  navigate(url);
+                }}
+              />
+            </>
+          )
+        }
+        empresaSlot={
+          <ShellEmpresaChip
+            label={sessionContext.installationName ?? getActiveTenantSync()}
+          />
+        }
         sidebarVisible={menuPresentation.sidebarVisible}
         onToggleSidebarVisible={menuPresentation.toggleSidebarVisible}
         languageSlot={
@@ -226,6 +278,7 @@ export function ShellLayout() {
             {nativeApp ? <MobileConfigButton /> : null}
             <LanguageSelector
               testId="localeSelectorHeader"
+              variant="header"
               locale={selectorLocale}
               disabled={isSaving}
               onLocaleChange={(nextLocale) => {
