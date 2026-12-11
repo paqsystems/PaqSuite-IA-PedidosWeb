@@ -19,19 +19,25 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  width: max-content;
+  min-width: 100%;
+  box-sizing: border-box;
 }
 
 .pqShellAside .paqMenuSidebar {
   flex: 1 1 auto;
   min-height: 0;
   height: 100%;
-  width: 100%;
+  /* Sigue el ancho intrínseco del árbol (rótulos largos); el mínimo lo fija el SDK. */
+  width: max-content;
+  min-width: 100%;
+  box-sizing: border-box;
 }
 
 .pqShellAside .paqMenuSidebarScroll {
   flex: 1 1 auto;
   min-height: 0;
-  overflow-x: hidden;
+  overflow-x: visible;
   overflow-y: auto;
 }
 
@@ -43,6 +49,8 @@
 .pqShellAside .paqMenuSidebarScroll .dx-treeview {
   flex: 0 0 auto;
   overflow: visible;
+  width: max-content;
+  min-width: 100%;
 }
 
 /* CC #28 — ítems del TreeView clicables y con caja de pintura (Chrome / smoke). */

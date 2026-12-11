@@ -349,10 +349,12 @@ export function ShellLayout() {
           </div>
         }
         footer={{
-          user: sessionContext.user.displayName,
+          brandLabel: t('shell.footer.brand'),
           empresa: getActiveTenantSync(),
           cliente: sessionContext.installationName,
-          version: appVersion,
+          user: sessionContext.user.displayName,
+          sessionLabel: t('shell.footer.session'),
+          version: t('shell.footer.version', { version: appVersion }),
         }}
       >
         <MobileRouteGuard />

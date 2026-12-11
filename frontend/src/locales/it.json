@@ -1071,7 +1071,7 @@
     "presupuestos.tabs.cerrados": "Chiusi (98)",
     "selectBox.loading": "Caricamento…",
     "shell.footer.brand": "PaqSuite IA",
-    "shell.footer.session": "Sessione: {{user}}",
+    "shell.footer.session": "Sessione:",
     "shell.footer.version": "PaqSuite PedidosWeb v{{version}}",
     "shell.header.changePassword": "Cambia password",
     "shell.menu.closeBackdrop": "Chiudi menu",
