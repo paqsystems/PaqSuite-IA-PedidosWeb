@@ -43,7 +43,7 @@ final class ChatAssistantLlmGatewayTest extends TestCase
         );
 
         $gateway = new ChatAssistantLlmGateway(
-            new ChatAssistantCredentialResolver(),
+            $this->app->make(ChatAssistantCredentialResolver::class),
             new ChatAssistantLlmPromptBuilder(),
             new ChatAssistantLlmProviderEndpoints(),
         );

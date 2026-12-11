@@ -54,6 +54,14 @@ final class GenParametrosController extends Controller
                 $exception->messageKey,
                 $exception->httpStatus,
             );
+        } catch (\Throwable $throwable) {
+            report($throwable);
+
+            return ApiResponse::error(
+                PaqSuiteEnvelopeCatalog::PARAMETROS_VALIDATION_FAILED,
+                'parametros.loadError',
+                500,
+            );
         }
     }
 }

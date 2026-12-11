@@ -1323,10 +1323,49 @@ function PedidosCargaWebPage() {
 
       <div className="pedidosCargaPage__header">
         <h2>{t('pages.pedidosCarga')}</h2>
-        <p className="pedidosCargaPage__tipo" data-testid="label-tipo-comprobante">
-          {tipoComprobanteLabel}
-        </p>
+        <div className="pedidosCargaPage__headerEnd">
+          <p className="pedidosCargaPage__tipo" data-testid="label-tipo-comprobante">
+            {tipoComprobanteLabel}
+          </p>
+          {excelImportEnabled && !isImportacionMasivaReadonly && !isNativeApp() ? (
+            <ExcelImportToolbar
+              processCode={EXCEL_PROCESO_PEDIDO_INDIVIDUAL}
+              capabilityEnabled={excelImportEnabled}
+              disabled={excelImportDisabled}
+              t={(key) => t(key)}
+              onComplete={(payload: ExcelImportCompletePayload) => {
+                void handleExcelImportComplete(extractValidRowsFromGenExcelComplete(payload));
+              }}
+            />
+          ) : null}
+          {!isImportacionMasivaReadonly ? (
+            <CargaAsistenteIaSdkPanel
+              consultasHostId="pedidosCargaAsistenteConsultas"
+              buildDraftContext={buildAsistenteDraftContext}
+              readOnly={readOnly}
+              onSelectCliente={async (codCliente) => {
+                await handleClienteChange(codCliente);
+              }}
+              onClearDraft={() => {
+                void handleClienteChange(null);
+              }}
+              onAddRenglon={handleAsistenteAddRenglon}
+              onUpdateRenglon={handleAsistenteUpdateRenglon}
+              onRemoveRenglon={handleAsistenteRemoveRenglon}
+              onUpdateCabeceraField={handleAsistenteUpdateCabeceraField}
+              onPatchCabeceraFields={handleAsistentePatchCabeceraFields}
+              onGrabarPedido={() => {
+                void saveComprobante('pedido');
+              }}
+              onGrabarPresupuesto={() => {
+                void saveComprobante('presupuesto');
+              }}
+              onApplyImageExtract={handleAsistenteApplyImageExtract}
+            />
+          ) : null}
+        </div>
       </div>
+      <div id="pedidosCargaAsistenteConsultas" />
 
       {readOnly ? (
         <p data-testid="label-modo-solo-lectura">{t('pedidos.carga.modoSoloLectura')}</p>
@@ -1339,18 +1378,9 @@ function PedidosCargaWebPage() {
       ) : null}
 
       {excelImportEnabled && !isImportacionMasivaReadonly && !isNativeApp() ? (
-        <div className="pedidosCargaExcelToolbar" data-testid="pedidos-carga-excel-toolbar">
-          <p className="pedidosCargaExcelToolbar__hint">{t('pedidos.carga.excelImport.toolbarHint')}</p>
-          <ExcelImportToolbar
-            processCode={EXCEL_PROCESO_PEDIDO_INDIVIDUAL}
-            capabilityEnabled={excelImportEnabled}
-            disabled={excelImportDisabled}
-            t={(key) => t(key)}
-            onComplete={(payload: ExcelImportCompletePayload) => {
-              void handleExcelImportComplete(extractValidRowsFromGenExcelComplete(payload));
-            }}
-          />
-        </div>
+        <p className="pedidosCargaExcelToolbar__hint" data-testid="pedidos-carga-excel-toolbar">
+          {t('pedidos.carga.excelImport.toolbarHint')}
+        </p>
       ) : null}
 
       {isImportacionMasivaReadonly ? (
@@ -1661,30 +1691,6 @@ function PedidosCargaWebPage() {
           </section>
         </div>
 
-        {!isImportacionMasivaReadonly ? (
-          <CargaAsistenteIaSdkPanel
-            buildDraftContext={buildAsistenteDraftContext}
-            readOnly={readOnly}
-            onSelectCliente={async (codCliente) => {
-              await handleClienteChange(codCliente);
-            }}
-            onClearDraft={() => {
-              void handleClienteChange(null);
-            }}
-            onAddRenglon={handleAsistenteAddRenglon}
-            onUpdateRenglon={handleAsistenteUpdateRenglon}
-            onRemoveRenglon={handleAsistenteRemoveRenglon}
-            onUpdateCabeceraField={handleAsistenteUpdateCabeceraField}
-            onPatchCabeceraFields={handleAsistentePatchCabeceraFields}
-            onGrabarPedido={() => {
-              void saveComprobante('pedido');
-            }}
-            onGrabarPresupuesto={() => {
-              void saveComprobante('presupuesto');
-            }}
-            onApplyImageExtract={handleAsistenteApplyImageExtract}
-          />
-        ) : null}
       </div>
 
       <PedidosCargaArticulosStockLoadPanel visible={articulosStockPrecargaPendiente} />

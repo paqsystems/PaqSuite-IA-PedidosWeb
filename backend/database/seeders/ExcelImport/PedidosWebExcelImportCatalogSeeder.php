@@ -4,6 +4,7 @@ namespace Database\Seeders\ExcelImport;
 
 use App\Models\PqExcelProceso;
 use App\Models\PqExcelProcesoCampo;
+use App\Support\ExcelImport\ExcelImportGenCatalogSynchronizer;
 use Illuminate\Database\Seeder;
 
 final class PedidosWebExcelImportCatalogSeeder extends Seeder
@@ -99,5 +100,7 @@ final class PedidosWebExcelImportCatalogSeeder extends Seeder
                 ]
             );
         }
+
+        app(ExcelImportGenCatalogSynchronizer::class)->syncProcessCode($codigoProceso);
     }
 }

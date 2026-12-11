@@ -48,6 +48,44 @@ function buildMetadata(): PivotMetadataResult {
 }
 
 describe('mapPivotMetadataToCatalog', () => {
+  it('aplica pivotBase a campos dimension del catálogo host (GEN-12 SDK)', () => {
+    const metadata = buildMetadata();
+    metadata.campos = [
+      {
+        campoId: 'codCliente',
+        dataField: 'codCliente',
+        caption: 'Cliente',
+        tipoDato: 'string',
+        rolCampo: 'dimension',
+        rolesPermitidos: ['fila', 'columna', 'valor'],
+      },
+      {
+        campoId: 'saldo',
+        dataField: 'saldo',
+        caption: 'Saldo',
+        tipoDato: 'number',
+        rolCampo: 'metrica',
+        rolesPermitidos: ['fila', 'columna', 'valor'],
+        agregacionDefault: 'sum',
+        agregacionesPermitidas: ['sum'],
+      },
+    ];
+    metadata.pivotBase = {
+      filas: ['codCliente'],
+      columnas: [],
+      valores: [{ campoId: 'saldo', agregacion: 'sum' }],
+      filtrosInternos: [],
+    };
+
+    const catalog = mapPivotMetadataToCatalog(metadata);
+
+    expect(catalog.campos.find((c) => c.dataField === 'codCliente')?.area).toBe('row');
+    expect(catalog.campos.find((c) => c.dataField === 'saldo')).toMatchObject({
+      area: 'data',
+      summaryType: 'sum',
+    });
+  });
+
   it('maps domain metadata to the SDK catalog without changing its identity', () => {
     const catalog = mapPivotMetadataToCatalog(buildMetadata(), 'pw_cheques');
 

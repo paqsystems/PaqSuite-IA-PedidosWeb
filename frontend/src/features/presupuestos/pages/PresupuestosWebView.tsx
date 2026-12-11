@@ -1,20 +1,16 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Tabs from 'devextreme-react/tabs';
 import { Column } from 'devextreme-react/data-grid';
-import { useGridLayouts } from '../../gridLayouts/hooks/useGridLayouts';
 import { ComprobanteConsultaColumns } from '../../consultas/components/ComprobanteConsultaColumns';
-import { GridRefreshButton } from '../../consultas/components/GridRefreshButton';
+import { ConsultaComprobantePivotPage } from '../../consultas/components/ConsultaComprobantePivotPage';
 import { useComprobanteConsultaActions } from '../../consultas/hooks/useComprobanteConsultaActions';
-import { ConsultaEmitReportToolbarItem } from '../../emissions/ConsultaEmitReportToolbarItem';
-import { DataGridDx, type DataGridDxHandle, type DataGridRowAction } from '../../../shared/ui/grids';
 import {
   fetchPresupuestosActivos,
   fetchPresupuestosCerrados,
-  type ConsultaMeta,
   type PresupuestoConsultaRow,
 } from '../../consultas/api/consultaApi';
-import { formatConsultaFechaProceso } from '../../consultas/utils/formatConsultaFechaProceso';
+import type { DataGridRowAction } from '../../../shared/ui/grids';
 import { PresupuestoCierreDialog } from '../components/PresupuestoCierreDialog';
 import { PresupuestoCierreDetalleDialog } from '../components/PresupuestoCierreDetalleDialog';
 
@@ -29,14 +25,13 @@ function resolveProceso(tabId: PresupuestosTabId): string {
   return tabId === 'activos' ? 'pw_presupuestosactivos' : 'pw_presupuestoscerrados';
 }
 
+function resolvePivotConsultaId(tabId: PresupuestosTabId): string {
+  return tabId === 'activos' ? 'CONSULTA_PRESUPUESTOS_ACTIVOS' : 'CONSULTA_PRESUPUESTOS_CERRADOS';
+}
+
 export function PresupuestosWebView() {
-  const { t, i18n } = useTranslation();
-  const gridRef = useRef<DataGridDxHandle>(null);
+  const { t } = useTranslation();
   const [activeTabId, setActiveTabId] = useState<PresupuestosTabId>('activos');
-  const [rows, setRows] = useState<PresupuestoConsultaRow[]>([]);
-  const [meta, setMeta] = useState<ConsultaMeta | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshToken, setRefreshToken] = useState(0);
   const [cierreTarget, setCierreTarget] = useState<PresupuestoConsultaRow | null>(null);
   const [cierreDialogVisible, setCierreDialogVisible] = useState(false);
@@ -50,74 +45,19 @@ export function PresupuestosWebView() {
 
   const proceso = resolveProceso(activeTabId);
   const gridId = proceso;
+  const pivotConsultaId = resolvePivotConsultaId(activeTabId);
 
-  const { toolbar: layoutToolbar, saveAsDialog } = useGridLayouts({
-    proceso,
-    gridId,
-    gridRef,
-  });
-
-  useEffect(() => {
-    let mounted = true;
-
-    const load = async () => {
-      setIsLoading(true);
-      setLoadError(null);
-      try {
-        const result =
-          activeTabId === 'activos' ? await fetchPresupuestosActivos() : await fetchPresupuestosCerrados();
-        if (!mounted) {
-          return;
-        }
-
-        setRows(result.items);
-        setMeta(result.meta);
-      } catch {
-        if (mounted) {
-          setRows([]);
-          setMeta(null);
-          setLoadError(t('grid.error.load'));
-        }
-      } finally {
-        if (mounted) {
-          setIsLoading(false);
-        }
-      }
-    };
-
-    void load();
-
-    return () => {
-      mounted = false;
-    };
-  }, [activeTabId, refreshToken, t]);
+  const loadData = useCallback(
+    () => (activeTabId === 'activos' ? fetchPresupuestosActivos() : fetchPresupuestosCerrados()),
+    [activeTabId],
+  );
 
   const tabLabels = useMemo(() => presupuestosTabItems.map((item) => t(item.labelKey)), [t]);
   const activeTabIndex = activeTabId === 'activos' ? 0 : 1;
 
-  const fechaProcesoLabel = useMemo(() => {
-    const rawValue = meta?.fecha_proceso;
-
-    if (!rawValue) {
-      return t('consultas.fechaProcesoSinDato');
-    }
-
-    return formatConsultaFechaProceso(rawValue, i18n.language);
-  }, [i18n.language, meta?.fecha_proceso, t]);
-
-  const toolbarEnd = useMemo(
-    () => (
-      <>
-        <ConsultaEmitReportToolbarItem
-          emissionProcessCode="pw_presupuestosingresados"
-          disabled={isLoading || rows.length === 0}
-        />
-        <GridRefreshButton onRefresh={reloadGrid} />
-        {layoutToolbar}
-      </>
-    ),
-    [isLoading, layoutToolbar, reloadGrid, rows.length],
-  );
+  const handleTabChange = useCallback((tabIndex: number) => {
+    setActiveTabId(tabIndex === 0 ? 'activos' : 'cerrados');
+  }, []);
 
   const rowActions: DataGridRowAction<PresupuestoConsultaRow>[] = useMemo(
     () => [
@@ -176,49 +116,49 @@ export function PresupuestosWebView() {
     [activeTabId, handleCopiar, openCarga],
   );
 
-  const handleTabChange = useCallback((tabIndex: number) => {
-    setActiveTabId(tabIndex === 0 ? 'activos' : 'cerrados');
-  }, []);
+  const tabsHeader = (
+    <Tabs
+      dataSource={tabLabels}
+      selectedIndex={activeTabIndex}
+      onSelectedIndexChange={(tabIndex) => handleTabChange(Number(tabIndex))}
+      elementAttr={{ 'data-testid': 'presupuestos-tabs-99-98' }}
+    />
+  );
 
   return (
-    <section data-testid="page-presupuestos-ingresados">
-      <h2>{t('pages.presupuestosIngresados')}</h2>
-      <Tabs
-        dataSource={tabLabels}
-        selectedIndex={activeTabIndex}
-        onSelectedIndexChange={(tabIndex) => handleTabChange(Number(tabIndex))}
-        elementAttr={{ 'data-testid': 'presupuestos-tabs-99-98' }}
-      />
-      <p>{t('consultas.fechaProceso', { value: fechaProcesoLabel })}</p>
-      <DataGridDx<PresupuestoConsultaRow>
-        ref={gridRef}
+    <>
+      <ConsultaComprobantePivotPage<PresupuestoConsultaRow>
+        key={activeTabId}
+        pageTestId="page-presupuestos-ingresados"
+        pageTitleKey="pages.presupuestosIngresados"
         proceso={proceso}
         gridId={gridId}
-        dataSource={rows}
-        keyExpr="id"
-        isLoading={isLoading}
-        loadError={loadError}
-        toolbarEnd={toolbarEnd}
+        pivotConsultaId={pivotConsultaId}
+        testIdPrefix="presupuestosIngresados"
+        loadData={loadData}
+        refreshToken={refreshToken}
         rowActions={rowActions}
-      >
-        <ComprobanteConsultaColumns
-          t={t}
-          extraColumns={
-            activeTabId === 'cerrados' ? (
-              <>
-                <Column dataField="cierre.motivoDescripcion" caption={t('presupuestos.cierreDetalle.motivo')} />
-                <Column
-                  dataField="cierre.fechaCierre"
-                  caption={t('presupuestos.cierreDetalle.fecha')}
-                  dataType="date"
-                  format="dd/MM/yyyy"
-                />
-              </>
-            ) : null
-          }
-        />
-      </DataGridDx>
-      {saveAsDialog}
+        headerExtra={tabsHeader}
+        emissionProcessCode="pw_presupuestosingresados"
+        columns={
+          <ComprobanteConsultaColumns
+            t={t}
+            extraColumns={
+              activeTabId === 'cerrados' ? (
+                <>
+                  <Column dataField="cierre.motivoDescripcion" caption={t('presupuestos.cierreDetalle.motivo')} />
+                  <Column
+                    dataField="cierre.fechaCierre"
+                    caption={t('presupuestos.cierreDetalle.fecha')}
+                    dataType="date"
+                    format="dd/MM/yyyy"
+                  />
+                </>
+              ) : null
+            }
+          />
+        }
+      />
       <PresupuestoCierreDialog
         visible={cierreDialogVisible}
         presupuesto={cierreTarget}
@@ -236,6 +176,6 @@ export function PresupuestosWebView() {
           setCierreDetalleTarget(null);
         }}
       />
-    </section>
+    </>
   );
 }

@@ -6,8 +6,8 @@ Jira: [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68)
 |-------|--------|
 | **HU** | [HU-101-064-adopcion-audit-sp-gateway-cc29](../../03-historias-usuario/101-PedidosWeb/HU-101-064-adopcion-audit-sp-gateway-cc29.md) |
 | **SPEC** | [SPEC-101-27-adopcion-sdk-framework](../../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) |
-| **Cierre I** | [I-CC-PQ-28-30-38](I-CC-PQ-28-30-38-cierre-formal.md) — PQ **no** Finalizado |
-| **Estado** | **Pendiente de Revisión** (F1 no aprobado; inventario 258 hallazgos) |
+| **Cierre I** | [I-CC-PQ-29-cierre-formal](I-CC-PQ-29-cierre-formal.md) — PQ **Finalizado** 06/12/2026 |
+| **Estado** | **Finalizado** |
 | **Prioridad** | Must |
 
 ## 1) Objetivo técnico

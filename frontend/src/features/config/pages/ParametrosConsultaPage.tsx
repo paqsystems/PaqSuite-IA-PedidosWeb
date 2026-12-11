@@ -1,10 +1,11 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ParametrosGeneralesPage, isNativeApp } from '@paqsuite/react-core';
 import { ConsultaKardexMobileView } from '../../../shared/consultas/ConsultaKardexMobileView';
 import { getStoredToken } from '../../auth/authStorage';
 import { getActiveTenantSync } from '../../../shared/mobile/mobileRuntime';
 import { fetchParametrosConsulta, type ParametroConsultaRow } from '../api/parametrosConsultaApi';
+import { createPedidosWebParametrosReadOnlyApi } from '../api/pedidosWebParametrosReadOnlyApi';
 import { mapParametroConsultaRow } from '../utils/resolveParametroConsultaTexts';
 import './parametrosConsultaReadOnly.css';
 
@@ -21,6 +22,7 @@ function remapParametrosI18nKey(key: string): string {
 export function ParametrosConsultaPage() {
   const { t, i18n } = useTranslation();
   const native = isNativeApp();
+  const [listError, setListError] = useState<string | null>(null);
   const accessToken = getStoredToken() ?? undefined;
   const platform = useMemo(
     () => ({
@@ -28,6 +30,15 @@ export function ParametrosConsultaPage() {
       tenancy: 'single' as const,
     }),
     [],
+  );
+
+  const parametrosApi = useMemo(
+    () =>
+      createPedidosWebParametrosReadOnlyApi({
+        onSuccess: () => setListError(null),
+        onError: (key) => setListError(t(key, { defaultValue: key })),
+      }),
+    [t],
   );
 
   const translateParametros = useCallback(
@@ -83,11 +94,17 @@ export function ParametrosConsultaPage() {
 
   return (
     <div className="pqParametrosConsultaReadOnly" data-testid="page-parametros-consulta">
+      {listError ? (
+        <div role="alert" data-testid="parametrosConsultaListError">
+          {listError}
+        </div>
+      ) : null}
       <ParametrosGeneralesPage
         programa={PROGRAMA}
         t={translateParametros}
         platform={platform}
         accessToken={accessToken}
+        parametrosApi={parametrosApi}
         testId="page-parametros-consulta"
       />
     </div>

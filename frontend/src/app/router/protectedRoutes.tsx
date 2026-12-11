@@ -12,7 +12,6 @@ import { pedidosWebRoutes } from '../../routes/pedidosWebRoutes';
 import { adminSecurityRoutes } from '../../routes/adminSecurityRoutes';
 import {
   TareasProgramadasDefinicionFormPage,
-  TareasProgramadasDefinicionesPage,
   TareasProgramadasDefinicionesSection,
   TareasProgramadasEjecucionesPage,
   TareasProgramadasHistorialPage,
@@ -33,7 +32,7 @@ export const protectedRouteElements = (
           <Route index element={<TareasProgramadasIndexRedirect />} />
           <Route path="procesos" element={<TareasProgramadasProcesosPage />} />
           <Route path="definiciones" element={<TareasProgramadasDefinicionesSection />}>
-            <Route index element={<TareasProgramadasDefinicionesPage />} />
+            <Route index element={null} />
             <Route path="nueva" element={<TareasProgramadasDefinicionFormPage />} />
             <Route path=":id/editar" element={<TareasProgramadasDefinicionFormPage />} />
           </Route>

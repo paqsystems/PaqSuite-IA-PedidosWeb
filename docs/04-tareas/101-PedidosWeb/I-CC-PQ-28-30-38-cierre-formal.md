@@ -21,16 +21,11 @@
 
 ---
 
-## CC #29 — Parte I documental sin Finalizado PQ
+## CC #29 — cierre funcional (06/12/2026)
 
-| Campo | Valor |
-|-------|--------|
-| Update eliminado | `SPEC-101-27-cc29-acceso-sp-agente-update` |
-| Destino | SPEC-101-27 § auditoría SP |
-| HU / TR | [HU-101-064](../../03-historias-usuario/101-PedidosWeb/HU-101-064-adopcion-audit-sp-gateway-cc29.md) · [TR cc29](TR-SPEC-101-27-cc29-acceso-sp-agente.md) |
-| **PQ** | Permanece **Pendiente / Verificando** — [F-CC-PQ-29](F-CC-PQ-29-verificacion.md): F1 **no aprobado** (258 hallazgos SP/gateway) |
+Parte I documental inicial (04/12/2026) dejó #29 abierto. Cierre PQ:
 
-No se marca CC #29 como **Finalizado** hasta cerrar slices de migración acordados en la TR.
+[I-CC-PQ-29-cierre-formal](I-CC-PQ-29-cierre-formal.md) — **Finalizado** 06/12/2026 (smoke manual PQ; PR #91 en `develop`).
 
 ---
 
@@ -46,4 +41,4 @@ No se marca CC #29 como **Finalizado** hasta cerrar slices de migración acordad
 | CC | Estado PQ tras I |
 |----|------------------|
 | #28, #30, #38 | **Finalizado** (04/12/2026) |
-| #29 | **Pendiente** (documental unificado; cierre funcional abierto) |
+| #29 | **Finalizado** (06/12/2026 — ver [I-CC-PQ-29](I-CC-PQ-29-cierre-formal.md)) |

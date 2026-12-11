@@ -22,6 +22,11 @@ import genLlmChatEn from '../../locales/genSdk/genLlmChat.en.json';
 import genLlmChatPt from '../../locales/genSdk/genLlmChat.pt.json';
 import genLlmChatFr from '../../locales/genSdk/genLlmChat.fr.json';
 import genLlmChatIt from '../../locales/genSdk/genLlmChat.it.json';
+import genSmartCaptureEs from '../../locales/genSdk/genSmartCapture.es.json';
+import genSmartCaptureEn from '../../locales/genSdk/genSmartCapture.en.json';
+import genSmartCapturePt from '../../locales/genSdk/genSmartCapture.pt.json';
+import genSmartCaptureFr from '../../locales/genSdk/genSmartCapture.fr.json';
+import genSmartCaptureIt from '../../locales/genSdk/genSmartCapture.it.json';
 import { defaultLocale } from './model/supportedLocales';
 import { resolveInitialLocale } from './model/resolveInitialLocale';
 import { syncDevExtremeLocale } from './syncDevExtremeLocale';
@@ -30,11 +35,39 @@ const initialLocale = resolveInitialLocale();
 
 void i18n.use(initReactI18next).init({
   resources: {
-    es: { translation: { ...es, ...genLlmChatEs } },
-    en: { translation: { ...en, ...parametrosPedidosWebEn, ...genLlmChatEn } },
-    pt: { translation: { ...pt, ...parametrosPedidosWebPt, ...genLlmChatPt } },
-    fr: { translation: { ...fr, ...parametrosPedidosWebFr, ...genLlmChatFr } },
-    it: { translation: { ...it, ...parametrosPedidosWebIt, ...genLlmChatIt } },
+    es: { translation: { ...es, ...genLlmChatEs, ...genSmartCaptureEs } },
+    en: {
+      translation: {
+        ...en,
+        ...parametrosPedidosWebEn,
+        ...genLlmChatEn,
+        ...genSmartCaptureEn,
+      },
+    },
+    pt: {
+      translation: {
+        ...pt,
+        ...parametrosPedidosWebPt,
+        ...genLlmChatPt,
+        ...genSmartCapturePt,
+      },
+    },
+    fr: {
+      translation: {
+        ...fr,
+        ...parametrosPedidosWebFr,
+        ...genLlmChatFr,
+        ...genSmartCaptureFr,
+      },
+    },
+    it: {
+      translation: {
+        ...it,
+        ...parametrosPedidosWebIt,
+        ...genLlmChatIt,
+        ...genSmartCaptureIt,
+      },
+    },
   },
   lng: initialLocale,
   fallbackLng: defaultLocale,

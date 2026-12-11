@@ -1,14 +1,12 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AuthCardLayout } from '@paqsuite/react-core';
+import { AuthLoginLayout } from '@paqsuite/react-core';
 import Button from 'devextreme-react/button';
 import TextBox from 'devextreme-react/text-box';
 import { ApiClientError } from '../../shared/http/client';
-import { LocaleSelector } from '../i18n/components/LocaleSelector';
 import { useCurrentLocale } from '../i18n/hooks/useCurrentLocale';
 import { forgotPasswordRequest } from './authApi';
-import { resolveAuthClienteLogoUrl } from './authClienteLogo';
 import {
   validateForgotPasswordForm,
   type ForgotPasswordFormValues,
@@ -17,7 +15,7 @@ import './ForgotPasswordPage.css';
 
 export function ForgotPasswordPage() {
   const { t } = useTranslation();
-  const { currentLocale, changeLocale } = useCurrentLocale();
+  const { currentLocale } = useCurrentLocale();
   const formRef = useRef<HTMLFormElement | null>(null);
   const [values, setValues] = useState<ForgotPasswordFormValues>({ email: '' });
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -69,25 +67,18 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <AuthCardLayout
-      testId="authForgotPage"
-      title={t('auth.recovery.forgot.title')}
-      hint={t('auth.recovery.forgot.intro')}
-      companyLogoUrl={resolveAuthClienteLogoUrl()}
-      toolbar={
-        <LocaleSelector
-          testId="localeSelectorForgotPassword"
-          value={currentLocale}
-          onChange={(locale) => {
-            void changeLocale(locale);
-          }}
-        />
-      }
-      footer={
-        <Link className="forgotPasswordCard__link" to="/login" data-testid="forgotPasswordBackToLogin">
-          {t('auth.recovery.forgot.backToLogin')}
-        </Link>
-      }
+    <AuthLoginLayout
+      pageTestId="authForgotPage"
+      showLogo={false}
+      hero={{
+        productTitle: t('login.title'),
+        headline: t('login.heroHeadline'),
+        productTagline: t('login.subtitle'),
+        companyLogoUrl: null,
+      }}
+      badge="PaqSystems® · Primero el problema. Después la herramienta."
+      cardTitle={t('auth.recovery.forgot.title')}
+      cardHint={t('auth.recovery.forgot.intro')}
     >
       <form
         ref={formRef}
@@ -101,12 +92,13 @@ export function ForgotPasswordPage() {
             className="forgotPasswordField__input"
             value={values.email}
             stylingMode="outlined"
+            placeholder={t('auth.recovery.forgot.emailPlaceholder')}
             inputAttr={{
               'data-testid': 'forgotPasswordEmail',
               name: 'email',
               type: 'email',
               autoComplete: 'email',
-              placeholder: t('auth.recovery.forgot.email'),
+              placeholder: t('auth.recovery.forgot.emailPlaceholder'),
             }}
             onValueChanged={(event) => {
               setValues({ email: String(event.value ?? '') });
@@ -139,15 +131,20 @@ export function ForgotPasswordPage() {
 
         <Button
           className="forgotPasswordForm__submit"
+          width="100%"
           type="default"
+          stylingMode="contained"
           disabled={isSubmitting}
-          text={t('auth.recovery.forgot.submit')}
+          text={isSubmitting ? t('login.loading') : t('auth.recovery.forgot.submit')}
           elementAttr={{ 'data-testid': 'forgotPasswordSubmit' }}
           onClick={() => {
             formRef.current?.requestSubmit();
           }}
         />
+        <Link className="forgotPasswordCard__link" to="/login" data-testid="forgotPasswordBackToLogin">
+          {t('auth.recovery.forgot.backToLogin')}
+        </Link>
       </form>
-    </AuthCardLayout>
+    </AuthLoginLayout>
   );
 }

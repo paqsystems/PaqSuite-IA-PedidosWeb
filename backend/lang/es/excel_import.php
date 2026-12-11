@@ -3,6 +3,19 @@
 return [
     'columnComment' => [
         'required' => 'OBLIGATORIO',
+        'PEDIDO_INDIVIDUAL' => [
+            'codCliente' => 'Cliente visible para su usuario. Todas las filas deben compartir el mismo código.',
+            'codArticulo' => 'Artículo existente; no se admite tipo BASE.',
+            'cantidad' => 'Numérico mayor a cero.',
+            'precioLista' => 'Opcional; si está vacío se resuelve desde lista.',
+            'fechaEntrega' => 'Formato fecha (aaaa-mm-dd).',
+            'observaciones' => 'Texto libre de cabecera/renglón según plantilla.',
+        ],
+        'PEDIDO_MASIVO' => [
+            'codCliente' => 'Cliente del comprobante; agrupa filas del mismo pedido.',
+            'codArticulo' => 'Artículo existente; no se admite tipo BASE.',
+            'cantidad' => 'Numérico mayor a cero.',
+        ],
     ],
     'column' => [
         'PEDIDO_INDIVIDUAL' => [

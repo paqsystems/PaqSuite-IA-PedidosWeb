@@ -181,8 +181,8 @@ Incorpora y elimina updates CC **#31–#35** (SPEC-101-28 … SPEC-101-32). Deta
 | #34 | 15 diseñador | HU-101-069 | TR-SPEC-101-31 |
 | #35 | 13 tareas | HU-101-070 | TR-SPEC-101-32 |
 
-CC **#28**, **#30**, **#38**: unificados [I-CC-PQ-28-30-38](../../04-tareas/101-PedidosWeb/I-CC-PQ-28-30-38-cierre-formal.md). CC **#29**: documental en la misma acta; PQ sin Finalizado.
+CC **#28**, **#30**, **#38**: [I-CC-PQ-28-30-38](../../04-tareas/101-PedidosWeb/I-CC-PQ-28-30-38-cierre-formal.md). CC **#29**: **Finalizado** [I-CC-PQ-29](../../04-tareas/101-PedidosWeb/I-CC-PQ-29-cierre-formal.md) 06/12/2026.
 
-### CC #29 — auditoría acceso SP/gateway (documental I)
+### CC #29 — auditoría acceso SP/gateway
 
-Inventario y comando `pedidosweb:audit-business-access` (258 hallazgos al cierre F1). HU [101-064](../../03-historias-usuario/101-PedidosWeb/HU-101-064-adopcion-audit-sp-gateway-cc29.md) · TR [cc29](../../04-tareas/101-PedidosWeb/TR-SPEC-101-27-cc29-acceso-sp-agente.md). Migración por slices pendiente hasta nuevo F aprobado.
+Slices **A–F** cerrados en `v1.4.0` / `develop` (SP hasta migración **280000**); guard `pedidosweb:audit-business-access`; smoke manual PQ 06/12/2026. HU [101-064](../../03-historias-usuario/101-PedidosWeb/HU-101-064-adopcion-audit-sp-gateway-cc29.md) · TR [cc29](../../04-tareas/101-PedidosWeb/TR-SPEC-101-27-cc29-acceso-sp-agente.md). **Obs.:** paridad **gateway agente** para `pq_sp_pedidosweb_*` pendiente de contrato Framework/Agente (no bloquea cierre SQL local).

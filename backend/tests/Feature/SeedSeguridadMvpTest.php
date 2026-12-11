@@ -39,7 +39,11 @@ final class SeedSeguridadMvpTest extends TestCase
                 'vendedor.sinMenu.mvp',
             ])
             ->pluck('id'))->count());
-        $this->assertDatabaseHas('pq_pedidosweb_clientes', ['cod_client' => 'CLIMVP001', 'cod_login' => 'CLIMVP001']);
+        $this->assertDatabaseHas('pq_pedidosweb_clientes', [
+            'cod_client' => 'CLIMVP001',
+            'cod_login' => 'CLIMVP001',
+            'cod_vended' => 'VENACOT01',
+        ]);
         $this->assertDatabaseHas('pq_pedidosweb_vendedores', ['cod_vended' => 'VENACOT01', 'cod_login' => 'VENACOT01']);
         $this->assertDatabaseHas('pq_pedidosweb_login', ['usuario' => 'cliente.mvp', 'cod_usuario_web' => 'CLIMVP001']);
 

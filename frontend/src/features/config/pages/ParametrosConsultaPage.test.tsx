@@ -19,6 +19,13 @@ vi.mock('../api/parametrosConsultaApi', () => ({
   fetchParametrosConsulta: vi.fn().mockResolvedValue({ items: [] }),
 }));
 
+vi.mock('../api/pedidosWebParametrosReadOnlyApi', () => ({
+  createPedidosWebParametrosReadOnlyApi: () => ({
+    list: vi.fn().mockResolvedValue([]),
+    update: vi.fn(),
+  }),
+}));
+
 vi.mock('../../auth/authStorage', () => ({
   getStoredToken: () => 'token-test',
 }));

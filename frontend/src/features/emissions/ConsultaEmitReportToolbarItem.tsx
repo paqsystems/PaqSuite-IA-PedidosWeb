@@ -30,7 +30,7 @@ export function ConsultaEmitReportToolbarItem({
       <Button
         text={t('emission.emitReport')}
         icon="export"
-        stylingMode="contained"
+        stylingMode="outlined"
         disabled={disabled}
         onClick={() => setOpen(true)}
         elementAttr={{ 'data-testid': 'gridEmitReport' }}

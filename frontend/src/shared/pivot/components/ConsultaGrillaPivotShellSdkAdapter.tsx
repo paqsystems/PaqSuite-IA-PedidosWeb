@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
+  buildGridLayoutsToolbarLabels,
   ConsultaGrillaPivotShell as ConsultaGrillaPivotShellSdk,
-  PivotLayoutsBar,
+  PivotLayoutSaveAsDialog,
+  PivotLayoutsToolbarControls,
+  usePivotLayouts,
   type PivotGridBlockHandle,
 } from '@paqsuite/react-core';
 import { useTranslation } from 'react-i18next';
@@ -10,27 +13,33 @@ import { useRequiredSessionContext } from '../../../features/auth/AuthProvider';
 import { fetchPivotDataset, fetchPivotMetadata } from '../services/pivotApi';
 import { normalizePivotStoreRecords } from '../utils/normalizePivotStoreRecords';
 import { mapPivotMetadataToCatalog } from '../../../features/consultas/utils/mapPivotMetadataToCatalog';
+import { useProcessGridSdkProps } from '../../grid/useProcessGridSdkProps';
 
 type ConsultaGrillaPivotShellSdkAdapterProps = {
   consultaId: string;
   proceso?: string | null;
   refreshToken?: number;
-  gridContent: ReactNode;
+  /** GEN-12: el toggle Grilla|Pivot va en `toolbarLeading` del host (ProcessDataGrid). */
+  renderGridView: (toolbarLeading: ReactNode) => ReactNode;
 };
 
 export function ConsultaGrillaPivotShellSdkAdapter({
   consultaId,
   proceso = null,
   refreshToken = 0,
-  gridContent,
+  renderGridView,
 }: ConsultaGrillaPivotShellSdkAdapterProps) {
   const { t, i18n } = useTranslation();
   const session = useRequiredSessionContext();
+  const { accessToken, platform } = useProcessGridSdkProps();
   const pivotRef = useRef<PivotGridBlockHandle>(null);
   const [pivotsEnabled, setPivotsEnabled] = useState(false);
+  const [pivotLayoutsEnabled, setPivotLayoutsEnabled] = useState(false);
   const [configLoaded, setConfigLoaded] = useState(false);
+  const [saveAsOpen, setSaveAsOpen] = useState(false);
   const [metadata, setMetadata] = useState<Awaited<ReturnType<typeof fetchPivotMetadata>> | null>(null);
-  const [pivotRows, setPivotRows] = useState<Record<string, unknown>[]>([]);
+  const [metadataLoading, setMetadataLoading] = useState(false);
+  const [metadataErrorKey, setMetadataErrorKey] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -39,11 +48,13 @@ export function ConsultaGrillaPivotShellSdkAdapter({
       .then((config) => {
         if (!cancelled) {
           setPivotsEnabled(config.pivotsEnabled);
+          setPivotLayoutsEnabled(config.pivotLayoutsEnabled);
         }
       })
       .catch(() => {
         if (!cancelled) {
           setPivotsEnabled(false);
+          setPivotLayoutsEnabled(false);
         }
       })
       .finally(() => {
@@ -64,6 +75,9 @@ export function ConsultaGrillaPivotShellSdkAdapter({
 
     let cancelled = false;
 
+    setMetadataLoading(true);
+    setMetadataErrorKey(null);
+
     void fetchPivotMetadata(consultaId)
       .then((result) => {
         if (!cancelled) {
@@ -73,16 +87,25 @@ export function ConsultaGrillaPivotShellSdkAdapter({
       .catch(() => {
         if (!cancelled) {
           setMetadata(null);
+          setMetadataErrorKey('pivot.metadataLoadFailed');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setMetadataLoading(false);
         }
       });
 
     return () => {
       cancelled = true;
     };
-  }, [configLoaded, consultaId, pivotsEnabled]);
+  }, [configLoaded, consultaId, pivotsEnabled, refreshToken]);
 
   const catalog = useMemo(
-    () => (metadata ? mapPivotMetadataToCatalog(metadata, proceso ?? undefined) : null),
+    () =>
+      metadata?.pivotHabilitado
+        ? mapPivotMetadataToCatalog(metadata, proceso ?? undefined)
+        : null,
     [metadata, proceso],
   );
 
@@ -101,35 +124,75 @@ export function ConsultaGrillaPivotShellSdkAdapter({
       pagina: 1,
       tamanoPagina: 500,
     });
-    const rows = normalizePivotStoreRecords(result.items, metadata.campos);
-    setPivotRows(rows);
-    return rows;
+
+    return normalizePivotStoreRecords(result.items, metadata.campos);
   }, [consultaId, metadata, refreshToken, session.codCliente]);
 
-  const pivotLayoutsSlot = catalog ? (
-    <PivotLayoutsBar
-      consultaId={consultaId}
-      accessToken={session.token}
-      getPivotState={() => {
-        const state = pivotRef.current?.captureState();
-        return state ? (JSON.parse(state) as Record<string, unknown>) : null;
-      }}
-      applyPivotStateJson={(state) => {
-        pivotRef.current?.applyState(state ? JSON.stringify(state) : null);
-      }}
-      canExport={pivotRows.length > 0}
-      exportEnabled={false}
-      layoutLabels={{
-        originalLabel: t('grid.layout.original'),
-      }}
-      getPivotComponent={() => undefined}
-    >
-      {null}
-    </PivotLayoutsBar>
-  ) : null;
+  const layoutLabels = useMemo(
+    () =>
+      buildGridLayoutsToolbarLabels((key, fallback) =>
+        t(key, { defaultValue: fallback ?? key }),
+      ),
+    [t],
+  );
+
+  const capturePivotLayoutState = useCallback(
+    () => pivotRef.current?.captureState() ?? JSON.stringify({ fields: [] }),
+    [],
+  );
+
+  const applyPivotLayoutState = useCallback((stateJson: string | null) => {
+    pivotRef.current?.applyState(stateJson);
+  }, []);
+
+  const pivotLayouts = usePivotLayouts({
+    consultaId,
+    accessToken,
+    platform,
+    enabled: pivotLayoutsEnabled && Boolean(catalog),
+    originalLabel: layoutLabels.originalLabel,
+    captureState: capturePivotLayoutState,
+    applyState: applyPivotLayoutState,
+  });
+
+  const pivotToolbarLayoutsSlot =
+    pivotLayoutsEnabled && catalog ? (
+      <>
+        <PivotLayoutsToolbarControls
+          layouts={pivotLayouts}
+          labels={layoutLabels}
+          onOpenSaveAs={() => setSaveAsOpen(true)}
+        />
+        <PivotLayoutSaveAsDialog
+          visible={saveAsOpen}
+          busy={pivotLayouts.busy}
+          errorMessage={
+            pivotLayouts.errorMessage &&
+            ['layouts.saveAsFailed', 'layouts.saveFailed', 'layouts.error'].includes(pivotLayouts.errorMessage)
+              ? layoutLabels.saveAsError
+              : pivotLayouts.errorMessage
+          }
+          labels={layoutLabels}
+          onHiding={() => setSaveAsOpen(false)}
+          onConfirm={async (layoutName) => pivotLayouts.saveAs(layoutName)}
+        />
+      </>
+    ) : null;
+
+  const pivotShellUnavailable =
+    configLoaded && pivotsEnabled && !metadataLoading && !catalog;
 
   if (!configLoaded || !pivotsEnabled || !catalog) {
-    return <>{gridContent}</>;
+    return (
+      <>
+        {pivotShellUnavailable && metadataErrorKey ? (
+          <div role="status" data-testid="pivotMetadataUnavailable" style={{ marginBottom: 8, opacity: 0.85 }}>
+            {t(metadataErrorKey, { defaultValue: t('grid.error.load') })}
+          </div>
+        ) : null}
+        {renderGridView(null)}
+      </>
+    );
   }
 
   return (
@@ -139,9 +202,9 @@ export function ConsultaGrillaPivotShellSdkAdapter({
       locale={i18n.language}
       loadPivotDataset={loadPivotDataset}
       pivotRef={pivotRef}
-      toolbarLayoutsSlot={pivotLayoutsSlot}
-      gridView={gridContent}
-      onPivotDatasetError={() => setPivotRows([])}
+      toolbarLayoutsSlot={pivotToolbarLayoutsSlot}
+      renderGridView={renderGridView}
+      onPivotDatasetError={() => undefined}
     />
   );
 }

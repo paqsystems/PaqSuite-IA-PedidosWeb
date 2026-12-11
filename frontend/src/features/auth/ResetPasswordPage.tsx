@@ -1,15 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AuthCardLayout } from '@paqsuite/react-core';
+import { AuthLoginLayout } from '@paqsuite/react-core';
 import Button from 'devextreme-react/button';
 import TextBox from 'devextreme-react/text-box';
 import { ApiClientError } from '../../shared/http/client';
-import { LocaleSelector } from '../i18n/components/LocaleSelector';
 import { useCurrentLocale } from '../i18n/hooks/useCurrentLocale';
 import { isSupportedLocale } from '../i18n/model/supportedLocales';
 import { resetPasswordRequest } from './authApi';
-import { resolveAuthClienteLogoUrl } from './authClienteLogo';
 import { validateResetPasswordForm, type ResetPasswordFormValues } from './passwordRecoveryForm';
 import './ResetPasswordPage.css';
 
@@ -94,25 +92,18 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <AuthCardLayout
-      testId="authResetPage"
-      title={t('auth.recovery.reset.title')}
-      hint={t('auth.recovery.reset.intro')}
-      companyLogoUrl={resolveAuthClienteLogoUrl()}
-      toolbar={
-        <LocaleSelector
-          testId="localeSelectorResetPassword"
-          value={currentLocale}
-          onChange={(locale) => {
-            void changeLocale(locale);
-          }}
-        />
-      }
-      footer={
-        <Link className="resetPasswordCard__link" to="/login" data-testid="resetPasswordBackToLogin">
-          {t('auth.recovery.reset.backToLogin')}
-        </Link>
-      }
+    <AuthLoginLayout
+      pageTestId="authResetPage"
+      showLogo={false}
+      hero={{
+        productTitle: t('login.title'),
+        headline: t('login.heroHeadline'),
+        productTagline: t('login.subtitle'),
+        companyLogoUrl: null,
+      }}
+      badge="PaqSystems® · Primero el problema. Después la herramienta."
+      cardTitle={t('auth.recovery.reset.title')}
+      cardHint={t('auth.recovery.reset.intro')}
     >
       <form
         ref={formRef}
@@ -137,13 +128,13 @@ export function ResetPasswordPage() {
                   stylingMode: 'text',
                   elementAttr: {
                     'aria-label': showNewPassword
-                      ? t('changePassword.hidePassword')
-                      : t('changePassword.showPassword'),
+                      ? t('login.hidePassword')
+                      : t('login.showPassword'),
                     'data-testid': 'resetPasswordNewToggle',
                   },
                   hint: showNewPassword
-                    ? t('changePassword.hidePassword')
-                    : t('changePassword.showPassword'),
+                    ? t('login.hidePassword')
+                    : t('login.showPassword'),
                   onClick: () => setShowNewPassword((visible) => !visible),
                 },
               },
@@ -181,13 +172,13 @@ export function ResetPasswordPage() {
                   stylingMode: 'text',
                   elementAttr: {
                     'aria-label': showNewPasswordConfirmation
-                      ? t('changePassword.hidePassword')
-                      : t('changePassword.showPassword'),
+                      ? t('login.hidePassword')
+                      : t('login.showPassword'),
                     'data-testid': 'resetPasswordConfirmToggle',
                   },
                   hint: showNewPasswordConfirmation
-                    ? t('changePassword.hidePassword')
-                    : t('changePassword.showPassword'),
+                    ? t('login.hidePassword')
+                    : t('login.showPassword'),
                   onClick: () => setShowNewPasswordConfirmation((visible) => !visible),
                 },
               },
@@ -222,15 +213,20 @@ export function ResetPasswordPage() {
 
         <Button
           className="resetPasswordForm__submit"
+          width="100%"
           type="default"
+          stylingMode="contained"
           disabled={isSubmitting}
-          text={t('auth.recovery.reset.submit')}
+          text={isSubmitting ? t('login.loading') : t('auth.recovery.reset.submit')}
           elementAttr={{ 'data-testid': 'resetPasswordSubmit' }}
           onClick={() => {
             formRef.current?.requestSubmit();
           }}
         />
+        <Link className="resetPasswordCard__link" to="/login" data-testid="resetPasswordBackToLogin">
+          {t('auth.recovery.reset.backToLogin')}
+        </Link>
       </form>
-    </AuthCardLayout>
+    </AuthLoginLayout>
   );
 }

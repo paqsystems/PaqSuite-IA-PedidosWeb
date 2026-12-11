@@ -23,7 +23,9 @@ final class AdminRoleController extends Controller
     public function index(Request $request): JsonResponse
     {
         return $this->runAuthorized($request, 'roles', 'repo', function () use ($request): JsonResponse {
-            $resultado = $this->adminRoleService->list($request->query('search'));
+            $search = $request->query('search');
+            $search = is_string($search) ? $search : null;
+            $resultado = $this->adminRoleService->listForSdk($search);
 
             return ApiResponse::success($resultado);
         });
@@ -32,7 +34,15 @@ final class AdminRoleController extends Controller
     public function store(Request $request): JsonResponse
     {
         return $this->runAuthorized($request, 'roles', 'alta', function () use ($request): JsonResponse {
+            if ($this->isGen06SdkPayload($request)) {
+                $resultado = $this->adminRoleService->createForSdk($request->all());
+
+                return ApiResponse::success($resultado, 'ok', 201);
+            }
+
             $resultado = $this->adminRoleService->create($request->all());
+            $legacyItem = $resultado;
+            $resultado = ['item' => \App\Support\Admin\AdminRoleGen06Bridge::mapListItemForSdk($legacyItem)];
 
             return ApiResponse::success($resultado, 'ok', 201);
         });
@@ -41,9 +51,17 @@ final class AdminRoleController extends Controller
     public function update(Request $request, int $id): JsonResponse
     {
         return $this->runAuthorized($request, 'roles', 'modi', function () use ($request, $id): JsonResponse {
-            $resultado = $this->adminRoleService->update($id, $request->all());
+            if ($this->isGen06SdkPayload($request)) {
+                $resultado = $this->adminRoleService->updateForSdk($id, $request->all());
 
-            return ApiResponse::success($resultado);
+                return ApiResponse::success($resultado);
+            }
+
+            $legacyItem = $this->adminRoleService->update($id, $request->all());
+
+            return ApiResponse::success([
+                'item' => \App\Support\Admin\AdminRoleGen06Bridge::mapListItemForSdk($legacyItem),
+            ]);
         });
     }
 
@@ -52,7 +70,7 @@ final class AdminRoleController extends Controller
         return $this->runAuthorized($request, 'roles', 'baja', function () use ($id): JsonResponse {
             $this->adminRoleService->delete($id);
 
-            return ApiResponse::success([]);
+            return ApiResponse::success(['deleted' => true]);
         });
     }
 
@@ -71,6 +89,13 @@ final class AdminRoleController extends Controller
 
             return ApiResponse::success($resultado);
         });
+    }
+
+    private function isGen06SdkPayload(Request $request): bool
+    {
+        return $request->has('codigo')
+            || $request->has('nombre')
+            || $request->has('activo');
     }
 
     /**

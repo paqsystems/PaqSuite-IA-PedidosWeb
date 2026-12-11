@@ -6,15 +6,15 @@ Jira: [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68)
 |-------|--------|
 | **SPEC** | [SPEC-101-27-adopcion-sdk-framework](../../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) |
 | **CC origen** | [Control de Calidad #29](../../../00-ControlCalidad/00-ControlCalidad-PQ.md#control-de-calidad-29) |
-| **Cierre I** | [I-CC-PQ-28-30-38](../../04-tareas/101-PedidosWeb/I-CC-PQ-28-30-38-cierre-formal.md) — PQ abierto |
-| **Estado** | **Pendiente de Revisión** (F1 no aprobado) |
+| **Cierre I** | [I-CC-PQ-29](../../04-tareas/101-PedidosWeb/I-CC-PQ-29-cierre-formal.md) — PQ **Finalizado** 06/12/2026 |
+| **Estado** | **Finalizado** |
 | **TR relacionada** | [TR-SPEC-101-27-cc29-acceso-sp-agente](../../04-tareas/101-PedidosWeb/TR-SPEC-101-27-cc29-acceso-sp-agente.md) |
 
 ## Estado de alcance
 
 | Campo | Valor |
 |-------|-------|
-| Estado | Especificado |
+| Estado | Finalizado |
 
 ## Historia
 

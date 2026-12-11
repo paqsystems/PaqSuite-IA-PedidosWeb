@@ -49,6 +49,22 @@ final class AdminRoleService
     }
 
     /**
+     * Listado con ítems en shape GEN-06 (`codigo`, `nombre`, …).
+     *
+     * @return array{items: array<int, array<string, mixed>>}
+     */
+    public function listForSdk(?string $search = null): array
+    {
+        $legacy = $this->list($search);
+        $items = array_map(
+            static fn (array $row): array => \App\Support\Admin\AdminRoleGen06Bridge::mapListItemForSdk($row),
+            $legacy['items']
+        );
+
+        return ['items' => $items];
+    }
+
+    /**
      * @param  array{nombreRol?: string, descripcionRol?: string|null, accesoTotal?: bool}  $payload
      * @return array<string, mixed>
      */
@@ -69,6 +85,17 @@ final class AdminRoleService
         ]);
 
         return $this->mapRole($rol, false);
+    }
+
+    /**
+     * @return array{item: array<string, mixed>}
+     */
+    public function createForSdk(array $payload): array
+    {
+        $mapped = \App\Support\Admin\AdminRoleGen06Bridge::normalizeUpsertPayload($payload);
+        $legacy = $this->create($mapped);
+
+        return ['item' => \App\Support\Admin\AdminRoleGen06Bridge::mapListItemForSdk($legacy)];
     }
 
     /**
@@ -106,6 +133,31 @@ final class AdminRoleService
         $enUso = PqPermiso::query()->where('id_rol', $rol->id)->exists();
 
         return $this->mapRole($rol, $enUso);
+    }
+
+    /**
+     * @return array{item: array<string, mixed>}
+     */
+    public function updateForSdk(int $id, array $payload): array
+    {
+        $patch = [];
+        if (array_key_exists('nombre', $payload) || array_key_exists('nombreRol', $payload)) {
+            $patch['nombreRol'] = trim((string) ($payload['nombre'] ?? $payload['nombreRol'] ?? ''));
+        }
+        if (array_key_exists('codigo', $payload) || array_key_exists('descripcionRol', $payload)) {
+            $patch['descripcionRol'] = trim((string) ($payload['codigo'] ?? $payload['descripcionRol'] ?? ''));
+        }
+        if (array_key_exists('accesoTotal', $payload) || array_key_exists('acceso_total', $payload)) {
+            $patch['accesoTotal'] = (bool) ($payload['accesoTotal'] ?? $payload['acceso_total'] ?? false);
+        }
+
+        if ($patch === []) {
+            $patch = \App\Support\Admin\AdminRoleGen06Bridge::normalizeUpsertPayload($payload);
+        }
+
+        $legacy = $this->update($id, $patch);
+
+        return ['item' => \App\Support\Admin\AdminRoleGen06Bridge::mapListItemForSdk($legacy)];
     }
 
     public function delete(int $id): void

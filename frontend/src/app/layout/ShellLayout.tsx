@@ -8,6 +8,12 @@ import {
   MenuAuthProvider,
   MenuSidebar,
   ShellLayout as SdkShellLayout,
+  ShellEmpresaChip,
+  ShellHeaderCrumb,
+  ShellHeaderToolbarButton,
+  NotificationsBell,
+  resolveShellHeaderCrumb,
+  formatUserMenuAppearanceCaption,
   UserAvatarMenu,
   type MenuNode,
   type LocaleCode,
@@ -53,7 +59,7 @@ export function ShellLayout() {
   const [securityAdminEnabled, setSecurityAdminEnabled] = useState<boolean | null>(null);
 
   const { currentLocale, changeLocale, isSaving, saveErrorKey } = useCurrentLocale();
-  const { preferences, updateOpenInNewTab } = useUserPreferences(sessionContext);
+  const { preferences } = useUserPreferences(sessionContext);
   const {
     sidebarVisible: menuSidebarVisible,
     menuTreeExpanded,
@@ -161,12 +167,27 @@ export function ShellLayout() {
       empty: t('shell.menu.empty'),
       loadError: t('shell.menu.error'),
       retry: t('menu.retry', { defaultValue: defaultMenuSidebarLabels.retry }),
+      title: t('shell.menu.brandTitle', { defaultValue: defaultMenuSidebarLabels.title }),
+      tag: t('shell.menu.brandTag', { defaultValue: defaultMenuSidebarLabels.tag }),
+      brand: t('shell.menu.footBrand', { defaultValue: defaultMenuSidebarLabels.brand }),
+      tagline: t('shell.menu.footTagline', { defaultValue: defaultMenuSidebarLabels.tagline }),
+      expandSidebarFromRail: t('shell.menu.expandFromRail', {
+        defaultValue: defaultMenuSidebarLabels.expandSidebarFromRail,
+      }),
     }),
     [menuDisplayMode, t, i18n.language],
   );
 
   const effectiveOpenInNewTab = nativeApp ? false : preferences.openInNewTab;
   const selectorLocale = resolveSelectorLocale(currentLocale);
+
+  const shellHeaderCrumb = useMemo(
+    () =>
+      resolveShellHeaderCrumb(menuItems, location.pathname, (key, fallback) =>
+        t(key, { defaultValue: fallback ?? key }),
+      ),
+    [location.pathname, menuItems, t, i18n.language],
+  );
 
   const navigateToMenuProcess = useCallback(
     (routeName: string) => {
@@ -218,6 +239,38 @@ export function ShellLayout() {
     <MenuAuthProvider value={{ items: menuItems, setItems: setMenuItems }}>
       <SdkShellLayout
         brand={t('app.title')}
+        navigationCrumb={
+          shellHeaderCrumb ? <ShellHeaderCrumb>{shellHeaderCrumb}</ShellHeaderCrumb> : null
+        }
+        headerToolbarSlot={
+          nativeApp ? null : (
+            <>
+              <ShellHeaderToolbarButton
+                icon="favorites"
+                testId="shellHeaderAssistant"
+                hint={t('avatar.chatAssistant')}
+                onClick={() => navigate('/chat-assistant')}
+              />
+              <NotificationsBell
+                platform={platform}
+                accessToken={accessToken}
+                t={(key) => t(key)}
+                onOpenLink={(url) => {
+                  if (url.startsWith('http')) {
+                    window.open(url, '_blank', 'noopener,noreferrer');
+                    return;
+                  }
+                  navigate(url);
+                }}
+              />
+            </>
+          )
+        }
+        empresaSlot={
+          <ShellEmpresaChip
+            label={sessionContext.installationName ?? getActiveTenantSync()}
+          />
+        }
         sidebarVisible={menuPresentation.sidebarVisible}
         onToggleSidebarVisible={menuPresentation.toggleSidebarVisible}
         languageSlot={
@@ -225,6 +278,7 @@ export function ShellLayout() {
             {nativeApp ? <MobileConfigButton /> : null}
             <LanguageSelector
               testId="localeSelectorHeader"
+              variant="header"
               locale={selectorLocale}
               disabled={isSaving}
               onLocaleChange={(nextLocale) => {
@@ -239,20 +293,20 @@ export function ShellLayout() {
         avatarSlot={
           <UserAvatarMenu
             userName={sessionContext.user.displayName}
+            userRole={sessionContext.security.roles[0] ?? ''}
             locale={selectorLocale}
+            appearanceCaption={formatUserMenuAppearanceCaption(
+              selectorLocale,
+              sessionContext.theme,
+            )}
             isNativeApp={nativeApp}
-            showOpenInNewTab={!nativeApp}
-            showChat={!nativeApp}
-            showPreferences={false}
-            openInNewTab={effectiveOpenInNewTab}
-            onOpenInNewTabChange={(openInNewTab) => {
-              void updateOpenInNewTab(openInNewTab);
-            }}
-            onChat={() => {
-              if (nativeApp) {
-                navigate('/chat-assistant');
-                return;
-              }
+            showPreferences
+            showChat
+            showOpenInNewTab={false}
+            showOpenAssistantInNewTab={!nativeApp}
+            onPreferences={() => navigate('/preferences')}
+            onChat={() => navigate('/chat-assistant')}
+            onOpenAssistantInNewTab={() => {
               const chatUrl = `${window.location.origin}/chat-assistant`;
               const popup = window.open(chatUrl, '_blank', 'noopener,noreferrer');
               if (popup === null) {
@@ -266,8 +320,9 @@ export function ShellLayout() {
               void logout();
             }}
             labels={{
+              preferences: t('avatar.preferences'),
               chat: t('avatar.chatAssistant'),
-              openInNewTab: t('avatar.openInNewTab'),
+              openAssistantInNewTab: t('avatar.openAssistantInNewTab'),
               changePassword: t('avatar.changePassword'),
               logout: t('avatar.logout'),
             }}
@@ -294,10 +349,12 @@ export function ShellLayout() {
           </div>
         }
         footer={{
-          user: sessionContext.user.displayName,
+          brandLabel: t('shell.footer.brand'),
           empresa: getActiveTenantSync(),
           cliente: sessionContext.installationName,
-          version: appVersion,
+          user: sessionContext.user.displayName,
+          sessionLabel: t('shell.footer.session'),
+          version: t('shell.footer.version', { version: appVersion }),
         }}
       >
         <MobileRouteGuard />

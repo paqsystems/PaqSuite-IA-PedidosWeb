@@ -20,6 +20,13 @@ return new class extends Migration
             return;
         }
 
+        if (! Schema::hasColumn('pq_pedidosweb_clientes', 'inhabilitado')) {
+            DB::unprepared(
+                'ALTER TABLE dbo.pq_pedidosweb_clientes ADD inhabilitado BIT NOT NULL '
+                .'CONSTRAINT DF_pq_pedidosweb_clientes_inhabilitado DEFAULT (0);'
+            );
+        }
+
         $path = database_path('sp/pq_sp_pedidosweb_grabacion_cabecera_refs_core.sql');
         if (! is_readable($path)) {
             return;

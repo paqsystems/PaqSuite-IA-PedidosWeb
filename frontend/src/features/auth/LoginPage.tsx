@@ -3,7 +3,9 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AuthLoginLayout } from '@paqsuite/react-core';
 import Button from 'devextreme-react/button';
+import CheckBox from 'devextreme-react/check-box';
 import TextBox from 'devextreme-react/text-box';
+import { appVersion } from '../../shared/config/appVersion';
 import { resolveAuthClienteLogoUrl } from './authClienteLogo';
 import { ApiClientError } from '../../shared/http/client';
 import { isNativeApp } from '../../shared/platform/isNativeApp';
@@ -20,6 +22,22 @@ import type { SessionContext } from './types';
 import { clearClientesCache } from '../pedidos/api/comprobanteApi';
 import './LoginPage.css';
 
+const rememberUserKey = 'paq.login.rememberUser';
+
+function readRememberedUser(): string {
+  if (typeof localStorage === 'undefined') {
+    return '';
+  }
+  return localStorage.getItem(rememberUserKey) ?? '';
+}
+
+function readLoginCliente(): string {
+  if (typeof sessionStorage === 'undefined') {
+    return '';
+  }
+  return (sessionStorage.getItem('paqCliente') ?? '').trim();
+}
+
 type LoginPageProps = {
   onLoginSuccess: (sessionContext: SessionContext) => void;
 };
@@ -32,8 +50,10 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
   const { currentLocale, changeLocale } = useCurrentLocale();
   const nativeApp = isNativeApp();
   const [tenant, setTenant] = useState('');
-  const [codigo, setCodigo] = useState('');
+  const [codigo, setCodigo] = useState(readRememberedUser);
+  const [rememberMe, setRememberMe] = useState(() => readRememberedUser().length > 0);
   const [password, setPassword] = useState('');
+  const loginCliente = readLoginCliente();
   const [showPassword, setShowPassword] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [noticeKey, setNoticeKey] = useState<string | null>(null);
@@ -96,6 +116,12 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
       const envelope = await loginRequest({ codigo, password });
       const { token, ...sessionContext } = envelope.resultado;
 
+      if (rememberMe) {
+        localStorage.setItem(rememberUserKey, codigo);
+      } else {
+        localStorage.removeItem(rememberUserKey);
+      }
+
       clearClientesCache();
       await persistAuthSession(token, envelope.resultado);
 
@@ -122,15 +148,29 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
     <AuthLoginLayout
       hero={{
         productTitle: t('login.title'),
+        headline: t('login.heroHeadline'),
         productTagline: t('login.subtitle'),
         companyLogoUrl: resolveAuthClienteLogoUrl(),
       }}
-      badge={t('shell.footer.brand')}
+      badge="PaqSystems® · Primero el problema. Después la herramienta."
       cardTitle={t('login.welcome')}
-      cardHint={t('login.hint')}
+      contextNote={
+        loginCliente ? (
+          <span className="loginCompany" data-testid="loginCompany">
+            <svg className="loginCompany__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M12 3.2 3 10.2V21h6.2v-6.2h5.6V21H21V10.2L12 3.2Zm0 2.3 6.2 4.8V19h-2.4v-6.2H8.2V19H5.8v-8.7L12 5.5Z"
+              />
+            </svg>
+            <span>{t('login.company', { code: loginCliente.toUpperCase() })}</span>
+          </span>
+        ) : null
+      }
       toolbar={
         <>
           <LocaleSelector
+            compact
             testId="localeSelectorLogin"
             value={currentLocale}
             onChange={(locale) => {
@@ -140,13 +180,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
           {nativeApp ? <MobileConfigButton tenantForHealthCheck={tenant} /> : null}
         </>
       }
-      footer={
-        !nativeApp ? (
-          <Link className="loginCard__link" to="/forgot-password" data-testid="login-forgot-password">
-            {t('login.forgotPasswordLink')}
-          </Link>
-        ) : null
-      }
+      footer={<span data-testid="loginVersion">{`v${appVersion.replace(/^v/i, '')}`}</span>}
     >
       <div className="loginCard">
         {noticeKey === 'auth.passwordResetSuccess' && (
@@ -252,9 +286,30 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
               }}
             />
           </label>
+          {!nativeApp ? (
+            <div className="loginForm__aux">
+              <CheckBox
+                value={rememberMe}
+                text={t('login.rememberMe')}
+                elementAttr={{ 'data-testid': 'loginRemember' }}
+                onValueChanged={(event) => {
+                  const nextValue = Boolean(event.value);
+                  setRememberMe(nextValue);
+                  if (!nextValue) {
+                    localStorage.removeItem(rememberUserKey);
+                  }
+                }}
+              />
+              <Link className="loginCard__link" to="/forgot-password" data-testid="login-forgot-password">
+                {t('login.forgotPasswordLink')}
+              </Link>
+            </div>
+          ) : null}
           <Button
             className="loginForm__submit"
+            width="100%"
             type="default"
+            stylingMode="contained"
             useSubmitBehavior
             disabled={isSubmitting}
             text={isSubmitting ? t('login.loading') : t('login.submit')}

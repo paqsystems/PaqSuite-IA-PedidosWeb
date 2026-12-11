@@ -57,7 +57,7 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 32 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Smart Capture de carga de pedidos debe usar el SDK · [CC #32](#control-de-calidad-32) |
 | 31 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Carga de pedidos: grillas deben usar el SDK · [CC #31](#control-de-calidad-31) |
 | 30 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Informes: grillas, pivots, plantillas y Excel deben usar el SDK · [CC #30](#control-de-calidad-30) |
-| 29 | 01/12/2026 | **Pendiente** (slices A–F en `v1.4.0`; F1 06/12 con observaciones) | Auditoría SP/gateway · [CC #29](#control-de-calidad-29) · [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68) |
+| 29 | 01/12/2026 | **Finalizado** (Parte I 06/12/2026 — smoke manual PQ) | Auditoría SP/gateway · [CC #29](#control-de-calidad-29) · [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68) |
 | 28 | 30/11/2026 | **Finalizado** (Parte I 04/12/2026) | Shell menú/pie SDK · [CC #28](#control-de-calidad-28) |
 | 27 | 29/11/2026 | **Pendiente** | Auth Preview 2026: tenant `DEV` no llega en `X-Paq-Cliente`, visibilidad de contraseña y revisión del flujo **Olvidé la contraseña** · [CC #27](#control-de-calidad-27) |
 | 26 | 20/11/2026 | **Pendiente** | GEN-13 backup **Fallida**: falta SP `dbo.pq_sp_admin_empresa_get` al resolver empresa/BD (`@id = 1`) — desplegar `pq_sp_admin_empresas_core` vía GEN-34 / ops Forge · [CC #26](#control-de-calidad-26) |
@@ -67,7 +67,7 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 22 | 14/11/2026 | **Finalizado** (Parte I 15/11/2026) | Adopción host GEN-13 / Backup SDK (`laravel-core` **1.3.18-beta.38**, `react-core` **2.4.30-beta.19**) — FW CC **#17–#20** · [F1](../04-tareas/101-PedidosWeb/F1-CC-PQ-22-verificacion-agente.md) · [I](../04-tareas/101-PedidosWeb/I-CC-PQ-GEN-13-cierre-formal.md) · [PIAPEDWEB-50](https://paqsystems.atlassian.net/browse/PIAPEDWEB-50) |
 | 21 | 14/11/2026 | **Finalizado** (Parte I 15/11/2026; SoT Framework) | GEN-13 Backup: evidencia Partes (falso FALLIDA + checkboxes) · volcado SDK [Framework SPEC-update CC#19](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/05-open-spec/updates/001-Generalidades/SPEC-001-13-update-cc-pq-19-2026-11-14-backup-estado-y-checkboxes.md) · host pin+smoke vía **#22** · [PIAPEDWEB-49](https://paqsystems.atlassian.net/browse/PIAPEDWEB-49) · ejecución [PIAFRAME-145](https://paqsystems.atlassian.net/browse/PIAFRAME-145) |
 | 20 | 11/11/2026 | **Finalizado** (Parte I 15/11/2026) | Reemplazar **tareas programadas** host por cableado SDK Framework (**GEN-13**) e incorporar el proceso **Backup** (`BACKUP_DATABASE`) · [I](../04-tareas/101-PedidosWeb/I-CC-PQ-GEN-13-cierre-formal.md) |
-| 19 | 03/11/2026 | Especificado (Parte G 03/11/2026) — GEN-13 **cerrado** I 15/11; residual **GEN-15** | Adopción SDK: **diseñador de reportes** (GEN-15) bajo menú **General**; **emisión** en ocho informes; **tareas programadas** (GEN-13) y **backup** programado — GEN-13/Backup → **#20/#22 Finalizado** |
+| 19 | 03/11/2026 | **Finalizado** (Parte I 06/12/2026 — GEN-15 + GEN-37; GEN-13/backup → #20/#22) | Adopción SDK: diseñador + emisión informes + catálogo semántico emission-schemas · [I-CC-PQ-19](../04-tareas/101-PedidosWeb/I-CC-PQ-19-cierre-formal.md) |
 | 18 | 30/10/2026 | Finalizado (Parte I 02/11/2026) | Integración **transacciones**: delta + `eliminarSiAusente` por ítem (novedades/bajas); OpenAPI snapshot vs delta |
 | 17 | 20/09/2026 | Finalizado (Parte I 21/09/2026) | Atributo `especial` en artículos — columna detalle pedidos + sufijo listbox carga |
 | 16 | 12/09/2026 | Finalizado (Parte I 12/09/2026) | Suspender logout por inactividad hasta adopción SDK Framework |
@@ -552,7 +552,7 @@ Auditar en todos los **informes** si las **grillas**, **pivots**, **plantillas/l
 |-------|--------|
 | **Fecha** | 01/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Especificado** (Parte G 01/12/2026) |
+| **Estado** | **Finalizado** (Parte I 06/12/2026) |
 | **Tipo** | Auditoría de acceso a datos — stored procedures / gateway |
 | **Origen** | Revisión transversal solicitada para compatibilidad de todos los procesos con instalaciones que acceden por agente |
 | **Antecedente** | [CC #24](#control-de-calidad-24) (convergencia host/SDK y deploy) |
@@ -568,19 +568,28 @@ La auditoría debe distinguir plumbing permitido (health, autenticación, tenanc
 
 ### Criterios de aceptación preliminares
 
-- [ ] **CA-29-01** Se dispone de un inventario de endpoints/procesos y su vía de acceso a datos.
-- [ ] **CA-29-02** Todo acceso de negocio nuevo o modificado utiliza SP o gateway; no se agregan excepciones implícitas.
-- [ ] **CA-29-03** Las excepciones existentes quedan documentadas con motivo, alcance y plan de cierre cuando corresponda.
-- [ ] **CA-29-04** La revisión incluye pruebas o inspección del modo agente sin enviar SQL libre al gateway.
-- [ ] **CA-29-05** No se ejecutan operaciones destructivas de esquema ni vaciado de tablas durante la auditoría.
+- [x] **CA-29-01** Inventario y guard reproducible; slices A–F documentados por familia.
+- [x] **CA-29-02** Familias acordadas en TR migradas a SP en modo **SQL local**; sin nuevas excepciones implícitas en slices cerrados.
+- [x] **CA-29-03** Excepciones y gaps (gateway agente, integración ERP puntual) documentados en TR/F1/slice E.
+- [x] **CA-29-04** Modo agente: gap **documentado**; sin SQL libre en contrato gateway de dominio hasta épica Framework (observación aceptada por PQ).
+- [x] **CA-29-05** Sin operaciones destructivas de esquema durante auditoría/migración acordada.
 
 ### Derivación SDD
 
-**Parte G cerrada** — A0 registrado en [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68). Derivados:
+**Ciclo G→I cerrado** — [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68). SoT:
 [SPEC-101-27](../05-open-spec/101-PedidosWeb/SPEC-101-27-adopcion-sdk-framework.md) § CC #29,
-[HU-101-064](../03-historias-usuario/101-PedidosWeb/HU-101-064-adopcion-audit-sp-gateway-cc29.md) y
-[TR cc29](../04-tareas/101-PedidosWeb/TR-SPEC-101-27-cc29-acceso-sp-agente.md). Parte I documental: [I-CC-PQ-28-30-38](../04-tareas/101-PedidosWeb/I-CC-PQ-28-30-38-cierre-formal.md) (PQ **no** Finalizado).
-Siguiente: A1 → A → B → B1 → C → C1.
+[HU-101-064](../03-historias-usuario/101-PedidosWeb/HU-101-064-adopcion-audit-sp-gateway-cc29.md),
+[TR cc29](../04-tareas/101-PedidosWeb/TR-SPEC-101-27-cc29-acceso-sp-agente.md).
+Evidencia: [D1-PLAN](D1-PLAN-CC-PQ-29.md), slices D/E/F, [F1 06/12](F1-CC-PQ-29-verificacion-agente-2026-12-06.md), [F](F-CC-PQ-29-verificacion.md),
+[Parte I #29](I-CC-PQ-29-cierre-formal.md) **06/12/2026**.
+
+### Smoke manual
+
+| Campo | Valor |
+|-------|--------|
+| **Estado** | **OK** 06/12/2026 (PQ) |
+| **Entorno** | Local `http://localhost:3010` · tenant `demo` |
+| **Evidencia** | [D-CC-PQ-29-deploy-checklist-v1.4.0](../04-tareas/101-PedidosWeb/D-CC-PQ-29-deploy-checklist-v1.4.0.md) §5 |
 
 ---
 
@@ -1257,7 +1266,7 @@ e) **Fuera de alcance de este hito:** jobs de dominio PedidosWeb distintos de ba
 |-------|--------|
 | **Fecha** | 03/11/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | Especificado — GEN-13 cerrado I 15/11; residual **GEN-15** |
+| **Estado** | **Finalizado** (Parte I 06/12/2026) |
 
 ### Hallazgos
 
@@ -1349,11 +1358,11 @@ c) Operación: documentar en runbook deploy (Forge / GEN-34) credenciales S3, ve
 | E | — | Pendiente (post-D) |
 | F | — | Pendiente (post-E) |
 | I GEN-13 | [I-CC-PQ-GEN-13](../04-tareas/101-PedidosWeb/I-CC-PQ-GEN-13-cierre-formal.md) | **Hecho** 15/11/2026 — SPEC/HU/TR GEN-13 **Finalizado** |
-| I GEN-15 | — | Pendiente (diseñador / emisión) |
+| I GEN-15 | [I-CC-PQ-19](../04-tareas/101-PedidosWeb/I-CC-PQ-19-cierre-formal.md) | **Hecho** 06/12/2026 |
 
-**Nota 11/11/2026:** el residual **GEN-13** (tareas programadas + `BACKUP_DATABASE`) se aísla en Control de Calidad **#20**. Este bloque #19 continúa con **GEN-15** (diseñador / emisión).
+**Nota 11/11/2026:** GEN-13/backup → CC **#20–#22** (cerrados 15/11).
 
-**Nota 15/11/2026:** GEN-13 / backups **cerrados** (F1/F/I de #20/#21/#22). El bloque **#19 permanece Especificado** por residual GEN-15. No unificar SPEC-001-06 / HU-GEN-15 / HU-101-055.
+**Nota 06/12/2026:** residual **GEN-15** + **GEN-37** cerrado PQ — [F-CC-PQ-19](../04-tareas/101-PedidosWeb/F-CC-PQ-19-verificacion.md). Nuevas fallas: **nuevo CC**, no reabrir #19.
 
 ---
 

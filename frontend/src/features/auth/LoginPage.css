@@ -77,16 +77,32 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.9rem;
-  color: #475569;
+  font-family: var(--ps-font-body);
+  font-size: 1em;
+  color: var(--ps-label, inherit);
 }
 
-.loginCard__locale .localeSelector select {
-  padding: 0.45rem 0.75rem;
-  border-radius: 10px;
-  border: 1px solid #cbd5e1;
-  background: #fff;
-  color: #0f172a;
+.ps-login-toolbar .localeSelector__control.dx-selectbox {
+  height: var(--ps-ctrl-h);
+  min-height: var(--ps-ctrl-h);
+}
+
+.ps-login-toolbar .localeSelector {
+  font-family: var(--ps-font-body);
+  font-size: 1em;
+}
+
+.ps-login-toolbar .localeSelector__control.dx-selectbox .dx-texteditor-input {
+  font-family: var(--ps-font-body);
+  font-size: 1.04em;
+  font-weight: 400;
+}
+
+.ps-login .ps-login-context {
+  font-family: var(--ps-font-body);
+  font-size: 1em;
+  font-weight: 600;
+  min-height: var(--ps-ctrl-h);
 }
 
 .loginCard__header {
@@ -109,10 +125,11 @@
 
 .loginMessage {
   margin: 1rem 0 0;
-  padding: 0.9rem 1rem;
-  border-radius: 14px;
-  font-size: 0.92rem;
-  line-height: 1.5;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--ps-r-ctrl);
+  font-family: var(--ps-font-body);
+  font-size: 1em;
+  line-height: 1.45;
 }
 
 .loginMessage--error {
@@ -129,31 +146,51 @@
 
 .loginForm {
   display: grid;
-  gap: 1rem;
-  margin-top: 1.5rem;
+  gap: 16px;
+  margin-top: 0;
+  font-family: var(--ps-font-body);
+}
+
+.loginCompany {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.loginCompany__icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.loginForm__aux {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .loginField {
   display: grid;
-  gap: 0.45rem;
+  gap: 5px;
 }
 
 .loginField__label {
-  font-size: 0.92rem;
+  font-family: var(--ps-font-body);
+  font-size: 0.94em;
   font-weight: 600;
-  color: var(--paq-auth-label);
+  color: var(--ps-label);
 }
 
 .loginField__input {
   width: 100%;
 }
 
-.loginField__input.dx-texteditor {
-  border-radius: 14px;
-}
-
 .loginField__input.dx-texteditor.dx-editor-outlined {
-  background: #ffffff;
+  background: var(--ps-input-bg, transparent);
+  height: var(--ps-ctrl-h);
+  min-height: var(--ps-ctrl-h);
 }
 
 .loginField__input.dx-texteditor.dx-state-focused,
@@ -163,10 +200,12 @@
 }
 
 .loginField__input .dx-texteditor-input {
-  min-height: 48px;
-  padding: 0.75rem 1rem;
+  height: var(--ps-ctrl-h);
+  min-height: 0;
   color: var(--paq-auth-input-text);
-  font-size: 1rem;
+  font-family: var(--ps-font-body);
+  font-size: 1.04em;
+  font-weight: 400;
 }
 
 .loginField__input .dx-placeholder {
@@ -174,21 +213,24 @@
 }
 
 .loginForm__submit.dx-button {
-  min-height: 50px;
-  border: none;
-  border-radius: 14px;
-  background: var(--paq-auth-cta-gradient);
-  box-shadow: none;
+  height: var(--ps-ctrl-h);
+  min-height: var(--ps-ctrl-h);
 }
 
 .loginForm__submit.dx-button .dx-button-content {
-  padding: 0.9rem 1rem;
+  padding: 0 16px;
 }
 
 .loginForm__submit.dx-button .dx-button-text {
-  color: #ffffff;
-  font-size: 1rem;
-  font-weight: 700;
+  font-family: var(--ps-font-body);
+  font-size: 1em;
+  font-weight: 600;
+}
+
+.loginForm .dx-checkbox-text {
+  font-family: var(--ps-font-body);
+  font-size: 1em;
+  font-weight: 400;
 }
 
 .loginForm__submit.dx-button.dx-state-hover:not(.dx-state-disabled) {
@@ -202,11 +244,12 @@
 
 .loginCard__link {
   display: inline-flex;
-  margin-top: 1rem;
-  color: var(--paq-auth-link);
+  margin-top: 0;
+  color: var(--ps-accent);
   text-decoration: none;
-  font-size: 0.94rem;
-  font-weight: 600;
+  font-family: var(--ps-font-body);
+  font-size: 1em;
+  font-weight: 500;
 }
 
 .loginCard__link:hover {

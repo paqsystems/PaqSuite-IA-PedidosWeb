@@ -199,8 +199,8 @@ test('pantalla cambio contraseña respeta i18n del locale activo', async ({ page
   await expect(page.getByRole('heading', { name: 'Alterar senha' })).toBeVisible();
   await expect(page.getByText('Senha atual', { exact: true })).toBeVisible();
   await expect(page.getByText('Nova senha', { exact: true })).toBeVisible();
-  await expect(page.getByText('Confirmar nova senha', { exact: true })).toBeVisible();
-  await expect(page.getByTestId('changePasswordSubmit')).toContainText('Salvar senha');
+  await expect(page.getByText('Confirmar senha', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('changePasswordSubmit')).toContainText('Alterar senha');
 });
 
 test('formulario vacio no envia cambio', async ({ page }) => {

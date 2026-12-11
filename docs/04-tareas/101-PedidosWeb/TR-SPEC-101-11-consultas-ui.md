@@ -7,8 +7,8 @@
 | **Épica** | 101-PedidosWeb |
 | **Prioridad** | Must |
 | **Dependencias** | TR-SPEC-101-07-consultas-api; TR-SPEC-101-09-frontend-base; [TR-GEN-03-grillas-listados](../001-Generaliddes/TR-GEN-03-grillas-listados.md); [TR-GEN-03-exportaciones](../001-Generaliddes/TR-GEN-03-exportaciones.md); [TR-GEN-03-layouts-grilla](../001-Generaliddes/TR-GEN-03-layouts-grilla.md) |
-| **Estado** | En Control Calidad |
-| **Última actualización** | 2026-09-21 (Parte I) |
+| **Estado** | **Finalizado** (incl. CC #19 — 06/12/2026) |
+| **Última actualización** | 2026-12-06 (Parte I CC #19) |
 
 **Origen:** HU-101-015, 016, 017, 018, 021, 022, 023, **028**  
 **Referencia SPEC:** [SPEC-101-11-consultas-ui](../../05-open-spec/101-PedidosWeb/SPEC-101-11-consultas-ui.md)  
@@ -441,3 +441,14 @@ Columna `especial` en consulta detalle pedidos (web + kardex mobile).
 | T3 | Vitest / E2E | `consultaColumns.test.tsx`, `consultas-d1.spec.ts` |
 
 Unificación delta CC PQ #17 (archivo `TR-SPEC-101-11-consultas-ui-update.md` eliminado en Parte I 2026-09-21).
+
+## CC PQ #19 — Parte I 06/12/2026 (GEN-15 emitir en informes)
+
+| ID | Tarea | Evidencia |
+|----|-------|-----------|
+| T1 | `ConsultaEmitReportToolbarItem` + `EmissionDialog` | `frontend/src/features/emissions/` |
+| T2 | Integración grilla/pivot consultas | `ConsultaGridPage`, `ConsultaInformePivotPage`, páginas dedicadas |
+| T3 | i18n `emission.*`, `gridEmitReport` | locales + toolbar |
+| T4 | Mobile sin emitir v1 | política CC #19 |
+
+Unificación delta CC PQ #19 (`TR-SPEC-101-11-consultas-ui-update` eliminado). **Estado TR:** Finalizado (cierre PQ).

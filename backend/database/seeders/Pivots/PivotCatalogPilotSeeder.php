@@ -19,6 +19,7 @@ final class PivotCatalogPilotSeeder extends Seeder
         $this->seedConsultaSoloGrilla();
         $this->seedSupervisorPivotConfig();
         (new PivotCatalogInformesSeeder())->run();
+        (new PivotCatalogListadosComprobanteSeeder())->run();
     }
 
     private function seedPlantillaMetrica(): void

@@ -3,6 +3,19 @@
 return [
     'columnComment' => [
         'required' => 'OBLIGATOIRE',
+        'PEDIDO_INDIVIDUAL' => [
+            'codCliente' => 'Client visible pour votre utilisateur. Toutes les lignes doivent partager le meme code.',
+            'codArticulo' => 'Article existant ; le type BASE est interdit.',
+            'cantidad' => 'Valeur numerique superieure a zero.',
+            'precioLista' => 'Optionnel ; si vide, pris depuis la liste de prix.',
+            'fechaEntrega' => 'Format date (aaaa-mm-jj).',
+            'observaciones' => 'Texte libre selon le modele.',
+        ],
+        'PEDIDO_MASIVO' => [
+            'codCliente' => 'Client du document ; regroupe les lignes du meme bon.',
+            'codArticulo' => 'Article existant ; le type BASE est interdit.',
+            'cantidad' => 'Valeur numerique superieure a zero.',
+        ],
     ],
     'column' => [
         'PEDIDO_INDIVIDUAL' => [

@@ -33,6 +33,7 @@ final class PedidosWebEndpointsHappyPathTest extends TestCase
         yield 'consultas historial ventas' => ['/api/v1/consultas/historial-ventas'];
         yield 'consultas detalle pedidos' => ['/api/v1/consultas/detalle-pedidos'];
         yield 'config parametros consulta' => ['/api/v1/config/parametros?programa=PedidosWeb'];
+        yield 'gen parametros consulta' => ['/api/v1/parametros?programa=PedidosWeb'];
         yield 'motivos cierre' => ['/api/v1/motivos-cierre'];
         yield 'integracion logs' => ['/api/v1/integracion/logs'];
         yield 'dashboard operativo' => ['/api/v1/dashboard/operativo'];

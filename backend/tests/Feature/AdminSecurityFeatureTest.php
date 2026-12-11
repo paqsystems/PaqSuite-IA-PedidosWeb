@@ -48,16 +48,16 @@ final class AdminSecurityFeatureTest extends TestCase
         ], $this->authHeadersFor('supervisor.mvp'));
 
         $create->assertCreated()
-            ->assertJsonPath('resultado.nombreRol', 'RolD1Test')
-            ->assertJsonPath('resultado.enUso', false);
+            ->assertJsonPath('resultado.item.nombre', 'RolD1Test')
+            ->assertJsonPath('resultado.item.enUso', false);
 
-        $roleId = (int) $create->json('resultado.id');
+        $roleId = (int) $create->json('resultado.item.id');
 
         $this->putJson("/api/v1/admin/roles/{$roleId}", [
             'descripcionRol' => 'Actualizado',
         ], $this->authHeadersFor('supervisor.mvp'))
             ->assertOk()
-            ->assertJsonPath('resultado.descripcionRol', 'Actualizado');
+            ->assertJsonPath('resultado.item.codigo', 'Actualizado');
 
         $this->deleteJson("/api/v1/admin/roles/{$roleId}", [], $this->authHeadersFor('supervisor.mvp'))
             ->assertOk()
@@ -106,14 +106,17 @@ final class AdminSecurityFeatureTest extends TestCase
         $get = $this->getJson("/api/v1/admin/roles/{$rolAcotado->id}/atributos", $this->authHeadersFor('supervisor.mvp'));
 
         $get->assertOk()
-            ->assertJsonPath('resultado.readOnly', false);
+            ->assertJsonPath('resultado.readOnly', false)
+            ->assertJsonPath('resultado.accesoTotal', false)
+            ->assertJsonStructure(['resultado' => ['arbol', 'items']]);
 
         $firstItem = (array) ($get->json('resultado.items.0') ?? []);
         $this->assertNotEmpty($firstItem);
+        $this->assertArrayHasKey('menuId', $firstItem);
 
         $this->putJson("/api/v1/admin/roles/{$rolAcotado->id}/atributos", [
             'items' => [[
-                'procedimiento' => $firstItem['procedimiento'],
+                'menuId' => (int) $firstItem['menuId'],
                 'permisoAlta' => true,
                 'permisoBaja' => false,
                 'permisoModi' => true,
@@ -121,7 +124,7 @@ final class AdminSecurityFeatureTest extends TestCase
             ]],
         ], $this->authHeadersFor('supervisor.mvp'))
             ->assertOk()
-            ->assertJsonStructure(['resultado' => ['actualizados', 'eliminados']]);
+            ->assertJsonStructure(['resultado' => ['arbol', 'items', 'accesoTotal']]);
     }
 
     public function testRoleAttributesFullSyncPreservesOutOfCatalogAndMenuPermissions(): void
@@ -137,8 +140,16 @@ final class AdminSecurityFeatureTest extends TestCase
         $beforeCount = PqRolAtributo::query()->where('id_rol', $rolAcotado->id)->count();
         $this->assertGreaterThanOrEqual(4, $beforeCount);
 
+        $syncPayload = array_map(static fn (array $row): array => [
+            'menuId' => (int) ($row['menuId'] ?? 0),
+            'permisoAlta' => (bool) ($row['permisoAlta'] ?? false),
+            'permisoBaja' => (bool) ($row['permisoBaja'] ?? false),
+            'permisoModi' => (bool) ($row['permisoModi'] ?? false),
+            'permisoRepo' => (bool) ($row['permisoRepo'] ?? false),
+        ], $items);
+
         $this->putJson("/api/v1/admin/roles/{$rolAcotado->id}/atributos", [
-            'items' => $items,
+            'items' => $syncPayload,
         ], $this->authHeadersFor('supervisor.mvp'))
             ->assertOk();
 
@@ -179,8 +190,11 @@ final class AdminSecurityFeatureTest extends TestCase
             'idRol' => $rolCliente->id,
         ], $this->authHeadersFor('supervisor.mvp'));
 
-        $create->assertCreated();
-        $permisoId = (int) $create->json('resultado.id');
+        $create->assertCreated()
+            ->assertJsonPath('resultado.item.idUsuario', $usuario->id)
+            ->assertJsonPath('resultado.item.idRol', $rolCliente->id);
+
+        $permisoId = (int) $create->json('resultado.item.id');
 
         $this->postJson('/api/v1/admin/permisos', [
             'idUsuario' => $usuario->id,
@@ -195,7 +209,8 @@ final class AdminSecurityFeatureTest extends TestCase
             'idRol' => $rolVendedor->id,
         ], $this->authHeadersFor('supervisor.mvp'))
             ->assertOk()
-            ->assertJsonPath('resultado.idRol', $rolVendedor->id);
+            ->assertJsonPath('resultado.idRol', $rolVendedor->id)
+            ->assertJsonPath('resultado.rolId', $rolVendedor->id);
 
         $this->getJson('/api/v1/admin/usuarios?search=sinPermiso', $this->authHeadersFor('supervisor.mvp'))
             ->assertOk()
@@ -230,6 +245,89 @@ final class AdminSecurityFeatureTest extends TestCase
             ->where('id_usuario', $usuario->id)
             ->whereIn('id_rol', [$rolSupervisor->id, $rolCliente->id])
             ->delete();
+    }
+
+    public function testRolesGen06SdkPayload(): void
+    {
+        $list = $this->getJson('/api/v1/admin/roles', $this->authHeadersFor('supervisor.mvp'));
+        $list->assertOk()
+            ->assertJsonStructure(['resultado' => ['items']]);
+        $this->assertNotEmpty($list->json('resultado.items.0.codigo'));
+
+        $create = $this->postJson('/api/v1/admin/roles', [
+            'codigo' => 'ROL_GEN06',
+            'nombre' => 'Rol GEN06 SDK',
+            'accesoTotal' => false,
+            'activo' => true,
+        ], $this->authHeadersFor('supervisor.mvp'));
+
+        $create->assertCreated()
+            ->assertJsonPath('resultado.item.codigo', 'ROL_GEN06')
+            ->assertJsonPath('resultado.item.nombre', 'Rol GEN06 SDK');
+
+        $roleId = (int) $create->json('resultado.item.id');
+
+        $this->patchJson("/api/v1/admin/roles/{$roleId}", [
+            'nombre' => 'Rol GEN06 actualizado',
+        ], $this->authHeadersFor('supervisor.mvp'))
+            ->assertOk()
+            ->assertJsonPath('resultado.item.nombre', 'Rol GEN06 actualizado');
+
+        $atributos = $this->getJson("/api/v1/admin/roles/{$roleId}/atributos", $this->authHeadersFor('supervisor.mvp'));
+        $atributos->assertOk()
+            ->assertJsonPath('resultado.accesoTotal', false)
+            ->assertJsonStructure(['resultado' => ['arbol', 'items']]);
+
+        $arbol = (array) $atributos->json('resultado.arbol');
+        $this->assertNotEmpty($arbol);
+
+        $this->deleteJson("/api/v1/admin/roles/{$roleId}", [], $this->authHeadersFor('supervisor.mvp'))
+            ->assertOk()
+            ->assertJsonPath('resultado.deleted', true);
+    }
+
+    public function testPermisosGen06SdkPayload(): void
+    {
+        $usuario = User::query()->where('codigo', 'usuario.sinPermiso.mvp')->firstOrFail();
+        $rolCliente = PqRol::query()->where('nombre_rol', 'Cliente')->firstOrFail();
+        $monoEmpresaId = (int) config('paqsuite_seed.monoEmpresaId');
+
+        $create = $this->postJson('/api/v1/admin/permisos', [
+            'userId' => $usuario->id,
+            'empresaId' => $monoEmpresaId,
+            'rolId' => $rolCliente->id,
+        ], $this->authHeadersFor('supervisor.mvp'));
+
+        $create->assertCreated()
+            ->assertJsonPath('resultado.item.userId', $usuario->id)
+            ->assertJsonPath('resultado.item.rolId', $rolCliente->id)
+            ->assertJsonPath('resultado.item.usuario', $usuario->codigo);
+
+        $permisoId = (int) $create->json('resultado.item.id');
+
+        $this->getJson(
+            '/api/v1/admin/permisos?userId='.$usuario->id,
+            $this->authHeadersFor('supervisor.mvp')
+        )
+            ->assertOk()
+            ->assertJsonPath('resultado.items.0.userId', $usuario->id);
+
+        $batch = $this->postJson('/api/v1/admin/permisos/batch', [
+            'items' => [
+                [
+                    'userId' => $usuario->id,
+                    'empresaId' => $monoEmpresaId,
+                    'rolId' => $rolCliente->id,
+                ],
+            ],
+        ], $this->authHeadersFor('supervisor.mvp'));
+
+        $batch->assertOk()
+            ->assertJsonPath('resultado.omitidos', 1);
+
+        $this->deleteJson("/api/v1/admin/permisos/{$permisoId}", [], $this->authHeadersFor('supervisor.mvp'))
+            ->assertOk()
+            ->assertJsonPath('resultado.deleted', true);
     }
 
     public function testVendedorAcotadoCannotAccessAdminRoles(): void

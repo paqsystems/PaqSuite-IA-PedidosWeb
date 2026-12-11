@@ -12,7 +12,7 @@ Jira: [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68)
 
 ## 1) Código y artefactos
 
-- [ ] Merge PR a `develop` y tag/release `v1.4.0` (o la versión acordada del host).
+- [x] Merge PR a `develop` (PR #91, 06/12/2026) y tag/release `v1.4.0` cuando corresponda promoción.
 - [ ] Manifiesto instalación: `backend/database/manifest/pedidosweb-1.3.18-beta.40.json` (incluye migraciones SP hasta **280000**).
 
 ## 2) SQL Server — migraciones deploy SP (orden)
@@ -76,6 +76,8 @@ Mínimo post–C-4: `pq_sp_pedidosweb_visible_clientes_search`, `pq_sp_pedidoswe
 | 6 | Visibilidad | Usuario vendedor ve solo clientes permitidos |
 | 7 | Asistente | Buscar cliente y setear transporte/condición en turno de carga |
 
+**Smoke §5:** **OK** 06/12/2026 — validación manual PQ (entorno local, tenant `demo`).
+
 ## 6) Tests automatizados (opcional en servidor)
 
 En CI o máquina con BD de prueba y SP desplegados:
@@ -90,7 +92,7 @@ php artisan test --filter=PedidoRepositoryIntegrationTest
 
 - [ ] **Gateway agente** para `pq_pedidosweb_*`: gap documentado; instalaciones con `agent_id`+`client_id` siguen sin paridad hasta contrato Framework/Agente.
 - [x] Slice **F** (GEN adoptado) — código en `v1.4.0`; evidencia [D slice F](D-CC-PQ-29-slice-F-gen-adoptado.md).
-- [ ] **Smokes** finales CC #29 (integración ERP + consultas + dashboard en Preview Forge).
+- [x] **Smokes** finales CC #29 — manual PQ 06/12/2026 (local); Preview Forge opcional en promoción.
 - [x] Slice **E** integración — adapters SP consolidados; sin migración nueva.
 - [ ] **Gateway agente** para `pq_pedidosweb_*` en instalaciones con agente (paridad runtime).
 

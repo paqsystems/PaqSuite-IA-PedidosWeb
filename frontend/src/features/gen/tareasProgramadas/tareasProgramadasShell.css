@@ -11,27 +11,49 @@
 .pwTareasProgramadas__nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
+  gap: 4px;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--ps-border);
 }
 
 .pwTareasProgramadas__tab {
   display: inline-block;
-  padding: 0.5rem 0.75rem;
-  color: inherit;
+  padding: 10px 16px;
+  margin-bottom: -1px;
+  color: var(--ps-muted);
   text-decoration: none;
-  font-size: 0.9375rem;
-  border: 1px solid var(--pq-shell-border, #cbd5e1);
-  border-radius: 0.375rem;
-  background: var(--pq-process-surface, #fff);
+  font-family: var(--ps-font-body);
+  font-size: var(--ps-font);
+  font-weight: 500;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
 }
 
-.pwTareasProgramadas__tab:hover,
-.pwTareasProgramadas__tab.active {
-  border-color: var(--pq-shell-muted, #64748b);
-  background: var(--pq-process-surface-alt, #f1f5f9);
+.pwTareasProgramadas__tab:hover {
+  color: var(--ps-text);
 }
 
 .pwTareasProgramadas__tab.active {
+  color: var(--ps-primary);
   font-weight: 600;
+  border-bottom-color: var(--ps-primary);
+  background: none;
+}
+
+.pwTareasProgramadas__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 12px 0 4px;
+  font-family: var(--ps-font-body);
+  font-size: var(--ps-font);
+  font-weight: 500;
+}
+
+.pwTareasProgramadas__legend .ps-pill {
+  font-family: inherit;
+  font-size: 0.9em;
+  font-weight: inherit;
 }

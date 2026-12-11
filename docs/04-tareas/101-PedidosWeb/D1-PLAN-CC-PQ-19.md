@@ -4,7 +4,7 @@
 |-------|--------|
 | **Origen** | 00-ControlCalidad-PQ #19 |
 | **Parte G** | 03/11/2026 |
-| **Estado plan** | **Fase 1** hecha en código · **Fase 2** hecha en código (04/11/2026) · sin commit/push salvo autorización |
+| **Estado plan** | **Cerrado PQ** 06/12/2026 — [I-CC-PQ-19](I-CC-PQ-19-cierre-formal.md) |
 
 ## Pin SDK (acordado — sin bump)
 
@@ -79,28 +79,18 @@ Adoptar **GEN-15** (diseñador + emisión en 8 informes) y **GEN-13** (tareas + 
 | 4 | Runbook S3 / vars Forge (`TASKS_BACKUP_S3_ARN_PREFIX`, etc.) | Pendiente |
 | 5 | **E:** `E-CC-PQ-19-tests.md` · **F:** `F-CC-PQ-19-cierre-formal.md` | Pendiente |
 
-## Orden de TR (sin cambio)
+## Orden de TR (unificados I 06/12/2026)
 
 1. TR-GEN-15-diseniador-reportes  
 2. TR-GEN-13-tareas-programadas  
-3. TR-SPEC-101-07-consultas-api-update  
-4. TR-SPEC-101-11-consultas-ui-update  
+3. TR-SPEC-101-07-consultas-api § CC #19  
+4. TR-SPEC-101-11-consultas-ui § CC #19  
 
 ## Verificación reciente
 
 - PHPUnit `PedidosWebEmissionPilotApiTest`: **exit 0** en corrida completa (~9 min con seeds sobre BD real); casos **skipped** si no existen `pq_emission_processes` / `pq_emission_jobs`.
 - Corregido ciclo DI en `PedidosWebEmissionInlineTaskDispatcher` (lazy `EmissionBatchTaskHandler`).
 
-## Fuera de esta entrega D1
+## Cierre
 
-- Parte I (unificación updates).
-- Emisión mobile kardex.
-
-## Próximo paso recomendado (operativo)
-
-1. **Tu ejecución** (cuando toque): BD GEN-15 + `installation:update` / migrate; luego `paqsuite:seed-menus-mvp`, `paqsuite:seed-seguridad-mvp`, `paqsuite:seed-deploy` (emisión piloto incluida).
-2. **Smoke manual** siguiendo [`D-SMOKE-CC-PQ-19-emision-piloto.md`](D-SMOKE-CC-PQ-19-emision-piloto.md) — capturas para F1.
-3. **Parte E** (OpenAPI jobs/preview, Vitest UI) + **Fase 3** rollout 6 consultas.
-4. **Commit/PR** cuando autorices.
-
-Stack dev ya probado levantable con `.\scripts\dev\start-dev.ps1 -All` (Frontend 3010, Backend 8088, OpenAPI `/api/documentation`).
+Parte I: [I-CC-PQ-19-cierre-formal.md](I-CC-PQ-19-cierre-formal.md) · F: [F-CC-PQ-19-verificacion.md](F-CC-PQ-19-verificacion.md). Incidencias nuevas → **nuevo CC**.

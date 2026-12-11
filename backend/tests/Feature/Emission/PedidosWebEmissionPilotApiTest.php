@@ -98,6 +98,24 @@ final class PedidosWebEmissionPilotApiTest extends TestCase
         $this->assertStringStartsWith('%PDF', $download->getContent());
     }
 
+    public function testDesignReportsExposesDxDesignerWhenHostPanelEnabled(): void
+    {
+        config()->set('paqsuiteCapabilities.emissions.dxReporting.mode', 'fake');
+        config()->set('paqsuiteCapabilities.emissions.dxReporting.designerHostPanel', true);
+
+        $headers = $this->authHeadersFor('supervisor.mvp');
+        $processCode = 'pw_pedidosingresados';
+
+        $this->getJson('/api/v1/emissions/design/processes/'.$processCode.'/reports', $headers)
+            ->assertOk()
+            ->assertJsonPath('error', 0)
+            ->assertJsonPath('resultado.designer', 'dx');
+
+        $public = $this->getJson('/api/v1/config/public', $this->tenantHeaders());
+        $public->assertOk()
+            ->assertJsonPath('resultado.emissionDxReportingMode', 'fake');
+    }
+
     public function testFieldSchemaAuthenticatedDoesNotReturn3001(): void
     {
         $headers = $this->authHeadersFor('supervisor.mvp');

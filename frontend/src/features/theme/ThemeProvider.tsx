@@ -5,15 +5,17 @@ import { ApiClientError } from '../../shared/http/client';
 import { updateThemePreference } from './api/updateThemePreference';
 import { CurrentThemeContext } from './hooks/useCurrentTheme';
 import { normalizeThemeKey, resolveInitialTheme } from './model/normalizeThemeKey';
+import { applyPedidosWebAppearance } from './applyPedidosWebAppearance';
 import { defaultThemeKey } from './model/supportedThemes';
-import { syncDevExtremeTheme } from './syncDevExtremeTheme';
 
 type ThemeProviderProps = {
   children: React.ReactNode;
 };
 
 function applyTheme(themeKey: string): void {
-  syncDevExtremeTheme(themeKey);
+  void applyPedidosWebAppearance(
+    themeKey.trim().startsWith('paqsuite.') ? themeKey.trim() : normalizeThemeKey(themeKey),
+  );
 }
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
@@ -42,7 +44,10 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   }, [isAuthenticated, sessionContext?.theme]);
 
   const previewTheme = useCallback((requestedTheme: string) => {
-    const normalizedTheme = normalizeThemeKey(requestedTheme);
+    const trimmed = requestedTheme.trim();
+    const normalizedTheme = trimmed.startsWith('paqsuite.')
+      ? trimmed
+      : normalizeThemeKey(requestedTheme);
 
     setSaveErrorKey(null);
     applyTheme(normalizedTheme);

@@ -26,9 +26,11 @@ describe('GEN-06 host wiring CC #37', () => {
     expect(source).toContain('openShellProcess');
   });
 
-  it('ShellLayout oculta preferencias/apariencia en avatar', () => {
+  it('ShellLayout muestra preferencias del avatar y no cambia la apariencia de empresa', () => {
     const source = readFileSync(join(dir, '..', '..', '..', 'app', 'layout', 'ShellLayout.tsx'), 'utf8');
-    expect(source).toContain('showPreferences={false}');
+    expect(source).toContain('showPreferences');
+    expect(source).not.toContain('showPreferences={false}');
     expect(source).not.toContain('ThemeSelectorModal');
+    expect(source).not.toContain('onAppearance');
   });
 });

@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\V1\ExcelImport\ExcelImportProcessController;
 use App\Http\Controllers\Api\V1\ExcelImport\ExcelImportStagingController;
 use App\Http\Controllers\Api\V1\Pivots\PivotConfigController;
 use App\Http\Controllers\Api\V1\Pivots\PivotController;
+use App\Http\Controllers\Api\V1\Pivots\PivotLayoutsController;
 use App\Http\Controllers\Api\V1\PedidosWeb\ArticuloController;
 use App\Http\Controllers\Api\V1\PedidosWeb\CargaAsistenteTurnController;
 use App\Http\Controllers\Api\V1\PedidosWeb\CatalogosReferencialesController;
@@ -78,6 +79,12 @@ Route::prefix('v1')->group(function (): void {
             Route::put('/pivot-configs/active', [PivotConfigController::class, 'setActive'])->name('api.v1.pivot-configs.active.set');
             Route::put('/pivot-configs/{configId}', [PivotConfigController::class, 'update'])->name('api.v1.pivot-configs.update');
             Route::delete('/pivot-configs/{configId}', [PivotConfigController::class, 'destroy'])->name('api.v1.pivot-configs.destroy');
+            Route::get('/pivot-layouts', [PivotLayoutsController::class, 'index'])->name('api.v1.pivot-layouts.index');
+            Route::get('/pivot-layouts/active', [PivotLayoutsController::class, 'active'])->name('api.v1.pivot-layouts.active');
+            Route::post('/pivot-layouts', [PivotLayoutsController::class, 'store'])->name('api.v1.pivot-layouts.store');
+            Route::put('/pivot-layouts/active', [PivotLayoutsController::class, 'setActive'])->name('api.v1.pivot-layouts.active.set');
+            Route::put('/pivot-layouts/{id}', [PivotLayoutsController::class, 'update'])->name('api.v1.pivot-layouts.update');
+            Route::delete('/pivot-layouts/{id}', [PivotLayoutsController::class, 'destroy'])->name('api.v1.pivot-layouts.destroy');
             Route::get('/users/me/preferences', [UserPreferencesController::class, 'show'])
                 ->name('api.v1.users.me.preferences.show');
             Route::patch('/users/me/preferences', [UserPreferencesController::class, 'update'])
@@ -268,6 +275,7 @@ Route::prefix('v1')->group(function (): void {
                 Route::get('/roles', [AdminRoleController::class, 'index'])->name('api.v1.admin.roles.index');
                 Route::post('/roles', [AdminRoleController::class, 'store'])->name('api.v1.admin.roles.store');
                 Route::put('/roles/{id}', [AdminRoleController::class, 'update'])->name('api.v1.admin.roles.update');
+                Route::patch('/roles/{id}', [AdminRoleController::class, 'update'])->name('api.v1.admin.roles.patch');
                 Route::delete('/roles/{id}', [AdminRoleController::class, 'destroy'])->name('api.v1.admin.roles.destroy');
                 Route::get('/roles/{id}/atributos', [AdminRoleController::class, 'showAttributes'])->name('api.v1.admin.roles.atributos.show');
                 Route::put('/roles/{id}/atributos', [AdminRoleController::class, 'updateAttributes'])->name('api.v1.admin.roles.atributos.update');

@@ -3,6 +3,19 @@
 return [
     'columnComment' => [
         'required' => 'REQUIRED',
+        'PEDIDO_INDIVIDUAL' => [
+            'codCliente' => 'Customer visible to your user. All rows must share the same code.',
+            'codArticulo' => 'Existing item; BASE item type is not allowed.',
+            'cantidad' => 'Numeric value greater than zero.',
+            'precioLista' => 'Optional; if empty, resolved from price list.',
+            'fechaEntrega' => 'Date format (yyyy-mm-dd).',
+            'observaciones' => 'Free text per template rules.',
+        ],
+        'PEDIDO_MASIVO' => [
+            'codCliente' => 'Voucher customer; groups rows into the same order.',
+            'codArticulo' => 'Existing item; BASE item type is not allowed.',
+            'cantidad' => 'Numeric value greater than zero.',
+        ],
     ],
     'column' => [
         'PEDIDO_INDIVIDUAL' => [

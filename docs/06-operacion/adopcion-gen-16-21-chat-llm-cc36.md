@@ -16,7 +16,7 @@ Los endpoints legacy `/chat-assistant/me/configurations*` y `/chat-assistant/mes
 - `/chat-assistant` → `ChatAssistantPage` SDK + turno `POST /api/v1/chat-assistant/turns`.
 - Avatar → chat (ruta existente).
 
-Tras guardar credenciales, el host llama `pedidosWebEnsureActiveLlmCredential` (misma semántica que `ensureActiveLlmCredentialPreference` del Framework hasta bump del pin SDK). UI legacy pre-GEN-16: `frontend/src/features/preferences/legacy/`. OpenAPI: `backend/app/OpenApi/OpenApiPathsLlmChat.php`.
+Tras guardar credenciales, el host llama `pedidosWebEnsureActiveLlmCredential` (semántica `ensureActiveLlmCredentialPreference` del SDK). **CC ST #9:** chat y carga resuelven BYOK vía `pq_llm_credentials` antes del legacy `pq_asistente_ia_*`. Pin SDK **≥ 2.4.30-beta.23** para modal Cerrar y fixes de formulario/revalidación (o `PAQ_REPO_LAB=true` en dev). UI legacy pre-GEN-16: `frontend/src/features/preferences/legacy/`. OpenAPI: `backend/app/OpenApi/OpenApiPathsLlmChat.php`.
 
 ## `.env`
 

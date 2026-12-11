@@ -35,6 +35,23 @@
   gap: 0.75rem;
 }
 
+.pedidosCargaPage__headerEnd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.pedidosCargaPage__header .excel-import-toolbar {
+  width: auto !important;
+  flex: 0 0 auto !important;
+  flex-basis: auto !important;
+  align-self: center !important;
+  margin: 0 !important;
+}
+
 .pedidosCargaPage__tipo {
   margin: 0;
   font-size: 0.95rem;
