@@ -36,3 +36,9 @@ Estructura React + DevExtreme para módulos PedidosWeb: rutas, cliente API, inte
 ## Historial — CC PQ #28 (Parte I 04/12/2026)
 
 Shell SDK: menú vía `MenuSidebar` sin TreeView host; pie sin tenant duplicado; navegación in-app (`findProcessRouteByMenuKey`). Defecto de expansión visual del menú → Framework. Ver [I-CC-PQ-28-30-38](../../04-tareas/101-PedidosWeb/I-CC-PQ-28-30-38-cierre-formal.md).
+
+## Historial — navegación menú SPA (11/12/2026)
+
+- Procesos del menú / dashboard: solo `navigate` in-app vía `openShellProcess` (y `goToProcess` del dashboard).
+- **Prohibido** `window.location.assign` / hard reload como “reparación” si el Outlet no cambia: remontaba `AuthProvider` («Cargando sesión…») y borraba menú/header/footer.
+- Rutas MVP en `pedidosWebRoutes`: **import estático** (no `React.lazy`) para montaje fiable del proceso sin colgar el `Outlet` en Suspense.

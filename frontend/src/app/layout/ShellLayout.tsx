@@ -35,7 +35,6 @@ import { isNativeApp } from '../../shared/platform/isNativeApp';
 import { getActiveTenantSync } from '../../shared/mobile/mobileRuntime';
 import { appVersion } from '../../shared/config/appVersion';
 import { openShellProcess } from '../../shared/navigation/openShellProcess';
-import { shellRouterPathRef } from '../router/shellRouterPathRef';
 import { useMenuPresentation } from '../../features/menu/hooks/useMenuPresentation';
 
 function resolveSelectorLocale(locale: string): LocaleCode {
@@ -51,7 +50,6 @@ export function ShellLayout() {
   const sessionContext = useRequiredSessionContext();
   const location = useLocation();
   const navigate = useNavigate();
-  shellRouterPathRef.current = location.pathname;
   const { t, i18n } = useTranslation();
   const { logout } = useAuth();
   const nativeApp = isNativeApp();

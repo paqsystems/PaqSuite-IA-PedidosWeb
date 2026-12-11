@@ -1,5 +1,4 @@
 import { isNativeApp } from '@paqsuite/react-core';
-import { shellHardNavigateIfNeeded } from '../../app/router/shellHardNavigate';
 import { getActiveTenantSync } from '../mobile/mobileRuntime';
 
 export function resolveProcessHref(
@@ -21,6 +20,9 @@ export function resolveProcessHref(
  * GEN-07 / GEN-08 — navegación de procesos desde menú.
  * `MenuSidebar` debe usar `openInNewTab={false}` para que siempre invoque `onNavigate`; la preferencia
  * del avatar se aplica aquí (mismo patrón que Partes `openShellProcess`).
+ *
+ * Solo `navigate` in-app: un hard reload (`location.assign`) remontaba AuthProvider
+ * («Cargando sesión…») y borraba el shell entero. Las rutas MVP ya son import estático.
  */
 export function openShellProcess(
   routeName: string,
@@ -35,7 +37,6 @@ export function openShellProcess(
 
   if (!options.openInNewTab || isNativeApp()) {
     options.navigate(href);
-    shellHardNavigateIfNeeded(href);
     return;
   }
 
@@ -43,6 +44,5 @@ export function openShellProcess(
   const popup = window.open(absolute, '_blank', 'noopener,noreferrer');
   if (popup === null) {
     options.navigate(href);
-    shellHardNavigateIfNeeded(href);
   }
 }
