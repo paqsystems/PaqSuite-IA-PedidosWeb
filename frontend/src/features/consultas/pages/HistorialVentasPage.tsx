@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import Popup from 'devextreme-react/popup';
 import DateBox from 'devextreme-react/date-box';
 import { Button as DataGridButton, Column } from 'devextreme-react/data-grid';
-import { ProcessDataGrid } from '@paqsuite/react-core';
+import { processClassNames, ProcessDataGrid } from '@paqsuite/react-core';
+import { PedidosWebProcessPageHead } from '../../../shared/ui/process/PedidosWebProcessPageHead';
 import { isNativeApp } from '../../../shared/platform/isNativeApp';
 import { ConsultaKardexMobileView } from '../../../shared/consultas/ConsultaKardexMobileView';
 import { ConsultaGrillaPivotShellSdkAdapter } from '../../../shared/pivot/components/ConsultaGrillaPivotShellSdkAdapter';
@@ -225,15 +226,17 @@ function HistorialVentasWebView() {
   }, []);
 
   return (
-    <section data-testid="page-consulta-historial">
-      <h2>{t('pages.consultaHistorial')}</h2>
+    <section className={processClassNames.page} data-testid="page-consulta-historial">
+      <PedidosWebProcessPageHead menuRouteName="/consultas/historial" />
       <HistorialVentasFiltrosFecha
         fechaDesde={fechaDesde}
         fechaHasta={fechaHasta}
         onFechaDesdeChange={setFechaDesde}
         onFechaHastaChange={setFechaHasta}
       />
-      <p>{t('consultas.fechaProceso', { value: fechaProcesoLabel })}</p>
+      <p className="pwConsultaFechaProceso" data-testid="historialFechaProceso">
+        {t('consultas.fechaProceso', { value: fechaProcesoLabel })}
+      </p>
       {!fechaDesde && !fechaHasta && meta?.dias_ventas_detalladas ? (
         <p>{t('consultas.historialPeriodo', { dias: meta.dias_ventas_detalladas })}</p>
       ) : null}

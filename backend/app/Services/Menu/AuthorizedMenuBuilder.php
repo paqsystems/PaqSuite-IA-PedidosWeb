@@ -196,6 +196,16 @@ final class AuthorizedMenuBuilder
 
         $resolvedRoute = $routePath !== '' ? $routePath : null;
 
+        $iconFromMenu = isset($menu->icon_name) ? trim((string) $menu->icon_name) : '';
+        $iconFromConfig = is_array($configItem) ? trim((string) ($configItem['iconName'] ?? '')) : '';
+        $iconName = $iconFromMenu !== '' ? $iconFromMenu : ($iconFromConfig !== '' ? $iconFromConfig : null);
+
+        $descriptionKey = 'menu.'.$menuKey.'.description';
+        $descriptionText = null;
+        if (is_array($configItem) && isset($configItem['descripcion']) && trim((string) $configItem['descripcion']) !== '') {
+            $descriptionText = (string) $configItem['descripcion'];
+        }
+
         return [
             'id' => (int) $menu->id,
             'menuKey' => $menuKey,
@@ -206,7 +216,9 @@ final class AuthorizedMenuBuilder
             'procedimiento' => (string) $menu->procedimiento,
             'tipoProceso' => $tipoProceso !== '' ? $tipoProceso : null,
             'processType' => $tipoProceso !== '' ? $tipoProceso : null,
-            'iconName' => null,
+            'iconName' => $iconName,
+            'descriptionKey' => $descriptionKey,
+            'descriptionText' => $descriptionText,
             'permissions' => null,
             'order' => (int) $menu->orden,
             'nodeType' => $this->menuNodeTypeResolver->resolve($routePath, $tipoProceso),

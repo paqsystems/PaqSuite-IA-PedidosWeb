@@ -39,6 +39,7 @@ export function DetallePedidosPage() {
     <ConsultaInformePivotPage<DetallePedidoConsultaRow>
       pageTestId="page-detalle-pedidos"
       pageTitleKey="pages.consultaDetallePedidos"
+      menuRouteName="/pedidos/detalle"
       proceso={proceso}
       gridId={gridId}
       pivotConsultaId={pivotConsultaId}

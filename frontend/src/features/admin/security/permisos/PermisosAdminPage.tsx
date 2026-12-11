@@ -10,7 +10,7 @@ export function PermisosAdminPage() {
 
   return (
     <AdminSecurityGate>
-      <div data-testid="adminPermisosPage" style={{ padding: 16 }}>
+      <div data-testid="adminPermisosPage">
         <PermisosAdminPageSdk
           accessToken={sdk.accessToken}
           platform={sdk.platform}

@@ -7,7 +7,7 @@ export function UsuariosAdminPage() {
 
   return (
     <AdminSecurityGate>
-      <div data-testid="adminUsuariosPage" style={{ padding: 16 }}>
+      <div data-testid="adminUsuariosPage">
         <UsuariosAdminPageSdk
           accessToken={sdk.accessToken}
           platform={sdk.platform}

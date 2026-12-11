@@ -55,6 +55,7 @@ export function DeudaPage() {
     <ConsultaInformePivotPage<DeudaConsultaRow>
       pageTestId="page-consulta-deuda"
       pageTitleKey="pages.consultaDeuda"
+      menuRouteName="/consultas/deuda"
       proceso={proceso}
       gridId={gridId}
       pivotConsultaId={pivotConsultaId}

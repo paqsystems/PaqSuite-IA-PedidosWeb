@@ -4,11 +4,13 @@ import type { CellPreparedEvent } from 'devextreme/ui/data_grid';
 import { Column, Button as DataGridButton } from 'devextreme-react/data-grid';
 import type { DataGridRowAction } from '../../../shared/ui/grids';
 import { ConsultaGrillaPivotShellSdkAdapter } from '../../../shared/pivot/components/ConsultaGrillaPivotShellSdkAdapter';
-import { ProcessDataGrid } from '@paqsuite/react-core';
+import { PedidosWebProcessPageHead } from '../../../shared/ui/process/PedidosWebProcessPageHead';
+import { processClassNames, ProcessDataGrid } from '@paqsuite/react-core';
 import { useProcessGridSdkProps } from '../../../shared/grid/useProcessGridSdkProps';
 import type { ConsultaMeta } from '../api/consultaApi';
 import { formatConsultaFechaProceso } from '../utils/formatConsultaFechaProceso';
 import { ConsultaEmitReportToolbarItem } from '../../emissions/ConsultaEmitReportToolbarItem';
+import '../consultasShared.css';
 
 type BaseRow = Record<string, unknown> & {
   id: string;
@@ -17,6 +19,8 @@ type BaseRow = Record<string, unknown> & {
 type ConsultaInformePivotPageProps<TRecord extends BaseRow> = {
   pageTestId: string;
   pageTitleKey: string;
+  /** Ruta menú (`routeName`) para cabecera §4.3. */
+  menuRouteName: string;
   proceso: string;
   gridId: string;
   pivotConsultaId: string;
@@ -33,7 +37,8 @@ type ConsultaInformePivotPageProps<TRecord extends BaseRow> = {
 
 export function ConsultaInformePivotPage<TRecord extends BaseRow>({
   pageTestId,
-  pageTitleKey,
+  pageTitleKey: _pageTitleKey,
+  menuRouteName,
   proceso,
   gridId,
   pivotConsultaId,
@@ -117,9 +122,11 @@ export function ConsultaInformePivotPage<TRecord extends BaseRow>({
   }, [externalRefreshToken, loadData, refreshToken, t]);
 
   return (
-    <section data-testid={pageTestId}>
-      <h2>{t(pageTitleKey)}</h2>
-      <p>{t('consultas.fechaProceso', { value: fechaProcesoLabel })}</p>
+    <section className={processClassNames.page} data-testid={pageTestId}>
+      <PedidosWebProcessPageHead menuRouteName={menuRouteName} />
+      <p className="pwConsultaFechaProceso" data-testid={`${testIdPrefix}FechaProceso`}>
+        {t('consultas.fechaProceso', { value: fechaProcesoLabel })}
+      </p>
       {headerExtra}
       {loadError ? (
         <div role="alert" data-testid={`${testIdPrefix}Error`}>
@@ -176,7 +183,7 @@ export function ConsultaInformePivotPage<TRecord extends BaseRow>({
                     onClick={(event) => {
                       const row = event.row?.data as TRecord | undefined;
                       if (row) {
-                        action.onClick(row);
+                        action.onClick?.(row);
                       }
                     }}
                   />

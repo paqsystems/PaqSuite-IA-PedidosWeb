@@ -1,3 +1,11 @@
+.pwConsultaFechaProceso {
+  margin: 0 0 var(--ps-pad, 12px);
+  color: var(--ps-muted, var(--pq-shell-muted, #666));
+  font-family: var(--ps-font-body);
+  font-size: var(--ps-font);
+  line-height: 1.45;
+}
+
 .deudaSaldo--favor {
   color: #1b7f3a;
   font-weight: 600;

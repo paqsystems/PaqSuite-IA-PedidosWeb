@@ -12,7 +12,7 @@ export function RoleAttributesPage() {
 
   return (
     <AdminSecurityGate>
-      <div data-testid="adminRoleAtributosPage" style={{ padding: 16 }}>
+      <div data-testid="adminRoleAtributosPage">
         <RolAtributosPage
           rolId={validRolId}
           accessToken={sdk.accessToken}

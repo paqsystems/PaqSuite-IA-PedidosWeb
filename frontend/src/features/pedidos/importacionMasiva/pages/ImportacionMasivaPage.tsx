@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
 import { isNativeApp } from '../../../../shared/platform/isNativeApp';
 import { fetchPublicConfig } from '../../../config/api/publicConfigApi';
 import type { ExcelImportHostResult } from '../../../excelImport/types/excelImportHostTypes';
@@ -23,10 +22,10 @@ import {
   storeImportacionMasivaConsultPayload,
 } from '../utils/importacionMasivaCargaReadonly';
 import { openImportacionMasivaConsultaWindow } from '../utils/openImportacionMasivaConsultaWindow';
+import { PedidosWebProcessPageShell } from '../../../../shared/ui/process/PedidosWebProcessPageHead';
 import './importacionMasivaPage.css';
 
 export function ImportacionMasivaPage() {
-  const { t } = useTranslation();
   const navigate = useNavigate();
   const [excelImportEnabled, setExcelImportEnabled] = useState(false);
   const [reimportVisible, setReimportVisible] = useState(false);
@@ -186,11 +185,10 @@ export function ImportacionMasivaPage() {
   }
 
   return (
-    <section className="importacionMasivaPage" data-testid="importacionMasivaPage">
-      <div className="importacionMasivaPage__header">
-        <h2>{t('pages.importacionMasiva')}</h2>
-      </div>
-
+    <PedidosWebProcessPageShell
+      menuRouteName="/pedidos/importacion-masiva"
+      pageTestId="importacionMasivaPage"
+    >
       <ImportacionMasivaToolbar
         excelImportEnabled={excelImportEnabled}
         disabled={uiBloqueada}
@@ -238,6 +236,6 @@ export function ImportacionMasivaPage() {
       {tieneFilasPendientes ? (
         <button type="button" hidden data-testid="importacionMasivaTriggerSalida" onClick={requestSalida} />
       ) : null}
-    </section>
+    </PedidosWebProcessPageShell>
   );
 }

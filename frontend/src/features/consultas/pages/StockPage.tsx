@@ -22,6 +22,7 @@ export function StockPage() {
     <ConsultaInformePivotPage<StockConsultaRow>
       pageTestId="page-consulta-stock"
       pageTitleKey="pages.consultaStock"
+      menuRouteName="/consultas/stock"
       proceso={proceso}
       gridId={gridId}
       pivotConsultaId={pivotConsultaId}

@@ -31,7 +31,7 @@ export function EmpresasAdminPage() {
 
   return (
     <AdminSecurityGate>
-      <div data-testid="adminEmpresasPage" style={{ padding: 16 }}>
+      <div data-testid="adminEmpresasPage">
         <EmpresasAdminPageSdk
           accessToken={sdk.accessToken}
           platform={sdk.platform}

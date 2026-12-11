@@ -177,6 +177,10 @@ final class UserMenuTest extends TestCase
                             'routeName',
                             'procedimiento',
                             'tipoProceso',
+                            'processType',
+                            'iconName',
+                            'descriptionKey',
+                            'descriptionText',
                             'order',
                             'nodeType',
                             'children',
@@ -186,10 +190,58 @@ final class UserMenuTest extends TestCase
             ]);
     }
 
+    public function testProcessMenuItemsExposeHeadMetadataForUiSection43(): void
+    {
+        $response = $this->getJson('/api/v1/user/menu', $this->authHeadersFor('supervisor.mvp'));
+
+        $response->assertOk();
+
+        $cheques = $this->findMenuNodeByRoute(
+            (array) $response->json('resultado.items'),
+            '/consultas/cheques',
+        );
+        $this->assertNotNull($cheques);
+        $this->assertSame('menu.chequesCartera.description', $cheques['descriptionKey'] ?? null);
+        $this->assertSame('process', $cheques['nodeType'] ?? null);
+
+        $importacion = $this->findMenuNodeByRoute(
+            (array) $response->json('resultado.items'),
+            '/pedidos/importacion-masiva',
+        );
+        $this->assertNotNull($importacion);
+        $this->assertSame('menu.pw_importacionmasiva.description', $importacion['descriptionKey'] ?? null);
+    }
+
     /**
      * @param  array<int, array<string, mixed>>  $items
      * @return array<int, string>
      */
+    /**
+     * @param  array<int, array<string, mixed>>  $items
+     * @return array<string, mixed>|null
+     */
+    private function findMenuNodeByRoute(array $items, string $routeName): ?array
+    {
+        $normalized = rtrim($routeName, '/') ?: '/';
+
+        foreach ($items as $item) {
+            $nodeRoute = rtrim((string) ($item['routeName'] ?? ''), '/') ?: '/';
+            if (($item['nodeType'] ?? '') === 'process' && $nodeRoute === $normalized) {
+                return $item;
+            }
+
+            $children = $item['children'] ?? [];
+            if (is_array($children) && $children !== []) {
+                $found = $this->findMenuNodeByRoute($children, $routeName);
+                if ($found !== null) {
+                    return $found;
+                }
+            }
+        }
+
+        return null;
+    }
+
     private function flattenProcedimientos(array $items): array
     {
         $procedimientos = [];
