@@ -17,7 +17,6 @@ export function PermisosAdminPage() {
           i18nNamespace={sdk.i18nNamespace}
           tenancyMode="single"
           defaultEmpresaId={MONO_EMPRESA_ID}
-          t={sdk.t}
         />
       </div>
     </AdminSecurityGate>

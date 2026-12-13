@@ -5,6 +5,7 @@ namespace Database\Seeders\Mvp;
 use App\Models\PqMenu;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 
 final class MenusMvpSeeder extends Seeder
 {
@@ -27,12 +28,10 @@ final class MenusMvpSeeder extends Seeder
             $menuKey = (string) ($menuItem['menuKey'] ?? $menuItem['procedimiento']);
             $labelKey = 'menu.'.$menuKey;
 
-            PqMenu::query()->create([
+            $attributes = [
                 'id' => $nextId,
                 'procedimiento' => $menuItem['procedimiento'],
                 'text' => (string) $menuItem['text'],
-                'labelKey' => $labelKey,
-                'label_key' => $labelKey,
                 'orden' => $temporaryOrder++,
                 'enabled' => true,
                 'routeName' => $menuItem['routeName'] ?? null,
@@ -40,7 +39,10 @@ final class MenusMvpSeeder extends Seeder
                 'tipo_proceso' => $this->normalizeTipoProceso((string) ($menuItem['tipoProceso'] ?? 'P')),
                 'expanded' => false,
                 'idparent' => 0,
-            ]);
+            ];
+            $this->applyMenuLabelKeyColumns($attributes, $labelKey);
+
+            PqMenu::query()->create($attributes);
 
             Log::info("pq_menus: insertado procedimiento {$menuItem['procedimiento']} con id {$nextId}.");
         }
@@ -85,8 +87,7 @@ final class MenusMvpSeeder extends Seeder
                 $menuKey = (string) ($menuItem['menuKey'] ?? $menuItem['procedimiento']);
                 $labelKey = 'menu.'.$menuKey;
                 $menu->text = (string) $menuItem['text'];
-                $menu->labelKey = $labelKey;
-                $menu->label_key = $labelKey;
+                $this->applyMenuLabelKeyColumnsOnModel($menu, $labelKey);
                 $menu->orden = (int) $menuItem['orden'];
                 $menu->enabled = true;
                 $menu->routeName = $menuItem['routeName'] ?? null;
@@ -100,6 +101,31 @@ final class MenusMvpSeeder extends Seeder
                     Log::info("pq_menus: actualizado procedimiento {$menuItem['procedimiento']}.");
                 }
             }
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    private function applyMenuLabelKeyColumns(array &$attributes, string $labelKey): void
+    {
+        if (Schema::hasColumn('pq_menus', 'label_key')) {
+            $attributes['label_key'] = $labelKey;
+        }
+
+        if (Schema::hasColumn('pq_menus', 'labelKey')) {
+            $attributes['labelKey'] = $labelKey;
+        }
+    }
+
+    private function applyMenuLabelKeyColumnsOnModel(PqMenu $menu, string $labelKey): void
+    {
+        if (Schema::hasColumn('pq_menus', 'label_key')) {
+            $menu->label_key = $labelKey;
+        }
+
+        if (Schema::hasColumn('pq_menus', 'labelKey')) {
+            $menu->labelKey = $labelKey;
         }
     }
 

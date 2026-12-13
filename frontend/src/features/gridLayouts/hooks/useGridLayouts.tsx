@@ -41,7 +41,22 @@ export function useGridLayouts({ proceso, gridId, gridRef }: UseGridLayoutsParam
   const applyActiveLayout = useCallback(async () => {
     const active = await fetchActiveGridLayout(proceso, gridId);
     setSelectedLayoutId(active.layoutId);
-    gridRef.current?.applyState(active.stateJson);
+
+    if (active.layoutId == null) {
+      gridRef.current?.applyState(null);
+      return;
+    }
+
+    const stateJson = active.stateJson;
+    const hasState =
+      stateJson != null &&
+      (typeof stateJson !== 'object' || Object.keys(stateJson as object).length > 0);
+
+    if (!hasState) {
+      return;
+    }
+
+    gridRef.current?.applyState(stateJson);
   }, [gridId, gridRef, proceso]);
 
   useEffect(() => {
@@ -135,6 +150,11 @@ export function useGridLayouts({ proceso, gridId, gridRef }: UseGridLayoutsParam
         setSaveAsErrorKey(null);
         await refreshLayouts();
         setSelectedLayoutId(created.layoutId);
+        if (created.stateJson) {
+          gridRef.current?.applyState(created.stateJson);
+        } else {
+          await applyActiveLayout();
+        }
       } catch (error) {
         if (isGridLayoutDuplicateError(error)) {
           setSaveAsErrorKey('gridLayout.duplicateName');
@@ -144,7 +164,7 @@ export function useGridLayouts({ proceso, gridId, gridRef }: UseGridLayoutsParam
         setSaveAsErrorKey('gridLayout.error.generic');
       }
     },
-    [captureCurrentState, gridId, proceso, refreshLayouts],
+    [applyActiveLayout, captureCurrentState, gridId, gridRef, proceso, refreshLayouts],
   );
 
   const handleDelete = useCallback(async () => {

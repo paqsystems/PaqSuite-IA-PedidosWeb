@@ -2,6 +2,7 @@ import { RolAtributosPage } from '@paqsuite/react-core';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AdminSecurityGate } from '../shared/AdminSecurityGate';
 import { useGenAdminSdkProps } from '../useGenAdminSdkProps';
+import { useRolAtributosTreeCheckboxFix } from './useRolAtributosTreeCheckboxFix';
 
 export function RoleAttributesPage() {
   const { rolId } = useParams();
@@ -9,6 +10,8 @@ export function RoleAttributesPage() {
   const sdk = useGenAdminSdkProps();
   const parsedRolId = Number(rolId);
   const validRolId = Number.isFinite(parsedRolId) && parsedRolId > 0 ? parsedRolId : 0;
+
+  useRolAtributosTreeCheckboxFix(validRolId > 0);
 
   return (
     <AdminSecurityGate>

@@ -3,6 +3,8 @@ node_modules/
 frontend/dist/
 frontend/test-results/
 frontend/.vite/
+frontend/.deps-root/
+frontend/.vendor-patch/
 
 # TypeScript incremental
 *.tsbuildinfo
