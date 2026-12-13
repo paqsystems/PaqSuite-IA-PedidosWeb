@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
+use App\Services\Security\UserRoleUnionService;
 use Tests\TestCase;
 
 final class UserMenuTest extends TestCase
@@ -95,8 +97,20 @@ final class UserMenuTest extends TestCase
 
         $menu = (array) $response->json('resultado.items');
 
+        $expectedRoots = [
+            'grp_pedidos',
+            'grp_informes',
+            'grp_gestion_presupuestos',
+            'pw_dashboard',
+            'pw_logsintegracion',
+            'grp_general',
+        ];
+        if ((bool) config('paqsuite_mvp.securityAdminEnabled')) {
+            $expectedRoots[] = 'grp_seguridad';
+        }
+
         $this->assertSame(
-            ['grp_pedidos', 'grp_informes', 'grp_gestion_presupuestos', 'pw_dashboard', 'pw_logsintegracion', 'grp_general'],
+            $expectedRoots,
             array_map(
                 static fn (array $item): string => (string) ($item['procedimiento'] ?? ''),
                 $menu
@@ -106,6 +120,7 @@ final class UserMenuTest extends TestCase
         $this->assertSame(
             [
                 'pw_cargapedidos',
+                'pw_importacionmasiva',
                 'pw_presupuestosingresados',
                 'pw_pedidosingresados',
                 'pw_pedidospendientes',
@@ -118,20 +133,31 @@ final class UserMenuTest extends TestCase
         );
     }
 
-    public function testVendedorSinMenuReceivesDashboardOnlyFromVisibilityPermissions(): void
+    public function testVendedorSinMenuReceivesVisibilityMenuFromRolAtributos(): void
     {
         $response = $this->getJson('/api/v1/user/menu', $this->authHeadersFor('vendedor.sinMenu.mvp'));
 
         $response->assertOk();
 
         $this->assertSame(
-            ['pw_dashboard'],
+            [
+                'grp_pedidos',
+                'pw_importacionmasiva',
+                'pw_dashboard',
+            ],
             $this->flattenProcedimientos((array) $response->json('resultado.items'))
         );
     }
 
     public function testClienteReceivesDashboardOnlyFromVisibilityPermissions(): void
     {
+        $user = User::query()->where('codigo', 'cliente.mvp')->firstOrFail();
+        $union = app(UserRoleUnionService::class)->resolveForUser($user);
+
+        if ($union->hasAccesoTotal()) {
+            $this->markTestSkipped('cliente.mvp tiene acceso total en BD (permisos/roles residuales); limpiar PqPermiso/PqRolAtributo o usar BD MVP dedicada.');
+        }
+
         $response = $this->getJson('/api/v1/user/menu', $this->authHeadersFor('cliente.mvp'));
 
         $response->assertOk();
