@@ -236,6 +236,21 @@ final class UserMenuTest extends TestCase
         );
         $this->assertNotNull($importacion);
         $this->assertSame('menu.pw_importacionmasiva.description', $importacion['descriptionKey'] ?? null);
+
+        $carga = $this->findMenuNodeByRoute(
+            (array) $response->json('resultado.items'),
+            '/pedidos/carga',
+        );
+        $this->assertNotNull($carga);
+        $this->assertSame('cart', $carga['iconName'] ?? null);
+
+        $parametros = $this->findMenuNodeByRoute(
+            (array) $response->json('resultado.items'),
+            '/general/parametros',
+        );
+        $this->assertNotNull($parametros);
+        $this->assertSame('menu.consultaParametros.description', $parametros['descriptionKey'] ?? null);
+        $this->assertSame('preferences', $parametros['iconName'] ?? null);
     }
 
     /**

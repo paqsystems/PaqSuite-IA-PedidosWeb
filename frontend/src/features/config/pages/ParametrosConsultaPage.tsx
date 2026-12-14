@@ -7,6 +7,7 @@ import { getActiveTenantSync } from '../../../shared/mobile/mobileRuntime';
 import { fetchParametrosConsulta, type ParametroConsultaRow } from '../api/parametrosConsultaApi';
 import { createPedidosWebParametrosReadOnlyApi } from '../api/pedidosWebParametrosReadOnlyApi';
 import { mapParametroConsultaRow } from '../utils/resolveParametroConsultaTexts';
+import { PedidosWebProcessPageHead } from '../../../shared/ui/process/PedidosWebProcessPageHead';
 import './parametrosConsultaReadOnly.css';
 
 const PROGRAMA = 'PedidosWeb';
@@ -93,7 +94,11 @@ export function ParametrosConsultaPage() {
   }
 
   return (
-    <div className="pqParametrosConsultaReadOnly" data-testid="page-parametros-consulta">
+    <div
+      className="pqParametrosConsultaReadOnly pqParametrosConsultaReadOnly--professionalHead"
+      data-testid="page-parametros-consulta"
+    >
+      <PedidosWebProcessPageHead menuRouteName="/general/parametros" />
       {listError ? (
         <div role="alert" data-testid="parametrosConsultaListError">
           {listError}

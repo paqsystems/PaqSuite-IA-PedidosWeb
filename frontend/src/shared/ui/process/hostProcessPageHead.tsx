@@ -101,13 +101,22 @@ const PROCESS_TYPE_ICON: Record<string, string> = {
   g: 'folder',
 };
 
+/** Alias menú (menuIconMaps GEN-07) — misma resolución que TreeView. */
+const MENU_ICON_ALIASES: Record<string, string> = {
+  design: 'palette',
+  shield: 'security',
+  list: 'orderedlist',
+  pkg: 'box',
+  clip: 'paste',
+};
+
 function resolveProcessPageIconName(
   iconName: string | null | undefined,
   processType: string | null | undefined,
 ): string {
   const explicit = (iconName ?? '').trim().toLowerCase();
   if (explicit) {
-    return explicit;
+    return MENU_ICON_ALIASES[explicit] ?? explicit;
   }
   const type = (processType ?? '').trim().toLowerCase();
   if (type && PROCESS_TYPE_ICON[type]) {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CellPreparedEvent } from 'devextreme/ui/data_grid';
 import { Column, Button as DataGridButton } from 'devextreme-react/data-grid';
@@ -58,6 +58,8 @@ export function ConsultaInformePivotPage<TRecord extends BaseRow>({
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshToken, setRefreshToken] = useState(0);
+  const rowsRef = useRef<TRecord[]>([]);
+  rowsRef.current = rows;
 
   const toolbarEnd = useMemo(
     () => (
@@ -77,7 +79,10 @@ export function ConsultaInformePivotPage<TRecord extends BaseRow>({
     let mounted = true;
 
     const load = async () => {
-      setIsLoading(true);
+      const showBlockingLoader = rowsRef.current.length === 0;
+      if (showBlockingLoader) {
+        setIsLoading(true);
+      }
       setLoadError(null);
 
       try {
@@ -96,7 +101,7 @@ export function ConsultaInformePivotPage<TRecord extends BaseRow>({
 
         setRows([]);
         setMeta(null);
-        setLoadError(t('grid.error.load'));
+        setLoadError('grid.error.load');
       } finally {
         if (mounted) {
           setIsLoading(false);
@@ -109,7 +114,7 @@ export function ConsultaInformePivotPage<TRecord extends BaseRow>({
     return () => {
       mounted = false;
     };
-  }, [externalRefreshToken, loadData, refreshToken, t]);
+  }, [externalRefreshToken, loadData, refreshToken]);
 
   const resolvedHeaderExtra =
     typeof headerExtra === 'function' ? headerExtra({ isLoading }) : headerExtra;
@@ -121,7 +126,7 @@ export function ConsultaInformePivotPage<TRecord extends BaseRow>({
       <ConsultaFechaProcesoMeta meta={meta} data-testid={`${testIdPrefix}FechaProceso`} />
       {loadError ? (
         <div role="alert" data-testid={`${testIdPrefix}Error`}>
-          {loadError}
+          {t(loadError)}
         </div>
       ) : null}
       <ConsultaGrillaPivotShellSdkAdapter
@@ -135,7 +140,7 @@ export function ConsultaInformePivotPage<TRecord extends BaseRow>({
             gridId={gridId}
             dataSource={rows}
             keyExpr="id"
-            loading={isLoading}
+            loading={isLoading && rows.length === 0}
             locale={i18n.language}
             t={(key) => t(key)}
             accessToken={accessToken}

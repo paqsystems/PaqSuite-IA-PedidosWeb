@@ -1,3 +1,8 @@
+/* Cabecera §4.3 del host reemplaza el header legacy de ParametrosGeneralesPage (GEN-10). */
+.pqParametrosConsultaReadOnly--professionalHead .pqParametrosPage > .pqProcessHeader {
+  display: none;
+}
+
 /* CC #33 — ocultar edición ABM GEN en consulta PedidosWeb (sin prop readOnly en SDK). */
 .pqParametrosConsultaReadOnly .dx-datagrid .dx-command-edit {
   display: none !important;

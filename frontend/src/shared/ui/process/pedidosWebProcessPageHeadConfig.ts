@@ -66,6 +66,36 @@ const FALLBACKS_BY_ROUTE: Record<string, PedidosWebProcessPageHeadFallbacks> = {
     defaultIconName: 'box',
     headTestId: 'consultaStockHead',
   },
+  '/integracion/logs': {
+    titleKey: 'menu.logsIntegracion',
+    subtitleKey: 'menu.logsIntegracion.description',
+    defaultIconName: 'event',
+    headTestId: 'logsIntegracionHead',
+  },
+  '/general/parametros': {
+    titleKey: 'menu.consultaParametros',
+    subtitleKey: 'menu.consultaParametros.description',
+    defaultIconName: 'preferences',
+    headTestId: 'consultaParametrosHead',
+  },
+  '/general/diseniador-reportes': {
+    titleKey: 'menu.diseniadorReportes',
+    subtitleKey: 'menu.diseniadorReportes.description',
+    defaultIconName: 'palette',
+    headTestId: 'diseniadorReportesHead',
+  },
+  '/excel-import/historial': {
+    titleKey: 'menu.historialImportExcel',
+    subtitleKey: 'menu.historialImportExcel.description',
+    defaultIconName: 'export',
+    headTestId: 'historialImportExcelHead',
+  },
+  '/general/tareas-programadas': {
+    titleKey: 'menu.tareasProgramadas',
+    subtitleKey: 'menu.tareasProgramadas.description',
+    defaultIconName: 'clock',
+    headTestId: 'tareasProgramadasHead',
+  },
 };
 
 export function resolvePedidosWebProcessPageHeadFallbacks(

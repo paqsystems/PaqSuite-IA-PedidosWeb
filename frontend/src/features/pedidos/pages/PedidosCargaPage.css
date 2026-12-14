@@ -178,8 +178,8 @@
 }
 
 .comprobanteLeyendasPie {
-  background: var(--dx-color-main-bg, #fff);
-  border: 1px solid var(--dx-color-border, #e0e0e0);
+  background: var(--pq-process-surface, var(--ps-surface, var(--dx-color-main-bg, #fff)));
+  border: 1px solid var(--pq-process-border, var(--ps-border, var(--dx-color-border, #e0e0e0)));
   border-radius: 8px;
   padding: 1rem;
   box-sizing: border-box;
@@ -253,8 +253,8 @@
 }
 
 .pedidosCargaPage__panel {
-  background: var(--dx-color-main-bg, #fff);
-  border: 1px solid var(--dx-color-border, #e0e0e0);
+  background: var(--pq-process-surface, var(--ps-surface, var(--dx-color-main-bg, #fff)));
+  border: 1px solid var(--pq-process-border, var(--ps-border, var(--dx-color-border, #e0e0e0)));
   border-radius: 8px;
   padding: 1rem;
 }

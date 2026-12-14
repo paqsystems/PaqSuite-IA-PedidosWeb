@@ -50,6 +50,8 @@ export function ConsultaGridPage<TRecord extends BaseRow>({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [internalRefreshToken, setInternalRefreshToken] = useState(0);
   const effectiveRefreshToken = refreshToken + internalRefreshToken;
+  const rowsRef = useRef<TRecord[]>([]);
+  rowsRef.current = rows;
 
   const toolbarEnd = useMemo(
     () => (
@@ -71,7 +73,10 @@ export function ConsultaGridPage<TRecord extends BaseRow>({
     let mounted = true;
 
     const load = async () => {
-      setIsLoading(true);
+      const showBlockingLoader = rowsRef.current.length === 0;
+      if (showBlockingLoader) {
+        setIsLoading(true);
+      }
       setLoadError(null);
       try {
         const result = await loadData();
@@ -101,7 +106,7 @@ export function ConsultaGridPage<TRecord extends BaseRow>({
     return () => {
       mounted = false;
     };
-  }, [effectiveRefreshToken, i18n.language, loadData, t]);
+  }, [effectiveRefreshToken, loadData, t]);
 
   return (
     <section data-testid={pageTestId}>

@@ -122,7 +122,9 @@ function DataGridDxInner<TRecord extends Record<string, unknown> = Record<string
   const { t } = useTranslation();
   const dxTexts = useDataGridDevExtremeTexts();
   const dataGridRef = useRef<DataGridRef>(null);
-  const viewState = useDataGridDxState({ isLoading, loadError });
+  const hasRowData = Array.isArray(dataSource) ? dataSource.length > 0 : true;
+  const blockUiLoading = isLoading && !hasRowData;
+  const viewState = useDataGridDxState({ isLoading: blockUiLoading, loadError });
   const [visibleRowCount, setVisibleRowCount] = useState(0);
   const exportActive = exportEnabled !== false;
   const showToolbar = Boolean(toolbarStart || toolbarEnd || exportActive);
@@ -390,7 +392,7 @@ function DataGridDxInner<TRecord extends Record<string, unknown> = Record<string
             </Toolbar>
           </>
         ) : null}
-        <LoadPanel enabled={viewState === 'loading'} />
+        <LoadPanel enabled={blockUiLoading} />
         <FilterRow visible={true} operationDescriptions={dxTexts.filterOperationDescriptions} />
         <Sorting mode={sortingMode} />
         <Paging defaultPageSize={defaultPageSize} />

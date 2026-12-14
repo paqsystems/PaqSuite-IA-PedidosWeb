@@ -2,13 +2,14 @@ import { EmpresasAdminPage as EmpresasAdminPageSdk, type EmpresaListItem } from 
 import { applyPedidosWebAppearance } from '../../theme/applyPedidosWebAppearance';
 import { useCallback } from 'react';
 import { updateStoredSessionContext } from '../../auth/authStorage';
-import { useRequiredSessionContext } from '../../auth/AuthProvider';
+import { useAuth, useRequiredSessionContext } from '../../auth/AuthProvider';
 import { AdminSecurityGate } from './shared/AdminSecurityGate';
 import { useGenAdminSdkProps } from './useGenAdminSdkProps';
 
 export function EmpresasAdminPage() {
   const sdk = useGenAdminSdkProps();
   const session = useRequiredSessionContext();
+  const { setSessionContext } = useAuth();
 
   const previewTheme = useCallback((themeKey: string) => {
     void applyPedidosWebAppearance(themeKey);
@@ -19,14 +20,14 @@ export function EmpresasAdminPage() {
   }, []);
 
   const handleEmpresaSaved = useCallback(
-    (item: EmpresaListItem) => {
-      updateStoredSessionContext({
-        ...session,
-        theme: item.theme ?? session.theme,
-      });
-      void applyPedidosWebAppearance(item.theme ?? session.theme);
+    async (item: EmpresaListItem) => {
+      const nextTheme = (item.theme?.trim() || session.theme).trim();
+      const nextSession = { ...session, theme: nextTheme };
+      updateStoredSessionContext(nextSession);
+      setSessionContext(nextSession);
+      await applyPedidosWebAppearance(nextTheme);
     },
-    [session],
+    [session, setSessionContext],
   );
 
   return (

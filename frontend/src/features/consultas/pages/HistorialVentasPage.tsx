@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Popup from 'devextreme-react/popup';
 import DateBox from 'devextreme-react/date-box';
@@ -178,6 +178,8 @@ function HistorialVentasWebView() {
   const [draftFechaHasta, setDraftFechaHasta] = useState<string | null>(null);
   const [appliedFechaDesde, setAppliedFechaDesde] = useState<string | null>(null);
   const [appliedFechaHasta, setAppliedFechaHasta] = useState<string | null>(null);
+  const rowsRef = useRef<HistorialVentasRow[]>([]);
+  rowsRef.current = rows;
 
   const toolbarLeading = useMemo(
     () => (
@@ -195,7 +197,10 @@ function HistorialVentasWebView() {
     let mounted = true;
 
     const load = async () => {
-      setIsLoading(true);
+      const showBlockingLoader = rowsRef.current.length === 0;
+      if (showBlockingLoader) {
+        setIsLoading(true);
+      }
       setLoadError(null);
       try {
         const result = await fetchHistorialVentas({
@@ -210,7 +215,7 @@ function HistorialVentasWebView() {
         if (mounted) {
           setRows([]);
           setMeta(null);
-          setLoadError(t('grid.error.load'));
+          setLoadError('grid.error.load');
         }
       } finally {
         if (mounted) {
@@ -224,7 +229,7 @@ function HistorialVentasWebView() {
     return () => {
       mounted = false;
     };
-  }, [appliedFechaDesde, appliedFechaHasta, refreshToken, t]);
+  }, [appliedFechaDesde, appliedFechaHasta, refreshToken]);
 
   const handleHistorialSearch = useCallback(() => {
     if (
@@ -268,7 +273,11 @@ function HistorialVentasWebView() {
           {t('consultas.historialRegistrosCargados', { count: rows.length })}
         </p>
       ) : null}
-      {loadError ? <div role="alert">{loadError}</div> : null}
+      {loadError ? (
+        <div role="alert">
+          {t(loadError)}
+        </div>
+      ) : null}
       <ConsultaGrillaPivotShellSdkAdapter
         consultaId={pivotConsultaId}
         proceso={proceso}
@@ -279,7 +288,7 @@ function HistorialVentasWebView() {
             gridId={gridId}
             dataSource={rows}
             keyExpr="id"
-            loading={isLoading}
+            loading={isLoading && rows.length === 0}
             locale={i18n.language}
             t={(key) => t(key)}
             accessToken={accessToken}

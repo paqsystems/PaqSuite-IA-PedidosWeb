@@ -18,6 +18,7 @@ final class SessionContextBuilder
         private readonly CommercialProfileResolver $commercialProfileResolver,
         private readonly InactivityTimeoutResolver $inactivityTimeoutResolver,
         private readonly UserRoleUnionService $userRoleUnionService,
+        private readonly EmpresaShellThemeResolver $empresaShellThemeResolver,
     ) {}
 
     public function build(User $user, ?string $token = null): array
@@ -67,7 +68,7 @@ final class SessionContextBuilder
             'codVendedor' => $codVendedor,
             'installationName' => $installation?->nombre ?? '',
             'locale' => LocaleNormalizer::normalize($user->locale),
-            'theme' => ThemeNormalizer::normalize($user->theme),
+            'theme' => $this->resolveSessionTheme($user),
             'firstLogin' => (bool) $user->first_login,
             'inactivityTimeoutMinutes' => $this->inactivityTimeoutResolver->resolveMinutes(),
             'security' => [
@@ -89,5 +90,21 @@ final class SessionContextBuilder
         $installation = $request?->attributes->get(ResolveInstalacionMiddleware::REQUEST_ATTRIBUTE);
 
         return $installation instanceof InstalacionRecord ? $installation : null;
+    }
+
+    private function resolveSessionTheme(User $user): string
+    {
+        $fromEmpresa = $this->empresaShellThemeResolver->resolveUiThemeKey();
+        if (is_string($fromEmpresa) && $fromEmpresa !== '') {
+            if (str_starts_with($fromEmpresa, 'paqsuite.')) {
+                return $fromEmpresa;
+            }
+            $catalog = ThemeNormalizer::toCatalogCode($fromEmpresa);
+            if ($catalog !== null) {
+                return $catalog;
+            }
+        }
+
+        return ThemeNormalizer::normalize($user->theme);
     }
 }

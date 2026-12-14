@@ -3,6 +3,21 @@
   margin: 0 0 var(--ps-gap, 14px);
 }
 
+.pwConsultaShellPlaceholder {
+  min-height: 220px;
+  border-radius: var(--ps-radius, 10px);
+  border: 1px solid var(--pq-process-border, var(--ps-border, #e0e0e0));
+  background: var(--pq-process-surface, var(--ps-surface, #fff));
+}
+
+.pwConsultaPivotMetadataNotice {
+  margin: 0 0 var(--ps-gap, 14px);
+  opacity: 0.9;
+  font-family: var(--ps-font-body);
+  font-size: var(--ps-font);
+  color: var(--ps-muted);
+}
+
 .deudaSaldo--favor {
   color: #1b7f3a;
   font-weight: 600;

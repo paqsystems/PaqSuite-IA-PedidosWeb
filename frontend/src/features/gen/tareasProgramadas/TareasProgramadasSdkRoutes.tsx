@@ -11,6 +11,7 @@ import { useGenTasksSdkProps } from './useGenTasksSdkProps';
 import { resolveTasksBackupBackend } from './resolveTasksBackupBackend';
 import { useTaskDefinitionEmpresaOptions } from './useTaskDefinitionEmpresaOptions';
 import { useTaskProcessSimulationMap } from './useTaskProcessSimulationMap';
+import { PedidosWebProcessPageHead } from '../../../shared/ui/process/PedidosWebProcessPageHead';
 import './tareasProgramadasShell.css';
 
 const BASE = '/general/tareas-programadas';
@@ -30,7 +31,7 @@ export function TareasProgramadasLayout() {
 
   return (
     <div className="pwTareasProgramadas" data-testid="page-tareas-programadas">
-      <h1 className="pwTareasProgramadas__title">{t('menu.tareasProgramadas')}</h1>
+      <PedidosWebProcessPageHead menuRouteName="/general/tareas-programadas" />
       <nav className="pwTareasProgramadas__nav" aria-label={t('menu.tareasProgramadas')}>
         <NavLink
           to={`${BASE}/procesos`}
