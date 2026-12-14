@@ -1,9 +1,6 @@
-.pwConsultaFechaProceso {
-  margin: 0 0 var(--ps-pad, 12px);
-  color: var(--ps-muted, var(--pq-shell-muted, #666));
-  font-family: var(--ps-font-body);
-  font-size: var(--ps-font);
-  line-height: 1.45;
+/* Espaciado bajo cabecera / tarjeta filtros; tipografía en SDK `.ps-filter-meta`. */
+.pwConsultaFechaProcesoMeta {
+  margin: 0 0 var(--ps-gap, 14px);
 }
 
 .deudaSaldo--favor {
@@ -54,9 +51,3 @@
   font-weight: 600;
 }
 
-.historialVentasFiltros {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 240px));
-  gap: 0.75rem 1rem;
-  margin: 0.75rem 0 1rem;
-}

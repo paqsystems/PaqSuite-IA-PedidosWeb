@@ -5,10 +5,13 @@ import DateBox from 'devextreme-react/date-box';
 import { Button as DataGridButton, Column } from 'devextreme-react/data-grid';
 import { processClassNames, ProcessDataGrid } from '@paqsuite/react-core';
 import { PedidosWebProcessPageHead } from '../../../shared/ui/process/PedidosWebProcessPageHead';
+import { ProcessFilterField } from '../../../shared/ui/process/ProcessFilterField';
+import { ProcessFilterSearchButton } from '../../../shared/ui/process/ProcessFilterSearchButton';
+import { ProcessFiltersCard } from '../../../shared/ui/process/ProcessFiltersCard';
 import { isNativeApp } from '../../../shared/platform/isNativeApp';
 import { ConsultaKardexMobileView } from '../../../shared/consultas/ConsultaKardexMobileView';
 import { ConsultaGrillaPivotShellSdkAdapter } from '../../../shared/pivot/components/ConsultaGrillaPivotShellSdkAdapter';
-import { formatConsultaFechaProceso } from '../utils/formatConsultaFechaProceso';
+import { ConsultaFechaProcesoMeta } from '../components/ConsultaFechaProcesoMeta';
 import { parseLocalCalendarDate } from '../utils/consultaFechaCalendario';
 import { formatHistorialFechaParam } from '../utils/formatHistorialFechaParam';
 import {
@@ -101,52 +104,63 @@ function HistorialVentasMobileView() {
   );
 }
 
-type HistorialVentasFiltrosFechaProps = {
-  fechaDesde: string | null;
-  fechaHasta: string | null;
-  onFechaDesdeChange: (value: string | null) => void;
-  onFechaHastaChange: (value: string | null) => void;
-};
-
 function resolveDateBoxCalendarValue(value: unknown): string | null {
   return formatHistorialFechaParam(value as Date | string | number | null | undefined) ?? null;
 }
 
+type HistorialVentasFiltrosFechaProps = {
+  fechaDesde: string | null;
+  fechaHasta: string | null;
+  isLoading: boolean;
+  onFechaDesdeChange: (value: string | null) => void;
+  onFechaHastaChange: (value: string | null) => void;
+  onSearch: () => void;
+};
+
 function HistorialVentasFiltrosFecha({
   fechaDesde,
   fechaHasta,
+  isLoading,
   onFechaDesdeChange,
   onFechaHastaChange,
+  onSearch,
 }: HistorialVentasFiltrosFechaProps) {
   const { t } = useTranslation();
 
   return (
-    <div className="historialVentasFiltros" data-testid="historial-ventas-filtros">
-      <DateBox
-        label={t('consultas.historial.fechaDesde')}
-        labelMode="outside"
-        type="date"
-        displayFormat="dd/MM/yyyy"
-        dateSerializationFormat="yyyy-MM-dd"
-        useMaskBehavior={true}
-        showClearButton={true}
-        value={fechaDesde}
-        onValueChanged={(event) => onFechaDesdeChange(resolveDateBoxCalendarValue(event.value))}
-        inputAttr={{ 'data-testid': 'historial-fecha-desde' }}
+    <ProcessFiltersCard data-testid="historial-ventas-filtros">
+      <ProcessFilterField label={t('consultas.historial.fechaDesde')}>
+        <DateBox
+          type="date"
+          stylingMode="outlined"
+          displayFormat="dd/MM/yyyy"
+          dateSerializationFormat="yyyy-MM-dd"
+          useMaskBehavior={true}
+          showClearButton={true}
+          value={fechaDesde}
+          onValueChanged={(event) => onFechaDesdeChange(resolveDateBoxCalendarValue(event.value))}
+          inputAttr={{ 'data-testid': 'historial-fecha-desde' }}
+        />
+      </ProcessFilterField>
+      <ProcessFilterField label={t('consultas.historial.fechaHasta')}>
+        <DateBox
+          type="date"
+          stylingMode="outlined"
+          displayFormat="dd/MM/yyyy"
+          dateSerializationFormat="yyyy-MM-dd"
+          useMaskBehavior={true}
+          showClearButton={true}
+          value={fechaHasta}
+          onValueChanged={(event) => onFechaHastaChange(resolveDateBoxCalendarValue(event.value))}
+          inputAttr={{ 'data-testid': 'historial-fecha-hasta' }}
+        />
+      </ProcessFilterField>
+      <ProcessFilterSearchButton
+        data-testid="historial-ventas-search"
+        disabled={isLoading}
+        onClick={onSearch}
       />
-      <DateBox
-        label={t('consultas.historial.fechaHasta')}
-        labelMode="outside"
-        type="date"
-        displayFormat="dd/MM/yyyy"
-        dateSerializationFormat="yyyy-MM-dd"
-        useMaskBehavior={true}
-        showClearButton={true}
-        value={fechaHasta}
-        onValueChanged={(event) => onFechaHastaChange(resolveDateBoxCalendarValue(event.value))}
-        inputAttr={{ 'data-testid': 'historial-fecha-hasta' }}
-      />
-    </div>
+    </ProcessFiltersCard>
   );
 }
 
@@ -160,18 +174,10 @@ function HistorialVentasWebView() {
   const [detalleVisible, setDetalleVisible] = useState(false);
   const [detalleRows, setDetalleRows] = useState<HistorialVentasRow[]>([]);
   const [refreshToken, setRefreshToken] = useState(0);
-  const [fechaDesde, setFechaDesde] = useState<string | null>(null);
-  const [fechaHasta, setFechaHasta] = useState<string | null>(null);
-
-  const fechaProcesoLabel = useMemo(() => {
-    const rawValue = meta?.fecha_proceso;
-
-    if (!rawValue) {
-      return t('consultas.fechaProcesoSinDato');
-    }
-
-    return formatConsultaFechaProceso(rawValue, i18n.language);
-  }, [i18n.language, meta?.fecha_proceso, t]);
+  const [draftFechaDesde, setDraftFechaDesde] = useState<string | null>(null);
+  const [draftFechaHasta, setDraftFechaHasta] = useState<string | null>(null);
+  const [appliedFechaDesde, setAppliedFechaDesde] = useState<string | null>(null);
+  const [appliedFechaHasta, setAppliedFechaHasta] = useState<string | null>(null);
 
   const toolbarLeading = useMemo(
     () => (
@@ -193,8 +199,8 @@ function HistorialVentasWebView() {
       setLoadError(null);
       try {
         const result = await fetchHistorialVentas({
-          fechaDesde: formatHistorialFechaParam(fechaDesde),
-          fechaHasta: formatHistorialFechaParam(fechaHasta),
+          fechaDesde: formatHistorialFechaParam(appliedFechaDesde),
+          fechaHasta: formatHistorialFechaParam(appliedFechaHasta),
         });
         if (mounted) {
           setRows(result.items);
@@ -218,7 +224,24 @@ function HistorialVentasWebView() {
     return () => {
       mounted = false;
     };
-  }, [fechaDesde, fechaHasta, refreshToken, t]);
+  }, [appliedFechaDesde, appliedFechaHasta, refreshToken, t]);
+
+  const handleHistorialSearch = useCallback(() => {
+    if (
+      draftFechaDesde === appliedFechaDesde &&
+      draftFechaHasta === appliedFechaHasta
+    ) {
+      setRefreshToken((value) => value + 1);
+      return;
+    }
+    setAppliedFechaDesde(draftFechaDesde);
+    setAppliedFechaHasta(draftFechaHasta);
+  }, [
+    appliedFechaDesde,
+    appliedFechaHasta,
+    draftFechaDesde,
+    draftFechaHasta,
+  ]);
 
   const handleOpenDetalle = useCallback((row: HistorialVentasRow) => {
     setDetalleRows(toHistorialDetalleRows(row));
@@ -229,15 +252,15 @@ function HistorialVentasWebView() {
     <section className={processClassNames.page} data-testid="page-consulta-historial">
       <PedidosWebProcessPageHead menuRouteName="/consultas/historial" />
       <HistorialVentasFiltrosFecha
-        fechaDesde={fechaDesde}
-        fechaHasta={fechaHasta}
-        onFechaDesdeChange={setFechaDesde}
-        onFechaHastaChange={setFechaHasta}
+        fechaDesde={draftFechaDesde}
+        fechaHasta={draftFechaHasta}
+        isLoading={isLoading}
+        onFechaDesdeChange={setDraftFechaDesde}
+        onFechaHastaChange={setDraftFechaHasta}
+        onSearch={handleHistorialSearch}
       />
-      <p className="pwConsultaFechaProceso" data-testid="historialFechaProceso">
-        {t('consultas.fechaProceso', { value: fechaProcesoLabel })}
-      </p>
-      {!fechaDesde && !fechaHasta && meta?.dias_ventas_detalladas ? (
+      <ConsultaFechaProcesoMeta meta={meta} data-testid="historialFechaProceso" />
+      {!appliedFechaDesde && !appliedFechaHasta && meta?.dias_ventas_detalladas ? (
         <p>{t('consultas.historialPeriodo', { dias: meta.dias_ventas_detalladas })}</p>
       ) : null}
       {!isLoading && !loadError ? (

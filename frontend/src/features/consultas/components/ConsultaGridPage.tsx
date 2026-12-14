@@ -5,8 +5,9 @@ import { useGridLayouts } from '../../gridLayouts/hooks/useGridLayouts';
 import { DataGridDx, type DataGridDxHandle, type DataGridRowAction } from '../../../shared/ui/grids';
 import type { ConsultaMeta } from '../api/consultaApi';
 import { GridRefreshButton } from './GridRefreshButton';
-import { formatConsultaFechaProceso } from '../utils/formatConsultaFechaProceso';
+import { ConsultaFechaProcesoMeta } from './ConsultaFechaProcesoMeta';
 import { ConsultaEmitReportToolbarItem } from '../../emissions/ConsultaEmitReportToolbarItem';
+import '../consultasShared.css';
 
 type BaseRow = Record<string, unknown> & {
   id: string;
@@ -49,16 +50,6 @@ export function ConsultaGridPage<TRecord extends BaseRow>({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [internalRefreshToken, setInternalRefreshToken] = useState(0);
   const effectiveRefreshToken = refreshToken + internalRefreshToken;
-
-  const fechaProcesoLabel = useMemo(() => {
-    const rawValue = meta?.fecha_proceso;
-
-    if (!rawValue) {
-      return t('consultas.fechaProcesoSinDato');
-    }
-
-    return formatConsultaFechaProceso(rawValue, i18n.language);
-  }, [i18n.language, meta?.fecha_proceso, t]);
 
   const toolbarEnd = useMemo(
     () => (
@@ -115,7 +106,7 @@ export function ConsultaGridPage<TRecord extends BaseRow>({
   return (
     <section data-testid={pageTestId}>
       <h2>{t(pageTitleKey)}</h2>
-      <p>{t('consultas.fechaProceso', { value: fechaProcesoLabel })}</p>
+      <ConsultaFechaProcesoMeta meta={meta} data-testid={`${gridId}FechaProceso`} />
       <DataGridDx<TRecord>
         ref={gridRef}
         proceso={proceso}

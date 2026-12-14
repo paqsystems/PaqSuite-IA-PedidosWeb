@@ -8,7 +8,7 @@ import { PedidosWebProcessPageHead } from '../../../shared/ui/process/PedidosWeb
 import { processClassNames, ProcessDataGrid } from '@paqsuite/react-core';
 import { useProcessGridSdkProps } from '../../../shared/grid/useProcessGridSdkProps';
 import type { ConsultaMeta } from '../api/consultaApi';
-import { formatConsultaFechaProceso } from '../utils/formatConsultaFechaProceso';
+import { ConsultaFechaProcesoMeta } from './ConsultaFechaProcesoMeta';
 import { ConsultaEmitReportToolbarItem } from '../../emissions/ConsultaEmitReportToolbarItem';
 import '../consultasShared.css';
 
@@ -28,7 +28,7 @@ type ConsultaInformePivotPageProps<TRecord extends BaseRow> = {
   loadData: () => Promise<{ items: TRecord[]; meta: ConsultaMeta | null }>;
   columns: React.ReactNode;
   rowActions?: DataGridRowAction<TRecord>[];
-  headerExtra?: React.ReactNode;
+  headerExtra?: React.ReactNode | ((state: { isLoading: boolean }) => React.ReactNode);
   enableDrillDown?: boolean;
   onCellPrepared?: (event: CellPreparedEvent) => void;
   emissionProcessCode?: string;
@@ -58,16 +58,6 @@ export function ConsultaInformePivotPage<TRecord extends BaseRow>({
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshToken, setRefreshToken] = useState(0);
-
-  const fechaProcesoLabel = useMemo(() => {
-    const rawValue = meta?.fecha_proceso;
-
-    if (!rawValue) {
-      return t('consultas.fechaProcesoSinDato');
-    }
-
-    return formatConsultaFechaProceso(rawValue, i18n.language);
-  }, [i18n.language, meta?.fecha_proceso, t]);
 
   const toolbarEnd = useMemo(
     () => (
@@ -121,13 +111,14 @@ export function ConsultaInformePivotPage<TRecord extends BaseRow>({
     };
   }, [externalRefreshToken, loadData, refreshToken, t]);
 
+  const resolvedHeaderExtra =
+    typeof headerExtra === 'function' ? headerExtra({ isLoading }) : headerExtra;
+
   return (
     <section className={processClassNames.page} data-testid={pageTestId}>
       <PedidosWebProcessPageHead menuRouteName={menuRouteName} />
-      <p className="pwConsultaFechaProceso" data-testid={`${testIdPrefix}FechaProceso`}>
-        {t('consultas.fechaProceso', { value: fechaProcesoLabel })}
-      </p>
-      {headerExtra}
+      {resolvedHeaderExtra}
+      <ConsultaFechaProcesoMeta meta={meta} data-testid={`${testIdPrefix}FechaProceso`} />
       {loadError ? (
         <div role="alert" data-testid={`${testIdPrefix}Error`}>
           {loadError}

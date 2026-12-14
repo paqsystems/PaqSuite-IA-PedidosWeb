@@ -1,8 +1,9 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Column } from 'devextreme-react/data-grid';
 import { isNativeApp } from '../../../shared/platform/isNativeApp';
 import { ConsultaInformePivotPage } from '../components/ConsultaInformePivotPage';
+import { StockConsultaFilters } from '../components/StockConsultaFilters';
 import { StockMobileView } from '../components/StockMobileView';
 import { fetchStock, type StockConsultaRow } from '../api/consultaApi';
 
@@ -12,7 +13,20 @@ const pivotConsultaId = 'CONSULTA_STOCK';
 
 export function StockPage() {
   const { t } = useTranslation();
-  const loadData = useCallback(() => fetchStock(), []);
+  const [draftQ, setDraftQ] = useState('');
+  const [appliedQ, setAppliedQ] = useState<string | null>(null);
+  const [searchToken, setSearchToken] = useState(0);
+
+  const loadData = useCallback(() => fetchStock({ q: appliedQ }), [appliedQ]);
+
+  const handleSearch = useCallback(() => {
+    const next = draftQ.trim() || null;
+    if (next === appliedQ) {
+      setSearchToken((value) => value + 1);
+      return;
+    }
+    setAppliedQ(next);
+  }, [appliedQ, draftQ]);
 
   if (isNativeApp()) {
     return <StockMobileView />;
@@ -28,6 +42,15 @@ export function StockPage() {
       pivotConsultaId={pivotConsultaId}
       testIdPrefix="consultaStock"
       loadData={loadData}
+      refreshToken={searchToken}
+      headerExtra={({ isLoading }) => (
+        <StockConsultaFilters
+          value={draftQ}
+          isLoading={isLoading}
+          onValueChange={setDraftQ}
+          onSearch={handleSearch}
+        />
+      )}
       emissionProcessCode="pw_consultastock"
       columns={
         <>
