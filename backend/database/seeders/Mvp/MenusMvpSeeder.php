@@ -41,6 +41,7 @@ final class MenusMvpSeeder extends Seeder
                 'idparent' => 0,
             ];
             $this->applyMenuLabelKeyColumns($attributes, $labelKey);
+            $this->applyMenuIconNameColumn($attributes, $menuItem);
 
             PqMenu::query()->create($attributes);
 
@@ -95,6 +96,7 @@ final class MenusMvpSeeder extends Seeder
                 $menu->tipo_proceso = $this->normalizeTipoProceso((string) ($menuItem['tipoProceso'] ?? 'P'));
                 $menu->expanded = false;
                 $menu->idparent = $parentId;
+                $this->applyMenuIconNameOnModel($menu, $menuItem);
 
                 if ($menu->isDirty()) {
                     $menu->save();
@@ -127,6 +129,33 @@ final class MenusMvpSeeder extends Seeder
         if (Schema::hasColumn('pq_menus', 'labelKey')) {
             $menu->labelKey = $labelKey;
         }
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @param  array<string, mixed>  $menuItem
+     */
+    private function applyMenuIconNameColumn(array &$attributes, array $menuItem): void
+    {
+        if (! Schema::hasColumn('pq_menus', 'icon_name')) {
+            return;
+        }
+
+        $icon = trim((string) ($menuItem['iconName'] ?? ''));
+        $attributes['icon_name'] = $icon !== '' ? $icon : null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $menuItem
+     */
+    private function applyMenuIconNameOnModel(PqMenu $menu, array $menuItem): void
+    {
+        if (! Schema::hasColumn('pq_menus', 'icon_name')) {
+            return;
+        }
+
+        $icon = trim((string) ($menuItem['iconName'] ?? ''));
+        $menu->icon_name = $icon !== '' ? $icon : null;
     }
 
     private function normalizeTipoProceso(string $tipoProceso): string
