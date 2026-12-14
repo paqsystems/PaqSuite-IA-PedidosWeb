@@ -22,6 +22,121 @@ const appearanceCases: AppearanceCase[] = [
   {
     sessionTheme: 'material.orange.light',
     expectedPsTheme: 'naranja',
+    expectedPsDensity: 'estandar',
+  },
+  {
+    sessionTheme: 'generic.light.compact',
+    expectedPsTheme: 'azul',
+    expectedPsDensity: 'compacto',
+  },
+  {
+    sessionTheme: 'material.blue.light',
+    expectedPsTheme: 'azul',
+    expectedPsDensity: 'amplio',
+  },
+  {
+    sessionTheme: 'paqsuite.orange.generic',
+    expectedPsTheme: 'naranja',
+    expectedPsDensity: 'estandar',
+  },
+  {
+    sessionTheme: 'generic.softblue',
+    expectedPsTheme: 'celeste',
+    expectedPsDensity: 'estandar',
+  },
+  {
+    sessionTheme: 'generic.greenmist',
+    expectedPsTheme: 'verde',
+    expectedPsDensity: 'estandar',
+  },
+  {
+    sessionTheme: 'generic.carmine',
+    expectedPsTheme: 'carmin',
+    expectedPsDensity: 'estandar',
+  },
+  {
+    sessionTheme: 'generic.dark',
+    expectedPsTheme: 'oscuro',
+    expectedPsDensity: 'estandar',
+  },
+  {
+    sessionTheme: 'generic.darkmoon',
+    expectedPsTheme: 'luna',
+    expectedPsDensity: 'estandar',
+  },
+  {
+    sessionTheme: 'generic.darkviolet',
+    expectedPsTheme: 'violeta',
+    expectedPsDensity: 'estandar',
+  },
+  {
+    sessionTheme: 'paqsuite.orange.compact',
+    expectedPsTheme: 'naranja',
+    expectedPsDensity: 'compacto',
+  },
+  {
+    sessionTheme: 'paqsuite.orange.material',
+    expectedPsTheme: 'naranja',
+    expectedPsDensity: 'amplio',
+  },
+  {
+    sessionTheme: 'paqsuite.rose.compact',
+    expectedPsTheme: 'celeste',
+    expectedPsDensity: 'compacto',
+  },
+  {
+    sessionTheme: 'paqsuite.rose.material',
+    expectedPsTheme: 'celeste',
+    expectedPsDensity: 'amplio',
+  },
+  {
+    sessionTheme: 'paqsuite.greenmist.compact',
+    expectedPsTheme: 'verde',
+    expectedPsDensity: 'compacto',
+  },
+  {
+    sessionTheme: 'paqsuite.greenmist.material',
+    expectedPsTheme: 'verde',
+    expectedPsDensity: 'amplio',
+  },
+  {
+    sessionTheme: 'paqsuite.burgundy.compact',
+    expectedPsTheme: 'carmin',
+    expectedPsDensity: 'compacto',
+  },
+  {
+    sessionTheme: 'paqsuite.burgundy.material',
+    expectedPsTheme: 'carmin',
+    expectedPsDensity: 'amplio',
+  },
+  {
+    sessionTheme: 'paqsuite.dark.compact',
+    expectedPsTheme: 'oscuro',
+    expectedPsDensity: 'compacto',
+  },
+  {
+    sessionTheme: 'paqsuite.dark.material',
+    expectedPsTheme: 'oscuro',
+    expectedPsDensity: 'amplio',
+  },
+  {
+    sessionTheme: 'paqsuite.blue.compact',
+    expectedPsTheme: 'luna',
+    expectedPsDensity: 'compacto',
+  },
+  {
+    sessionTheme: 'paqsuite.blue.material',
+    expectedPsTheme: 'luna',
+    expectedPsDensity: 'amplio',
+  },
+  {
+    sessionTheme: 'paqsuite.violet.compact',
+    expectedPsTheme: 'violeta',
+    expectedPsDensity: 'compacto',
+  },
+  {
+    sessionTheme: 'paqsuite.violet.material',
+    expectedPsTheme: 'violeta',
     expectedPsDensity: 'amplio',
   },
 ];

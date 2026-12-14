@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeThemeKey } from './normalizeThemeKey';
+import { normalizeThemeKey, resolveSessionThemeKey } from './normalizeThemeKey';
 
 describe('normalizeThemeKey', () => {
   it('normaliza alias legacy light', () => {
@@ -16,5 +16,10 @@ describe('normalizeThemeKey', () => {
 
   it('aplica fallback para tema invalido', () => {
     expect(normalizeThemeKey('xx')).toBe('generic.light');
+  });
+
+  it('resolveSessionThemeKey conserva paqsuite.*', () => {
+    expect(resolveSessionThemeKey('paqsuite.orange.compact')).toBe('paqsuite.orange.compact');
+    expect(resolveSessionThemeKey('paqsuite.violet.material')).toBe('paqsuite.violet.material');
   });
 });
