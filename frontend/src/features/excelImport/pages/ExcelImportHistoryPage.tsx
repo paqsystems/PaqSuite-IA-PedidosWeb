@@ -140,7 +140,9 @@ export function ExcelImportHistoryPage() {
 
   return (
     <main className="excelImportPage">
-      <PedidosWebProcessPageHead menuRouteName="/excel-import/historial" />
+      <header className="excelImportPage__header">
+        <h1>{t('excelImport.historyTitle')}</h1>
+      </header>
 
       <DataGridDx
         proceso={proceso}

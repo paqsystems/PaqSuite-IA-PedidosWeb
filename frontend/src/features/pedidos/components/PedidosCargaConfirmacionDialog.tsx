@@ -1,6 +1,7 @@
+import { DialogActionButton } from '@paqsuite/react-core';
 import { useTranslation } from 'react-i18next';
-import Button from 'devextreme-react/button';
 import Popup from 'devextreme-react/popup';
+import { pedidosCargaProcessDialogWrapperClass } from './pedidosCargaProcessDialog';
 
 type PedidosCargaConfirmacionDialogProps = {
   visible: boolean;
@@ -24,19 +25,18 @@ export function PedidosCargaConfirmacionDialog({
       width={460}
       height="auto"
       title={t('pedidos.carga.confirmacionTitulo')}
-      wrapperAttr={{ class: 'pedidosCargaDialogPopup' }}
+      wrapperAttr={{ class: pedidosCargaProcessDialogWrapperClass() }}
       elementAttr={{ 'data-testid': 'dialog-confirmacion-grabar' }}
     >
-      <div className="pedidosCargaConfirmacionDialog">
-        <p className="pedidosCargaConfirmacionDialog__message" data-testid="confirmacion-grabacion">
+      <div className="pqProcessMessagePopup__body">
+        <p className="pqProcessMessagePopup__message" data-testid="confirmacion-grabacion">
           {message}
         </p>
-        <div className="pedidosCargaConfirmacionDialog__actions">
-          <Button
+        <div className="pqProcessMessagePopup__actions">
+          <DialogActionButton
             text={t('pedidos.carga.confirmacionCerrar')}
             type="default"
             stylingMode="contained"
-            width={120}
             onClick={onClose}
             elementAttr={{ 'data-testid': 'confirmacion-grabacion-cerrar' }}
           />

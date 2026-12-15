@@ -1,6 +1,7 @@
+import { DialogActionButton } from '@paqsuite/react-core';
 import { useTranslation } from 'react-i18next';
-import Button from 'devextreme-react/button';
 import Popup from 'devextreme-react/popup';
+import { pedidosCargaProcessDialogWrapperClass } from '../../components/pedidosCargaProcessDialog';
 
 type ImportacionMasivaReimportModalProps = {
   visible: boolean;
@@ -25,13 +26,25 @@ export function ImportacionMasivaReimportModal({
       title={t('pedidos.importacionMasiva.reimportTitulo')}
       width={480}
       height="auto"
+      wrapperAttr={{ class: pedidosCargaProcessDialogWrapperClass() }}
       elementAttr={{ 'data-testid': 'importacionMasivaModalReimport' }}
     >
-      <p>{t('pedidos.importacionMasiva.reimportMensaje')}</p>
-      <div className="importacionMasivaPage__modalActions">
-        <Button text={t('pedidos.importacionMasiva.reimportReemplazar')} type="default" onClick={onReplace} />
-        <Button text={t('pedidos.importacionMasiva.reimportAgregar')} stylingMode="outlined" onClick={onAppend} />
-        <Button text={t('abm.cancel')} stylingMode="text" onClick={onCancel} />
+      <div className="pqProcessMessagePopup__body">
+        <p className="pqProcessMessagePopup__message">{t('pedidos.importacionMasiva.reimportMensaje')}</p>
+        <div className="pqProcessMessagePopup__actions">
+          <DialogActionButton text={t('abm.cancel')} stylingMode="outlined" onClick={onCancel} />
+          <DialogActionButton
+            text={t('pedidos.importacionMasiva.reimportAgregar')}
+            stylingMode="text"
+            onClick={onAppend}
+          />
+          <DialogActionButton
+            text={t('pedidos.importacionMasiva.reimportReemplazar')}
+            type="default"
+            stylingMode="contained"
+            onClick={onReplace}
+          />
+        </div>
       </div>
     </Popup>
   );

@@ -121,6 +121,11 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
       }
     },
     [applyThemeIfChanged, isAuthenticated, persistedTheme, sessionContext, setSessionContext],
+      } finally {
+        setIsSaving(false);
+      }
+    },
+    [isAuthenticated, persistedTheme, sessionContext, setSessionContext],
   );
 
   const value = useMemo(

@@ -11,6 +11,7 @@ import {
   resolveDeudaSaldoCellTone,
 } from '../../consultas/utils/deudaPresentacion';
 import { DataGridDx } from '../../../shared/ui/grids';
+import { pedidosCargaProcessDialogWrapperClass } from './pedidosCargaProcessDialog';
 import '../pages/PedidosCargaPage.css';
 import '../../consultas/consultasShared.css';
 
@@ -115,9 +116,10 @@ export function CargaDeudaSaldoPanel({ codCliente }: CargaDeudaSaldoPanelProps) 
         maxWidth={960}
         height={480}
         title={t('pedidos.carga.deudaDetalleTitulo')}
+        wrapperAttr={{ class: pedidosCargaProcessDialogWrapperClass() }}
         elementAttr={{ 'data-testid': 'carga-deuda-detalle-popup' }}
       >
-        <div className="cargaDeudaSaldoPanel__modal">
+        <div className="cargaDeudaSaldoPanel__modal pqProcessMessagePopup__body">
           <DataGridDx<DeudaConsultaRow>
             proceso="pw_carga_deuda"
             gridId="pw_carga_deuda_detalle"

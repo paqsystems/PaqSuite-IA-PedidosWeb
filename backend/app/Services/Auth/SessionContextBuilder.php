@@ -68,7 +68,7 @@ final class SessionContextBuilder
             'codVendedor' => $codVendedor,
             'installationName' => $installation?->nombre ?? '',
             'locale' => LocaleNormalizer::normalize($user->locale),
-            'theme' => $this->resolveSessionTheme($user),
+            'theme' => ThemeNormalizer::normalize($user->theme),
             'firstLogin' => (bool) $user->first_login,
             'inactivityTimeoutMinutes' => $this->inactivityTimeoutResolver->resolveMinutes(),
             'security' => [
@@ -90,21 +90,5 @@ final class SessionContextBuilder
         $installation = $request?->attributes->get(ResolveInstalacionMiddleware::REQUEST_ATTRIBUTE);
 
         return $installation instanceof InstalacionRecord ? $installation : null;
-    }
-
-    private function resolveSessionTheme(User $user): string
-    {
-        $fromEmpresa = $this->empresaShellThemeResolver->resolveUiThemeKey();
-        if (is_string($fromEmpresa) && $fromEmpresa !== '') {
-            if (str_starts_with($fromEmpresa, 'paqsuite.')) {
-                return $fromEmpresa;
-            }
-            $catalog = ThemeNormalizer::toCatalogCode($fromEmpresa);
-            if ($catalog !== null) {
-                return $catalog;
-            }
-        }
-
-        return ThemeNormalizer::normalize($user->theme);
     }
 }

@@ -392,7 +392,7 @@ function DataGridDxInner<TRecord extends Record<string, unknown> = Record<string
             </Toolbar>
           </>
         ) : null}
-        <LoadPanel enabled={blockUiLoading} />
+        <LoadPanel enabled={viewState === 'loading'} />
         <FilterRow visible={true} operationDescriptions={dxTexts.filterOperationDescriptions} />
         <Sorting mode={sortingMode} />
         <Paging defaultPageSize={defaultPageSize} />

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import Button from 'devextreme-react/button';
+import { DialogActionButton } from '@paqsuite/react-core';
 import NumberBox from 'devextreme-react/number-box';
 import Popup from 'devextreme-react/popup';
 import TextBox from 'devextreme-react/text-box';
@@ -20,6 +20,7 @@ import {
   calcularPrecioNetoUnitario,
   formatImporteMoneda,
 } from '../utils/renglonesCarga';
+import { pedidosCargaProcessDialogWrapperClass } from './pedidosCargaProcessDialog';
 import '../pages/PedidosCargaPage.css';
 
 type PedidosCargaRenglonEditDialogProps = {
@@ -118,7 +119,9 @@ export function PedidosCargaRenglonEditDialog({
       showCloseButton={true}
       height="auto"
       title={t('pedidos.carga.renglon.editarTitulo')}
-      wrapperAttr={{ class: 'pedidosCargaRenglonEditPopup pedidosCargaDialogPopup' }}
+      wrapperAttr={{
+        class: pedidosCargaProcessDialogWrapperClass('pedidosCargaRenglonEditPopup'),
+      }}
       elementAttr={{ 'data-testid': 'dialog-editar-renglon' }}
     >
       <div className="pedidosCargaRenglonEditDialog">
@@ -262,20 +265,20 @@ export function PedidosCargaRenglonEditDialog({
           />
         </div>
         {canEdit ? (
-          <div className="pedidosCargaRenglonEditDialog__actions">
-            <Button
+          <div className="pedidosCargaRenglonEditDialog__actions pqProcessMessagePopup__actions">
+            <DialogActionButton
+              text={t('pedidos.carga.cancelar')}
+              stylingMode="outlined"
+              onClick={onClose}
+              elementAttr={{ 'data-testid': 'renglon-edit-cancelar' }}
+            />
+            <DialogActionButton
               text={t('pedidos.carga.renglon.guardar')}
               type="default"
               stylingMode="contained"
               disabled={draftConCantidad.cantidad <= 0}
               onClick={handleConfirm}
               elementAttr={{ 'data-testid': 'renglon-edit-guardar' }}
-            />
-            <Button
-              text={t('pedidos.carga.cancelar')}
-              stylingMode="outlined"
-              onClick={onClose}
-              elementAttr={{ 'data-testid': 'renglon-edit-cancelar' }}
             />
           </div>
         ) : null}

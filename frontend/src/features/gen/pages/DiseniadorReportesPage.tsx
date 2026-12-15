@@ -25,7 +25,6 @@ export function DiseniadorReportesPage() {
 
   return (
     <div data-testid="page-diseniador-reportes">
-      <PedidosWebProcessPageHead menuRouteName="/general/diseniador-reportes" />
       <EmissionReportDesignerPage
         isNative={native}
         hasDesignPermission={hasDesignPermission}

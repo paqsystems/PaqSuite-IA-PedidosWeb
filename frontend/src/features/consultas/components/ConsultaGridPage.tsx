@@ -107,11 +107,21 @@ export function ConsultaGridPage<TRecord extends BaseRow>({
       mounted = false;
     };
   }, [effectiveRefreshToken, loadData, t]);
+        }
+      }
+    };
+
+    void load();
+
+    return () => {
+      mounted = false;
+    };
+  }, [effectiveRefreshToken, i18n.language, loadData, t]);
 
   return (
     <section data-testid={pageTestId}>
       <h2>{t(pageTitleKey)}</h2>
-      <ConsultaFechaProcesoMeta meta={meta} data-testid={`${gridId}FechaProceso`} />
+      <p>{t('consultas.fechaProceso', { value: fechaProcesoLabel })}</p>
       <DataGridDx<TRecord>
         ref={gridRef}
         proceso={proceso}

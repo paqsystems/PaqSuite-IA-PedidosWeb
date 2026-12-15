@@ -94,11 +94,7 @@ export function ParametrosConsultaPage() {
   }
 
   return (
-    <div
-      className="pqParametrosConsultaReadOnly pqParametrosConsultaReadOnly--professionalHead"
-      data-testid="page-parametros-consulta"
-    >
-      <PedidosWebProcessPageHead menuRouteName="/general/parametros" />
+    <div className="pqParametrosConsultaReadOnly" data-testid="page-parametros-consulta">
       {listError ? (
         <div role="alert" data-testid="parametrosConsultaListError">
           {listError}

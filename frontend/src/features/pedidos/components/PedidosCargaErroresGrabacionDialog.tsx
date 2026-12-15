@@ -1,6 +1,7 @@
+import { DialogActionButton } from '@paqsuite/react-core';
 import { useTranslation } from 'react-i18next';
-import Button from 'devextreme-react/button';
 import Popup from 'devextreme-react/popup';
+import { pedidosCargaProcessDialogWrapperClass } from './pedidosCargaProcessDialog';
 
 type PedidosCargaErroresGrabacionDialogProps = {
   visible: boolean;
@@ -30,25 +31,21 @@ export function PedidosCargaErroresGrabacionDialog({
       width={540}
       height="auto"
       title={t(titleKey)}
-      wrapperAttr={{ class: 'pedidosCargaDialogPopup' }}
+      wrapperAttr={{ class: pedidosCargaProcessDialogWrapperClass() }}
       elementAttr={{ 'data-testid': testId }}
     >
-      <div className="pedidosCargaErroresGrabacionDialog" role="alert">
-        <p className="pedidosCargaErroresGrabacionDialog__intro">{t(introKey)}</p>
-        <ul
-          className="pedidosCargaErroresGrabacionDialog__list"
-          data-testid="errores-grabacion-lista"
-        >
+      <div className="pqProcessMessagePopup__body" role="alert">
+        <p className="pqProcessMessagePopup__intro">{t(introKey)}</p>
+        <ul className="pqProcessMessagePopup__list" data-testid="errores-grabacion-lista">
           {messages.map((message, index) => (
             <li key={`${index}-${message}`}>{message}</li>
           ))}
         </ul>
-        <div className="pedidosCargaErroresGrabacionDialog__actions">
-          <Button
+        <div className="pqProcessMessagePopup__actions">
+          <DialogActionButton
             text={t('pedidos.carga.erroresGrabacionCerrar')}
             type="default"
             stylingMode="contained"
-            width={120}
             onClick={onClose}
             elementAttr={{ 'data-testid': 'errores-grabacion-cerrar' }}
           />

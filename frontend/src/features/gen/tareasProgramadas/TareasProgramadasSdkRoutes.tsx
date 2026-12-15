@@ -31,7 +31,7 @@ export function TareasProgramadasLayout() {
 
   return (
     <div className="pwTareasProgramadas" data-testid="page-tareas-programadas">
-      <PedidosWebProcessPageHead menuRouteName="/general/tareas-programadas" />
+      <h1 className="pwTareasProgramadas__title">{t('menu.tareasProgramadas')}</h1>
       <nav className="pwTareasProgramadas__nav" aria-label={t('menu.tareasProgramadas')}>
         <NavLink
           to={`${BASE}/procesos`}
