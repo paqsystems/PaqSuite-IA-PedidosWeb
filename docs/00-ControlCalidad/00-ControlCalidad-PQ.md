@@ -47,6 +47,7 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 
 | # | Fecha | Estado | Resumen |
 |---|-------|--------|---------|
+| 40 | 15/12/2026 | **Pendiente** | Consultas planas: retirar fork `ConsultaGridPage` + `features/gridLayouts` → `ProcessDataGrid` + `useProcessGridSdkProps` (GEN-11) · [CC #40](#control-de-calidad-40) |
 | 39 | 06/12/2026 | **Pendiente** | Deuda E2E Playwright tras adopción SDK (grillas, export, avatar, pivot, mocks) · [CC #39](#control-de-calidad-39) |
 | 38 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026 — oleada 1 PEDIDO_INDIVIDUAL) | Importación Excel GEN-14 en carga · [CC #38](#control-de-calidad-38) · [PIAPEDWEB-77](https://paqsystems.atlassian.net/browse/PIAPEDWEB-77) |
 | 37 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026) | Seguridad GEN-06/08 SDK + sin Apariencias en avatar · [CC #37](#control-de-calidad-37) |
@@ -86,6 +87,68 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 1 | 04/06/2026 | Finalizado (Parte I) | 10 familias HU — CC PQ; updates unificados 09/06/2026 |
 | 2 | 05/06/2026 | Finalizado (Parte I) | GEN-03 layouts/export Excel formateado — CC PQ #2; unificado 09/06/2026 |
 | 3 | 09/06/2026 | Finalizado (Parte I) | Cartel cargando, layouts totales, performance carga, parámetros — unificado 09/06/2026 |
+
+---
+
+## Control de Calidad #40 — ConsultaGridPage → ProcessDataGrid (GEN-11)
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 15/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** |
+| **Tipo** | Adopción SDK — **GEN-11** / **GEN-03** (residual CC #30) |
+| **Proyecto de ejecución** | **PedidosWeb** (`PaqSuite-IA-PedidosWeb`) — cableado host; el SDK ya expone `ProcessDataGrid`, `useGridLayouts` y `useProcessGridSdkProps` en Framework |
+| **Origen** | Tras CC PQ #22 (pantalla en blanco al guardar plantilla): parche local en `frontend/src/features/gridLayouts/*` duplica lógica de `@paqsuite/react-core` y vuelve a desalinearse con cada pin del SDK |
+| **Antecedente** | [CC #30](#control-de-calidad-30) (informes SDK), [CC #22](#control-de-calidad-22) (layouts CC #22), [TR cc30](../04-tareas/101-PedidosWeb/TR-SPEC-101-27-cc30-informes-sdk.md) § migración `ConsultaGridPage` |
+| **Referencia SDK** | Framework: `packages/js/react-core/src/ui/grid/ProcessDataGrid.tsx`, `useGridLayouts.ts`, `GridLayoutsToolbarControls.tsx` |
+| **Comando G (futuro)** | `Corrige el cableado SDK de ConsultaGridPage del 15/12/2026 de PQ` |
+
+### Hallazgo
+
+- `ConsultaGridPage` monta **`DataGridDx` host** + hook local `features/gridLayouts/hooks/useGridLayouts.tsx` (API propia + toolbar host).
+- Consultas ya migradas (p. ej. **Historial de ventas**) usan **`ProcessDataGrid`** + **`useProcessGridSdkProps`** del pin `@paqsuite/react-core`.
+- Hoy el fork de layouts solo lo consume `ConsultaGridPage`; el resto de consultas desktop pasan por `ConsultaInformePivotPage` / `ProcessDataGrid`. Mantener el fork obliga a repetir fixes GEN-11 (CC #22: no re-aplicar estado tras guardar, `onValueChanged` solo con gesto usuario, tokens de carrera en `reload`, etc.).
+
+### Decisión
+
+| Tema | Decisión |
+|------|----------|
+| **Dónde se implementa** | **PedidosWeb**: refactor de `ConsultaGridPage` y eliminación del módulo `features/gridLayouts` cuando no queden consumidores |
+| **Dónde no** | No duplicar GEN-11 en el host salvo gap documentado en el SDK |
+| **Patrón objetivo** | Mismo que `HistorialVentasPage`: `ProcessDataGrid`, layouts/export/refresh GEN, `ProcessPageHead` / cabecera §4.3 cuando aplique |
+| **Si falta API en SDK** | Abrir ítem satélite en [Framework `00-ControlCalidad-PQ`](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/00-ControlCalidad/00-ControlCalidad-PQ.md) (p. ej. `rowActions`, slot emisión, meta fecha proceso) — **no** extender el fork host |
+
+### Alcance solicitado
+
+1. Reimplementar `ConsultaGridPage` como thin wrapper sobre **`ProcessDataGrid`** + **`useProcessGridSdkProps`** (auth, `proceso`, `gridId`, i18n grilla).
+2. Conservar contrato de dominio: `loadData`, columnas hijas, `rowActions`, `ConsultaFechaProcesoMeta`, `ConsultaEmitReportToolbarItem`, `data-testid` públicos estables (o mapeo documentado en TR).
+3. Retirar `frontend/src/features/gridLayouts/**` y tests/docs que apunten al hook host.
+4. Pin `@paqsuite/react-core` ≥ versión que incluya cierre CC #22 en `save`/`saveAs` del SDK (coordinar con publish Framework).
+5. Páginas que hoy podrían adoptar `ConsultaGridPage` en el futuro deben usar la versión SDK desde el inicio.
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-40-01** `ConsultaGridPage` no importa `features/gridLayouts` ni `shared/ui/grids/DataGridDx` para el caso consulta plana desktop.
+- [ ] **CA-40-02** Plantillas GEN-11: guardar / guardar como / eliminar / seleccionar sin pantalla en blanco ni doble `applyState` (paridad con SDK CC #22).
+- [ ] **CA-40-03** Export Excel y refresh usan controles SDK (`gridExport`, `gridRefresh`) con `data-testid` alineados a E2E ([CC #39](#control-de-calidad-39) grupo A).
+- [ ] **CA-40-04** Sin strings `gridLayout.*` duplicados si el SDK ya provee claves `layouts.*` / overrides `grid.dx.*` (regla i18n grilla).
+- [ ] **CA-40-05** Vitest y/o Playwright actualizados; `grid-layouts.spec.ts` apunta a toolbar SDK (`gridLayoutsToolbar` / `gridLayouts.select`).
+- [ ] **CA-40-06** Directorio `features/gridLayouts` eliminado o vacío con reexport deprecado ≤ una oleada (documentar en TR).
+
+### Fuera de alcance
+
+- Cambios de negocio en APIs de consulta o columnas por proceso.
+- Pivot / `ConsultaInformePivotPage` (ya en SDK shell).
+- Correcciones GEN-11 **dentro** de `@paqsuite/react-core` (Framework), salvo gap explícito derivado durante la migración.
+
+### Derivación SDD (cuando se ejecute G)
+
+1. **SPEC-update** en `docs/05-open-spec/101-PedidosWeb/` (consultas UI / adopción SDK).
+2. **HU-update** + **TR-update** enlazados a CC #40; actualizar [TR-SPEC-101-27-cc30](../04-tareas/101-PedidosWeb/TR-SPEC-101-27-cc30-informes-sdk.md) § residual `ConsultaGridPage`.
+3. Coordinar pin react-core con cierre Framework de CC #22 en `useGridLayouts.save` / `saveAs`.
 
 ---
 

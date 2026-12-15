@@ -121,8 +121,12 @@ export function useGridLayouts({ proceso, gridId, gridRef }: UseGridLayoutsParam
       return;
     }
 
-    await updateGridLayout(selectedLayoutId, stateJson);
-    await refreshLayouts();
+    try {
+      await updateGridLayout(selectedLayoutId, stateJson);
+      await refreshLayouts();
+    } catch {
+      // Degradación: la grilla conserva la vista actual aunque falle el PUT.
+    }
   }, [canUpdateSave, captureCurrentState, isSystemTemplate, refreshLayouts, selectedLayoutId]);
 
   const handleSaveAsOpen = useCallback(() => {
@@ -150,11 +154,7 @@ export function useGridLayouts({ proceso, gridId, gridRef }: UseGridLayoutsParam
         setSaveAsErrorKey(null);
         await refreshLayouts();
         setSelectedLayoutId(created.layoutId);
-        if (created.stateJson) {
-          gridRef.current?.applyState(created.stateJson);
-        } else {
-          await applyActiveLayout();
-        }
+        // createLayout ya activa la plantilla en backend; la grilla conserva el estado capturado.
       } catch (error) {
         if (isGridLayoutDuplicateError(error)) {
           setSaveAsErrorKey('gridLayout.duplicateName');
@@ -164,7 +164,7 @@ export function useGridLayouts({ proceso, gridId, gridRef }: UseGridLayoutsParam
         setSaveAsErrorKey('gridLayout.error.generic');
       }
     },
-    [applyActiveLayout, captureCurrentState, gridId, gridRef, proceso, refreshLayouts],
+    [captureCurrentState, gridId, proceso, refreshLayouts],
   );
 
   const handleDelete = useCallback(async () => {

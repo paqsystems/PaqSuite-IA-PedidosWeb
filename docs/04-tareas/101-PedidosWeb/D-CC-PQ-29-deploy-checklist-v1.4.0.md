@@ -13,7 +13,7 @@ Jira: [PIAPEDWEB-68](https://paqsystems.atlassian.net/browse/PIAPEDWEB-68)
 ## 1) Código y artefactos
 
 - [x] Merge PR a `develop` (PR #91, 06/12/2026) y tag/release `v1.4.0` cuando corresponda promoción.
-- [ ] Manifiesto instalación: `backend/database/manifest/pedidosweb-1.3.18-beta.40.json` (incluye migraciones SP hasta **280000**).
+- [ ] Manifiesto instalación: `backend/database/manifest/pedidosweb-1.3.18-beta.49.json` (pin `paqsuite/laravel-core` alineado al FE `@paqsuite/react-core` 2.4.30-beta.52).
 
 ## 2) SQL Server — migraciones deploy SP (orden)
 
@@ -28,6 +28,8 @@ Migraciones CC #29 **2026_12_05_*** (crean/alteran SP; no DDL de tablas de negoc
 
 | Migración | Familia |
 |-----------|---------|
+| `090000` | Columnas ERP `razon_soci` + `leyenda_1..5` en `pq_pedidosweb_clientes` |
+| `165000` | SP parámetros (`parametros_list` / cabecera + umbral dashboard) |
 | `100000` | Visibilidad clientes |
 | `110000`–`160000` | Consultas (deuda, cheques, historial, stock, comprobante, detalle pedidos) |
 | `170000` | Catálogos carga (perfiles, condventa, transportes, listas, direcciones) |
