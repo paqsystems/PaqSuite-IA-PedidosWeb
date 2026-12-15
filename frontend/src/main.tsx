@@ -18,7 +18,9 @@ import {
   installApiAuthFetch,
 } from './features/auth/installApiAuthFetch';
 import { App } from './app/App';
-void applyPedidosWebAppearance(defaultThemeKey);
+void applyPedidosWebAppearance(
+  resolveSessionThemeKey(getStoredSessionContext()?.theme ?? defaultThemeKey),
+);
 
 async function bootstrapApp() {
   await bootstrapMobileRuntime();

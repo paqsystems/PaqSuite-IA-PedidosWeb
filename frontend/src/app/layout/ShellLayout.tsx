@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  applyShellTokens,
   defaultMenuSidebarLabels,
+  syncPsShellBridgeTokens,
   LanguageSelector,
   MenuAuthProvider,
   MenuSidebar,
@@ -113,8 +113,8 @@ export function ShellLayout() {
   );
 
   useEffect(() => {
-    applyShellTokens({});
-  }, []);
+    syncPsShellBridgeTokens();
+  }, [sessionContext.theme]);
 
   useEffect(() => {
     let mounted = true;

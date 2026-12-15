@@ -1,6 +1,11 @@
-import { EmpresasAdminPage as EmpresasAdminPageSdk, type EmpresaListItem } from '@paqsuite/react-core';
+import {
+  EmpresasAdminPage as EmpresasAdminPageSdk,
+  listEmpresas,
+  type EmpresaListItem,
+} from '@paqsuite/react-core';
 import { applyPedidosWebAppearance } from '../../theme/applyPedidosWebAppearance';
-import { useCallback } from 'react';
+import { resolveSessionThemeKey } from '../../theme/model/normalizeThemeKey';
+import { useCallback, useEffect } from 'react';
 import { updateStoredSessionContext } from '../../auth/authStorage';
 import { useAuth, useRequiredSessionContext } from '../../auth/AuthProvider';
 import { AdminSecurityGate } from './shared/AdminSecurityGate';
@@ -29,6 +34,33 @@ export function EmpresasAdminPage() {
     },
     [session, setSessionContext],
   );
+
+  /** MONO: alinear shell con `pq_empresa` si la sesión aún trae `users.theme` legacy. */
+  useEffect(() => {
+    let cancelled = false;
+    void listEmpresas({ platform: sdk.platform }).then((result) => {
+      if (cancelled || result.kind !== 'ok') {
+        return;
+      }
+      const items = result.envelope.resultado.items ?? [];
+      const active =
+        items.find((row) => row.habilitada) ?? items[0];
+      const empresaTheme = active?.theme?.trim();
+      if (!empresaTheme) {
+        return;
+      }
+      if (resolveSessionThemeKey(session.theme) === resolveSessionThemeKey(empresaTheme)) {
+        return;
+      }
+      const nextSession = { ...session, theme: empresaTheme };
+      updateStoredSessionContext(nextSession);
+      setSessionContext(nextSession);
+      void applyPedidosWebAppearance(empresaTheme);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [sdk.platform, session, setSessionContext]);
 
   return (
     <AdminSecurityGate>

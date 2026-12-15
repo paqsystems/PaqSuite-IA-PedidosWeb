@@ -11,7 +11,6 @@ import { useGenTasksSdkProps } from './useGenTasksSdkProps';
 import { resolveTasksBackupBackend } from './resolveTasksBackupBackend';
 import { useTaskDefinitionEmpresaOptions } from './useTaskDefinitionEmpresaOptions';
 import { useTaskProcessSimulationMap } from './useTaskProcessSimulationMap';
-import { PedidosWebProcessPageHead } from '../../../shared/ui/process/PedidosWebProcessPageHead';
 import './tareasProgramadasShell.css';
 
 const BASE = '/general/tareas-programadas';

@@ -37,7 +37,7 @@ export function ConsultaGridPage<TRecord extends BaseRow>({
   refreshToken = 0,
   emissionProcessCode,
 }: ConsultaGridPageProps<TRecord>) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const gridRef = useRef<DataGridDxHandle>(null);
   const { toolbar: layoutToolbar, saveAsDialog } = useGridLayouts({
     proceso,
@@ -107,21 +107,11 @@ export function ConsultaGridPage<TRecord extends BaseRow>({
       mounted = false;
     };
   }, [effectiveRefreshToken, loadData, t]);
-        }
-      }
-    };
-
-    void load();
-
-    return () => {
-      mounted = false;
-    };
-  }, [effectiveRefreshToken, i18n.language, loadData, t]);
 
   return (
     <section data-testid={pageTestId}>
       <h2>{t(pageTitleKey)}</h2>
-      <p>{t('consultas.fechaProceso', { value: fechaProcesoLabel })}</p>
+      <ConsultaFechaProcesoMeta meta={meta} data-testid={`${gridId}FechaProceso`} />
       <DataGridDx<TRecord>
         ref={gridRef}
         proceso={proceso}

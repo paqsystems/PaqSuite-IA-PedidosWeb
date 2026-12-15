@@ -68,7 +68,7 @@ final class SessionContextBuilder
             'codVendedor' => $codVendedor,
             'installationName' => $installation?->nombre ?? '',
             'locale' => LocaleNormalizer::normalize($user->locale),
-            'theme' => ThemeNormalizer::normalize($user->theme),
+            'theme' => $this->resolveSessionTheme($user),
             'firstLogin' => (bool) $user->first_login,
             'inactivityTimeoutMinutes' => $this->inactivityTimeoutResolver->resolveMinutes(),
             'security' => [
@@ -90,5 +90,18 @@ final class SessionContextBuilder
         $installation = $request?->attributes->get(ResolveInstalacionMiddleware::REQUEST_ATTRIBUTE);
 
         return $installation instanceof InstalacionRecord ? $installation : null;
+    }
+
+    /**
+     * MONO / A1: apariencia de shell = empresa habilitada en `pq_empresa`, no `users.theme`.
+     */
+    private function resolveSessionTheme(User $user): string
+    {
+        $empresaTheme = $this->empresaShellThemeResolver->resolveUiThemeKey();
+        if ($empresaTheme !== null && trim($empresaTheme) !== '') {
+            return trim($empresaTheme);
+        }
+
+        return ThemeNormalizer::normalize($user->theme);
     }
 }

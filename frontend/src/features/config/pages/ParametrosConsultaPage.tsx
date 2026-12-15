@@ -7,7 +7,6 @@ import { getActiveTenantSync } from '../../../shared/mobile/mobileRuntime';
 import { fetchParametrosConsulta, type ParametroConsultaRow } from '../api/parametrosConsultaApi';
 import { createPedidosWebParametrosReadOnlyApi } from '../api/pedidosWebParametrosReadOnlyApi';
 import { mapParametroConsultaRow } from '../utils/resolveParametroConsultaTexts';
-import { PedidosWebProcessPageHead } from '../../../shared/ui/process/PedidosWebProcessPageHead';
 import './parametrosConsultaReadOnly.css';
 
 const PROGRAMA = 'PedidosWeb';
