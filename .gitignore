@@ -20,6 +20,9 @@ backend/.phpunit.result.cache
 backend/.phpunit.cache
 backend/storage/app/postman/integracion/
 
+# Worktree local de prueba deploy (no subir; evita proyecto Vercel fantasma)
+.deploy-worktree-develop/
+
 # IDE
 .idea/
 .vscode/
