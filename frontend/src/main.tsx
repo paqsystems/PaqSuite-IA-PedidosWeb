@@ -23,8 +23,8 @@ void applyPedidosWebAppearance(
 );
 
 async function bootstrapApp() {
-  await bootstrapMobileRuntime();
   bootstrapPedidosWebCliente();
+  await bootstrapMobileRuntime();
   await bootstrapPedidosWebApiBase();
   installApiAuthFetch();
 

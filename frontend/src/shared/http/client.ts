@@ -2,7 +2,7 @@ import {
   dispatchAuthenticatedRequestSucceeded,
   dispatchAuthExpired,
 } from '../../features/auth/authEvents';
-import { getActiveTenantSync, getApiBaseUrlSync } from '../mobile/mobileRuntime';
+import { getApiBaseUrlSync, resolveTenantForApiHeaders } from '../mobile/mobileRuntime';
 
 const tenantHeaderName = 'X-Paq-Cliente';
 
@@ -11,7 +11,7 @@ export function getApiBaseUrl(): string {
 }
 
 export function buildTenantHeaders(cliente?: string): Record<string, string> {
-  const tenant = (cliente ?? getActiveTenantSync()).trim().toUpperCase();
+  const tenant = (cliente ?? resolveTenantForApiHeaders()).trim().toUpperCase();
 
   return {
     [tenantHeaderName]: tenant,

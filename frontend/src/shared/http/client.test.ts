@@ -5,11 +5,26 @@ import {
   authExpiredEventName,
   authenticatedRequestSucceededEventName,
 } from '../../features/auth/authEvents';
-import { ApiClientError, apiRequest } from './client';
+import { ApiClientError, apiRequest, buildTenantHeaders } from './client';
+
+describe('buildTenantHeaders', () => {
+  afterEach(() => {
+    sessionStorage.clear();
+  });
+
+  it('usa paqCliente de sessionStorage en web cuando el tenant en memoria no coincide', () => {
+    sessionStorage.setItem('paqCliente', 'ANKASDELSUR');
+
+    expect(buildTenantHeaders()).toEqual({
+      'X-Paq-Cliente': 'ANKASDELSUR',
+    });
+  });
+});
 
 describe('apiRequest', () => {
   afterEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     vi.unstubAllGlobals();
   });
 
