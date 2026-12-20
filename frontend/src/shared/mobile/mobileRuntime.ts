@@ -41,7 +41,9 @@ function resolveApiBaseUrl(apiOverride: string | null): string {
 export async function bootstrapMobileRuntime(): Promise<void> {
   if (!isNativeApp()) {
     cachedApiBaseUrl = resolveApiBaseUrl(null);
-    cachedTenant = defaultWebTenant;
+    if (cachedTenant === null) {
+      cachedTenant = defaultWebTenant;
+    }
     return;
   }
 
@@ -62,6 +64,22 @@ export function getApiBaseUrlSync(): string {
 
 export function getActiveTenantSync(): string {
   return cachedTenant ?? defaultWebTenant;
+}
+
+/** Web: el badge de login usa `paqCliente` (GEN-19); el header debe coincidir. */
+export function resolveTenantForApiHeaders(): string {
+  if (isNativeApp()) {
+    return getActiveTenantSync();
+  }
+
+  if (typeof sessionStorage !== 'undefined') {
+    const persistedCliente = sessionStorage.getItem('paqCliente')?.trim();
+    if (persistedCliente) {
+      return normalizeTenant(persistedCliente);
+    }
+  }
+
+  return getActiveTenantSync();
 }
 
 export async function setActiveTenant(tenant: string): Promise<void> {

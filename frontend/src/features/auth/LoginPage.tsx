@@ -88,6 +88,13 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
   }, [clearExpiredReason, expiredReasonKey]);
 
   useEffect(() => {
+    if (nativeApp || !loginCliente) {
+      return;
+    }
+    void setActiveTenant(normalizeTenant(loginCliente));
+  }, [loginCliente, nativeApp]);
+
+  useEffect(() => {
     if (searchParams.get('notice') === 'passwordResetSuccess') {
       setNoticeKey('auth.passwordResetSuccess');
       setSearchParams({}, { replace: true });
