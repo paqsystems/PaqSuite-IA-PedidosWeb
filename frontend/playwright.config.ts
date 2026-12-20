@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const devPort = Number(process.env.PLAYWRIGHT_DEV_PORT ?? 3010);
+const devBaseUrl = `http://127.0.0.1:${devPort}`;
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -8,7 +11,7 @@ export default defineConfig({
   workers: 1,
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:3010',
+    baseURL: devBaseUrl,
     trace: 'on-first-retry',
   },
   projects: [
@@ -17,9 +20,11 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
   ],
-  webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:3010',
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: process.env.PLAYWRIGHT_SKIP_WEBSERVER
+    ? undefined
+    : {
+        command: `npm run dev -- --port ${devPort} --host 127.0.0.1`,
+        url: devBaseUrl,
+        reuseExistingServer: !process.env.CI,
+      },
 });

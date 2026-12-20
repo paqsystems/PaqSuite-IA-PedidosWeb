@@ -537,18 +537,32 @@ final class PedidoService
 
         $this->pedidoDetalleRepository->syncDetalle($codPedido, $renglones);
 
-        return $cabecera->fresh(['cliente', 'cliente.vendedor', 'vendedor', 'transporte', 'listaPrecios', 'condicionVenta']);
+        return $this->reloadCabeceraConRelacionesMail($cabecera);
     }
 
     private function nextNumeroVisible(): int
     {
-        if (! $this->schemaBootstrap->cabeceraSupportsNumeroVisible()) {
-            return (int) (PqPedidoswebPedidoCabecera::query()->count() + 1);
+        return $this->pedidoRepository->allocateNextNumeroVisible();
+    }
+
+    private function reloadCabeceraConRelacionesMail(PqPedidoswebPedidoCabecera $cabecera): PqPedidoswebPedidoCabecera
+    {
+        $reloaded = $this->pedidoRepository->findWithDetalle((string) $cabecera->cod_pedido);
+
+        if ($reloaded === null) {
+            return $cabecera;
         }
 
-        $max = (int) PqPedidoswebPedidoCabecera::query()->max('nro_visible');
+        $reloaded->load([
+            'cliente',
+            'cliente.vendedor',
+            'vendedor',
+            'transporte',
+            'listaPrecios',
+            'condicionVenta',
+        ]);
 
-        return $max + 1;
+        return $reloaded;
     }
 
     private function hasEdicionActiva(PqPedidoswebPedidoCabecera $pedido, User $user): bool

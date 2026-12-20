@@ -21,6 +21,15 @@ export function normalizeThemeKey(theme: string | null | undefined): string {
   return defaultThemeKey;
 }
 
+/** Conserva claves canónicas `paqsuite.*` (24 apariencias GEN-19); legacy vía `normalizeThemeKey`. */
+export function resolveSessionThemeKey(theme: string | null | undefined): string {
+  const trimmed = theme?.trim() ?? '';
+  if (trimmed.startsWith('paqsuite.')) {
+    return trimmed;
+  }
+  return normalizeThemeKey(theme);
+}
+
 export function resolveInitialTheme(sessionTheme: string | null | undefined): string {
-  return normalizeThemeKey(sessionTheme);
+  return resolveSessionThemeKey(sessionTheme);
 }

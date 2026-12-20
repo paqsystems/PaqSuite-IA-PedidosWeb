@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Responses\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use PaqSuite\LaravelCore\Emissions\DxReportingMode;
 
 final class PublicConfigController extends Controller
 {
@@ -16,6 +17,9 @@ final class PublicConfigController extends Controller
             'pivotLayoutsEnabled' => (bool) config('paqsuite_mvp.pivotLayoutsEnabled'),
             'excelImportEnabled' => (bool) config('paqsuite_mvp.excelImportEnabled'),
             'securityAdminEnabled' => (bool) config('paqsuite_mvp.securityAdminEnabled'),
+            'emissionDxReportingMode' => DxReportingMode::normalize(
+                (string) config('paqsuiteCapabilities.emissions.dxReporting.mode', 'fake'),
+            ),
         ]);
     }
 }

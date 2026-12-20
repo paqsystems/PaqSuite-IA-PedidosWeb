@@ -4,7 +4,7 @@ import Button from 'devextreme-react/button';
 import SelectBox from 'devextreme-react/select-box';
 import { SelectBoxDx } from '../../../shared/ui/controls/SelectBoxDx';
 import { isDevExtremeUserChange } from '../../../shared/ui/devextremeUserChange';
-import { CargaAsistenteIaPanel } from '../cargaAsistenteIa/components/CargaAsistenteIaPanel';
+import { CargaAsistenteIaSdkPanel } from '../cargaAsistenteIa/components/CargaAsistenteIaSdkPanel';
 import {
   buildCargaAsistenteDraftContext,
   mapFunctionalProfileToPerfilUsuario,
@@ -240,7 +240,31 @@ export function PedidosCargaMobilePage() {
         <p className="pedidosCargaMobilePage__tipo" data-testid="label-tipo-comprobante">
           {carga.tipoComprobanteLabel}
         </p>
+        <CargaAsistenteIaSdkPanel
+          consultasHostId="pedidosCargaMobileAsistenteConsultas"
+          buildDraftContext={buildAsistenteDraftContext}
+          readOnly={carga.readOnly}
+          onSelectCliente={async (codCliente) => {
+            await carga.handleClienteChange(codCliente);
+          }}
+          onClearDraft={() => {
+            void carga.handleClienteChange(null);
+          }}
+          onAddRenglon={handleAsistenteAddRenglon}
+          onUpdateRenglon={handleAsistenteUpdateRenglon}
+          onRemoveRenglon={handleAsistenteRemoveRenglon}
+          onUpdateCabeceraField={handleAsistenteUpdateCabeceraField}
+          onPatchCabeceraFields={handleAsistentePatchCabeceraFields}
+          onGrabarPedido={() => {
+            void carga.saveComprobante('pedido');
+          }}
+          onGrabarPresupuesto={() => {
+            void carga.saveComprobante('presupuesto');
+          }}
+          onApplyImageExtract={handleAsistenteApplyImageExtract}
+        />
       </header>
+      <div id="pedidosCargaMobileAsistenteConsultas" />
 
       {carga.readOnly ? (
         <p data-testid="label-modo-solo-lectura">{t('pedidos.carga.modoSoloLectura')}</p>
@@ -479,29 +503,6 @@ export function PedidosCargaMobilePage() {
           ) : null}
         </div>
       </div>
-
-      <CargaAsistenteIaPanel
-        buildDraftContext={buildAsistenteDraftContext}
-        readOnly={carga.readOnly}
-        onSelectCliente={async (codCliente) => {
-          await carga.handleClienteChange(codCliente);
-        }}
-        onClearDraft={() => {
-          void carga.handleClienteChange(null);
-        }}
-        onAddRenglon={handleAsistenteAddRenglon}
-        onUpdateRenglon={handleAsistenteUpdateRenglon}
-        onRemoveRenglon={handleAsistenteRemoveRenglon}
-        onUpdateCabeceraField={handleAsistenteUpdateCabeceraField}
-        onPatchCabeceraFields={handleAsistentePatchCabeceraFields}
-        onGrabarPedido={() => {
-          void carga.saveComprobante('pedido');
-        }}
-        onGrabarPresupuesto={() => {
-          void carga.saveComprobante('presupuesto');
-        }}
-        onApplyImageExtract={handleAsistenteApplyImageExtract}
-      />
 
       <PedidosCargaRenglonEditDialog
         visible={carga.editDialogVisible}

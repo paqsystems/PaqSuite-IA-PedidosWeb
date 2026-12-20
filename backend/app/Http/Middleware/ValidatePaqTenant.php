@@ -2,10 +2,11 @@
 
 namespace App\Http\Middleware;
 
-use App\Http\Responses\ApiResponse;
 use App\Support\AuthErrorCodes;
+use PaqSuite\LaravelCore\Http\Responses\ApiResponse;
 use Closure;
 use Illuminate\Http\Request;
+use PaqSuite\LaravelCore\Tenancy\ClienteCodeNormalizer;
 use Symfony\Component\HttpFoundation\Response;
 
 final class ValidatePaqTenant
@@ -18,8 +19,13 @@ final class ValidatePaqTenant
         }
 
         $headerName = (string) config('paqsuite_tenant.headerName', 'X-Paq-Cliente');
-        $tenant = trim((string) $request->header($headerName));
-        $allowedClients = config('paqsuite_tenant.allowedClients', []);
+        $tenant = ClienteCodeNormalizer::normalize(
+            is_string($request->header($headerName)) ? $request->header($headerName) : null
+        );
+        $allowedClients = array_map(
+            static fn (string $client): string => ClienteCodeNormalizer::normalize($client),
+            config('paqsuite_tenant.allowedClients', [])
+        );
 
         if ($tenant === '' || ! in_array($tenant, $allowedClients, true)) {
             return ApiResponse::error(

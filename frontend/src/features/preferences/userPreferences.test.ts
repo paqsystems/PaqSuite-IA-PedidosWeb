@@ -12,6 +12,7 @@ const baseSession: SessionContext = {
   functionalProfile: 'cliente',
   codCliente: null,
   codVendedor: null,
+  installationName: 'PaqSuite Develop',
   locale: 'es-AR',
   theme: 'light',
   firstLogin: false,

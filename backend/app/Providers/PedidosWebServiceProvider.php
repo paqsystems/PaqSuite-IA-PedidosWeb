@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use App\Services\Config\ParametrosConsultaService;
 use App\Services\PedidosWeb\CabeceraInicialService;
 use App\Services\PedidosWeb\CalculoTotalesService;
 use App\Services\PedidosWeb\ComprobanteCopiaService;
@@ -14,6 +13,12 @@ use App\Services\PedidosWeb\HistorialVentasConsultaService;
 use App\Services\PedidosWeb\DeudaConsultaService;
 use App\Services\PedidosWeb\StockConsultaService;
 use App\Services\PedidosWeb\DashboardOperativoService;
+use App\Services\PedidosWeb\Integracion\Export\ExportComprobantesRepositoryInterface;
+use App\Support\PedidosWeb\SqlServerStoredProcedureMultiResultReader;
+use App\Services\PedidosWeb\Integracion\Export\ExportComprobantesService;
+use App\Services\PedidosWeb\Integracion\Export\IntegracionExportComprobanteMapper;
+use App\Services\PedidosWeb\Integracion\Export\StoredProcedureExportComprobantesRepository;
+use App\Services\PedidosWeb\Integracion\Export\IntegracionExportLogWriter;
 use App\Services\PedidosWeb\Integracion\Maestros\IntegracionMaestroRegistry;
 use App\Services\PedidosWeb\Integracion\Transacciones\IntegracionTransaccionRegistry;
 use App\Services\PedidosWeb\LogIntegracionService;
@@ -32,7 +37,6 @@ final class PedidosWebServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(PedidosWebParameterService::class);
-        $this->app->singleton(ParametrosConsultaService::class);
         $this->app->singleton(CabeceraInicialService::class);
         $this->app->singleton(ParametrosCargaService::class);
         $this->app->singleton(CalculoTotalesService::class);
@@ -49,6 +53,11 @@ final class PedidosWebServiceProvider extends ServiceProvider
         $this->app->singleton(LogIntegracionService::class);
         $this->app->singleton(IntegracionMaestroRegistry::class);
         $this->app->singleton(IntegracionTransaccionRegistry::class);
+        $this->app->singleton(IntegracionExportComprobanteMapper::class);
+        $this->app->singleton(SqlServerStoredProcedureMultiResultReader::class);
+        $this->app->bind(ExportComprobantesRepositoryInterface::class, StoredProcedureExportComprobantesRepository::class);
+        $this->app->singleton(ExportComprobantesService::class);
+        $this->app->singleton(IntegracionExportLogWriter::class);
         $this->app->singleton(TratativaService::class);
         $this->app->singleton(PedidosWebSchemaBootstrap::class);
         $this->app->singleton(DashboardOperativoService::class);

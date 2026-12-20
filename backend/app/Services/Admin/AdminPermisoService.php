@@ -4,25 +4,29 @@ namespace App\Services\Admin;
 
 use App\Exceptions\AuthFlowException;
 use App\Models\PqPermiso;
-use App\Models\PqRol;
 use App\Models\User;
+use App\Support\Admin\AdminPermisoGen06Bridge;
 use App\Support\AuthErrorCodes;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use PaqSuite\LaravelCore\Security\EmpresaAdminRepository;
 
 final class AdminPermisoService
 {
     public function __construct(
         private readonly AdminRoleService $adminRoleService,
+        private readonly EmpresaAdminRepository $empresaAdminRepository,
     ) {}
 
     /**
      * @return array{items: array<int, array<string, mixed>>}
      */
-    public function list(?int $usuarioId = null, ?int $rolId = null): array
+    public function list(?int $usuarioId = null, ?int $rolId = null, ?int $empresaId = null): array
     {
+        $monoEmpresaId = (int) config('paqsuite_seed.monoEmpresaId');
+
         $query = PqPermiso::query()
             ->with(['user', 'rol'])
-            ->where('id_empresa', (int) config('paqsuite_seed.monoEmpresaId'))
+            ->where('id_empresa', $monoEmpresaId)
             ->orderByDesc('id');
 
         if ($usuarioId !== null) {
@@ -33,7 +37,14 @@ final class AdminPermisoService
             $query->where('id_rol', $rolId);
         }
 
-        $items = $query->get()->map(fn (PqPermiso $permiso): array => $this->mapPermiso($permiso))->values()->all();
+        if ($empresaId !== null && $empresaId !== $monoEmpresaId) {
+            return ['items' => []];
+        }
+
+        $items = $query->get()
+            ->map(fn (PqPermiso $permiso): array => AdminPermisoGen06Bridge::mapListItemForSdk($this->mapPermiso($permiso)))
+            ->values()
+            ->all();
 
         return ['items' => $items];
     }
@@ -58,7 +69,7 @@ final class AdminPermisoService
 
         $permiso->load(['user', 'rol']);
 
-        return $this->mapPermiso($permiso);
+        return AdminPermisoGen06Bridge::mapListItemForSdk($this->mapPermiso($permiso));
     }
 
     /**
@@ -71,7 +82,7 @@ final class AdminPermisoService
         $idRol = (int) ($payload['idRol'] ?? 0);
 
         if ($idRol <= 0) {
-            throw new AuthFlowException(AuthErrorCodes::validationFailed, 'validation.required', 422);
+            throw new AuthFlowException(AuthErrorCodes::validationFailed, 'admin.permisos.validation.rolRequired', 422);
         }
 
         $this->adminRoleService->findRoleOrFail($idRol);
@@ -84,7 +95,7 @@ final class AdminPermisoService
         $permiso->save();
         $permiso->load(['user', 'rol']);
 
-        return $this->mapPermiso($permiso);
+        return AdminPermisoGen06Bridge::mapListItemForSdk($this->mapPermiso($permiso));
     }
 
     public function delete(int $id): void
@@ -146,8 +157,12 @@ final class AdminPermisoService
 
     private function assertValidReferences(int $idUsuario, int $idRol): void
     {
-        if ($idUsuario <= 0 || $idRol <= 0) {
-            throw new AuthFlowException(AuthErrorCodes::validationFailed, 'validation.required', 422);
+        if ($idUsuario <= 0) {
+            throw new AuthFlowException(AuthErrorCodes::validationFailed, 'admin.permisos.validation.usuarioRequired', 422);
+        }
+
+        if ($idRol <= 0) {
+            throw new AuthFlowException(AuthErrorCodes::validationFailed, 'admin.permisos.validation.rolRequired', 422);
         }
 
         $user = User::query()
@@ -157,7 +172,7 @@ final class AdminPermisoService
             ->first();
 
         if ($user === null) {
-            throw new AuthFlowException(AuthErrorCodes::validationFailed, 'validation.invalid', 422);
+            throw new AuthFlowException(AuthErrorCodes::validationFailed, 'admin.permisos.validation.usuarioRequired', 422);
         }
 
         $this->adminRoleService->findRoleOrFail($idRol);
@@ -184,13 +199,37 @@ final class AdminPermisoService
      */
     private function mapPermiso(PqPermiso $permiso): array
     {
+        $empresaId = (int) $permiso->id_empresa;
+        $rolNombre = (string) ($permiso->rol?->nombre_rol ?? '');
+
         return [
             'id' => (int) $permiso->id,
             'idUsuario' => (int) $permiso->id_usuario,
             'usuarioCodigo' => (string) ($permiso->user?->codigo ?? ''),
             'usuarioNombre' => (string) ($permiso->user?->name_user ?? $permiso->user?->codigo ?? ''),
             'idRol' => (int) $permiso->id_rol,
-            'rolNombre' => (string) ($permiso->rol?->nombre_rol ?? ''),
+            'rolNombre' => $rolNombre,
+            'rolCodigo' => $rolNombre,
+            'empresaId' => $empresaId,
+            'empresaNombre' => $this->resolveEmpresaNombre($empresaId),
         ];
+    }
+
+    private function resolveEmpresaNombre(int $empresaId): string
+    {
+        static $cache = [];
+
+        if (array_key_exists($empresaId, $cache)) {
+            return $cache[$empresaId];
+        }
+
+        $item = $this->empresaAdminRepository->findById($empresaId);
+        $nombre = is_array($item)
+            ? (string) ($item['nombreEmpresa'] ?? $item['nombre'] ?? '')
+            : '';
+
+        $cache[$empresaId] = $nombre;
+
+        return $nombre;
     }
 }

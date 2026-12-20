@@ -1,12 +1,10 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../features/auth/AuthProvider';
-import { ForgotPasswordPage } from '../../features/auth/ForgotPasswordPage';
 import { LoginPage } from '../../features/auth/LoginPage';
-import { ResetPasswordPage } from '../../features/auth/ResetPasswordPage';
-import { protectedRouteElements } from './protectedRoutes';
 import { getAuthenticatedHomePath } from '../../features/mobile/mobileNavigation';
-function LoginRoute() {
+
+export function LoginRoute() {
   const { t } = useTranslation();
   const { isAuthenticated, isBootstrapping, sessionContext, setSessionContext } = useAuth();
   const homePath = getAuthenticatedHomePath();
@@ -36,7 +34,8 @@ function LoginRoute() {
   );
 }
 
-function RootRedirect() {
+export function RootRedirect() {
+  const location = useLocation();
   const { t } = useTranslation();
   const { isAuthenticated, isBootstrapping, sessionContext } = useAuth();
   const homePath = getAuthenticatedHomePath();
@@ -50,7 +49,7 @@ function RootRedirect() {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to={{ pathname: '/login', search: location.search }} replace />;
   }
 
   if (sessionContext?.firstLogin) {
@@ -58,17 +57,4 @@ function RootRedirect() {
   }
 
   return <Navigate to={homePath} replace />;
-}
-
-export function AppRoutes() {
-  return (
-    <Routes>
-      <Route path="/login" element={<LoginRoute />} />
-      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-      <Route path="/reset-password" element={<ResetPasswordPage />} />
-      {protectedRouteElements}
-      <Route path="/" element={<RootRedirect />} />
-      <Route path="*" element={<RootRedirect />} />
-    </Routes>
-  );
 }

@@ -38,6 +38,7 @@ class PqPedidoswebCliente extends Model
         'leyenda_3',
         'leyenda_4',
         'leyenda_5',
+        'inhabilitado',
     ];
 
     protected $casts = [
@@ -45,6 +46,7 @@ class PqPedidoswebCliente extends Model
         'cod_condvta' => 'integer',
         'bonificacion' => 'decimal:4',
         'nivel' => 'integer',
+        'inhabilitado' => 'boolean',
     ];
 
     public function vendedor(): BelongsTo

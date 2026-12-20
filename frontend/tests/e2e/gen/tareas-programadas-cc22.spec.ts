@@ -5,6 +5,12 @@ import {
   pickDxSelectOption,
   clickDxCheckbox,
   createEmptyTareasMockState,
+  expectTareasDefinicionesReady,
+  expectTareasHistorialReady,
+  openTareasNuevaDefinicion,
+  gotoTareasTab,
+  expectBackupNameParameterCheckboxes,
+  TAREAS_UI_TIMEOUT_MS,
 } from '../helpers/tareasProgramadasMocks';
 
 test.describe.configure({ timeout: 120_000 });
@@ -15,10 +21,13 @@ test.describe('GEN-13 tareas programadas (CC PQ #22)', () => {
     await mockTareasProgramadasApi(page, state);
     await loginTareasAdmin(page);
     await page.goto('/general/tareas-programadas/definiciones');
+    await expectTareasDefinicionesReady(page);
 
-    await page.getByTestId('tareasProgramadas.definiciones.new').click();
-    await expect(page.getByTestId('tareasProgramadas.definiciones.form')).toBeVisible();
+    await openTareasNuevaDefinicion(page);
     await pickDxSelectOption(page, 'tareasProgramadas.definiciones.process', 'Backup de base de datos');
+    await expect(page.getByRole('heading', { name: 'Parámetros' })).toBeVisible({
+      timeout: TAREAS_UI_TIMEOUT_MS,
+    });
     await page.getByTestId('tareasProgramadas.definiciones.taskTitle').locator('input').fill('Backup CC22 flags');
 
     await clickDxCheckbox(page, 'tareasProgramadas.definiciones.parameter.includeDateTimeInName');
@@ -67,17 +76,19 @@ test.describe('GEN-13 tareas programadas (CC PQ #22)', () => {
     await mockTareasProgramadasApi(page, state);
     await loginTareasAdmin(page);
     await page.goto('/general/tareas-programadas/definiciones/42/editar');
-    await expect(page.getByTestId('tareasProgramadas.definiciones.form')).toBeVisible({ timeout: 20_000 });
+    await page.waitForResponse(
+      (r) => r.url().includes('/task-definitions/42') && r.request().method() === 'GET',
+      { timeout: 20_000 },
+    );
+    await expect(page.locator('[data-testid="tareasProgramadas.definiciones.form"]')).toBeVisible({
+      timeout: 20_000,
+    });
 
-    await expect(
-      page.getByTestId('tareasProgramadas.definiciones.parameter.includeDateTimeInName').locator('.dx-checkbox-checked'),
-    ).toBeVisible();
-    await expect(
-      page.getByTestId('tareasProgramadas.definiciones.parameter.includeWeekdayInName').locator('.dx-checkbox-checked'),
-    ).toBeVisible();
-    await expect(
-      page.getByTestId('tareasProgramadas.definiciones.parameter.includeMonthInName').locator('.dx-checkbox-checked'),
-    ).toHaveCount(0);
+    await expectBackupNameParameterCheckboxes(page, {
+      dateTime: true,
+      weekday: true,
+      month: false,
+    });
   });
 
   test('eliminar con historial muestra aviso y borra definición conservando ejecuciones', async ({ page }) => {
@@ -109,8 +120,12 @@ test.describe('GEN-13 tareas programadas (CC PQ #22)', () => {
     await mockTareasProgramadasApi(page, state);
     await loginTareasAdmin(page);
     await page.goto('/general/tareas-programadas/definiciones');
+    await expectTareasDefinicionesReady(page);
 
-    const row = page.getByTestId('tareasProgramadas.definiciones.grid').locator('.dx-datagrid-rowsview .dx-data-row').first();
+    const row = page
+      .locator('[data-testid="tareasProgramadas.definiciones.grid"]')
+      .locator('.dx-datagrid-rowsview .dx-data-row')
+      .first();
     await row.getByTestId('tareasProgramadas.definiciones.delete').click();
     await expect(page.getByTestId('tareasProgramadas.definiciones.deleteConfirm')).toBeVisible();
     await expect(page.getByTestId('tareasProgramadas.definiciones.deleteConfirmHistory')).toBeVisible();
@@ -125,8 +140,7 @@ test.describe('GEN-13 tareas programadas (CC PQ #22)', () => {
     expect(state.definitionsDeleted).toHaveLength(1);
     expect(state.executions).toHaveLength(1);
 
-    await page.getByTestId('tareasProgramadas.tab.historial').click();
-    await expect(page.getByTestId('tareasProgramadas.ejecuciones.grid')).toBeVisible();
+    await gotoTareasTab(page, 'historial');
     await expect(page.getByText('Exitosa')).toBeVisible();
   });
 
@@ -147,17 +161,18 @@ test.describe('GEN-13 tareas programadas (CC PQ #22)', () => {
     await mockTareasProgramadasApi(page, state);
     await loginTareasAdmin(page);
     await page.goto('/general/tareas-programadas/definiciones');
+    await expectTareasDefinicionesReady(page);
 
     const runResponse = page.waitForResponse(
       (r) => r.url().includes('/task-definitions/9/run') && r.request().method() === 'POST',
     );
-    const row = page.getByTestId('tareasProgramadas.definiciones.grid').locator('.dx-data-row').first();
+    const row = page.locator('[data-testid="tareasProgramadas.definiciones.grid"]').locator('.dx-data-row').first();
     await row.getByTestId('tareasProgramadas.definiciones.run').click();
     const response = await runResponse;
     expect(response.ok()).toBeTruthy();
     const json = (await response.json()) as { resultado?: { statusCode?: string } };
     expect(json.resultado?.statusCode).toBe('EN_EJECUCION');
-    await expect(page.getByTestId('tareasProgramadas.definiciones.root')).toBeVisible();
+    await expectTareasDefinicionesReady(page);
     expect(state.executions.some((e) => e.statusCode === 'EN_EJECUCION')).toBeTruthy();
   });
 
@@ -178,9 +193,10 @@ test.describe('GEN-13 tareas programadas (CC PQ #22)', () => {
     await mockTareasProgramadasApi(page, state);
     await loginTareasAdmin(page);
     await page.goto('/general/tareas-programadas/definiciones');
+    await expectTareasDefinicionesReady(page);
 
     const runBtn = page
-      .getByTestId('tareasProgramadas.definiciones.grid')
+      .locator('[data-testid="tareasProgramadas.definiciones.grid"]')
       .locator('.dx-data-row')
       .first()
       .getByTestId('tareasProgramadas.definiciones.run');

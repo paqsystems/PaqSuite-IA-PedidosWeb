@@ -41,7 +41,7 @@ foreach ($tables as $table) {
 }
 echo PHP_EOL;
 
-$service = new ArticuloCargaLookupService();
+$service = $app->make(ArticuloCargaLookupService::class);
 
 echo '=== Lookup API (ArticuloCargaLookupService) ==='.PHP_EOL;
 foreach ([

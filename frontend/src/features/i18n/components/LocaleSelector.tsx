@@ -54,7 +54,7 @@ export function LocaleSelector({ value, onChange, testId, disabled = false, comp
         displayExpr="label"
         value={normalizedValue}
         disabled={disabled}
-        width={compact ? 132 : 180}
+        width={compact ? 168 : 180}
         stylingMode="outlined"
         inputAttr={{
           'aria-label': t('localeSelector.label'),

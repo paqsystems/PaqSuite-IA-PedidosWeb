@@ -1,6 +1,8 @@
-import { Suspense, lazy, useMemo } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ReportDesignerContext } from '@paqsuite/react-core';
+import { fetchPublicConfig } from '../config/api/publicConfigApi';
+import { EmissionDesignerStubPanel } from './EmissionDesignerStubPanel';
 import {
   buildDxGetDesignerModelAction,
   readDxReportingConfig,
@@ -26,6 +28,36 @@ type DxReportDesignerPanelProps = {
 export function DxReportDesignerPanel({ context }: DxReportDesignerPanelProps) {
   const { t } = useTranslation();
   const config = useMemo(() => readDxReportingConfig(), []);
+  const [dxReportingMode, setDxReportingMode] = useState<'fake' | 'remote' | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void fetchPublicConfig()
+      .then((publicConfig) => {
+        if (active) {
+          setDxReportingMode(publicConfig.emissionDxReportingMode);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setDxReportingMode('fake');
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (dxReportingMode === null) {
+    return (
+      <div data-testid="emissions.designer.loading">{t('emissions.designer.loading')}</div>
+    );
+  }
+
+  const forceLiveDx = String(import.meta.env.VITE_DX_REPORTING_FORCE_LIVE ?? '').toLowerCase() === 'true';
+  if (dxReportingMode === 'fake' && !forceLiveDx) {
+    return <EmissionDesignerStubPanel context={context} />;
+  }
 
   if (!config.configured) {
     return (

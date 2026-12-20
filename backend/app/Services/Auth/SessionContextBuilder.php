@@ -8,6 +8,9 @@ use App\Services\Security\UserRoleUnionService;
 use App\Support\AuthErrorCodes;
 use App\Support\LocaleNormalizer;
 use App\Support\ThemeNormalizer;
+use Illuminate\Http\Request;
+use PaqSuite\LaravelCore\Http\Middleware\ResolveInstalacionMiddleware;
+use PaqSuite\LaravelCore\Tenancy\InstalacionRecord;
 
 final class SessionContextBuilder
 {
@@ -15,10 +18,12 @@ final class SessionContextBuilder
         private readonly CommercialProfileResolver $commercialProfileResolver,
         private readonly InactivityTimeoutResolver $inactivityTimeoutResolver,
         private readonly UserRoleUnionService $userRoleUnionService,
+        private readonly EmpresaShellThemeResolver $empresaShellThemeResolver,
     ) {}
 
     public function build(User $user, ?string $token = null): array
     {
+        $installation = $this->resolvedInstallation();
         $union = $this->userRoleUnionService->resolveForUser($user);
 
         $commercialProfile = $this->commercialProfileResolver->resolveForUser($user);
@@ -61,8 +66,9 @@ final class SessionContextBuilder
             'functionalProfile' => $functionalProfile,
             'codCliente' => $codCliente,
             'codVendedor' => $codVendedor,
+            'installationName' => $installation?->nombre ?? '',
             'locale' => LocaleNormalizer::normalize($user->locale),
-            'theme' => ThemeNormalizer::normalize($user->theme),
+            'theme' => $this->resolveSessionTheme($user),
             'firstLogin' => (bool) $user->first_login,
             'inactivityTimeoutMinutes' => $this->inactivityTimeoutResolver->resolveMinutes(),
             'security' => [
@@ -76,5 +82,26 @@ final class SessionContextBuilder
         }
 
         return $context;
+    }
+
+    private function resolvedInstallation(): ?InstalacionRecord
+    {
+        $request = app()->bound(Request::class) ? app(Request::class) : null;
+        $installation = $request?->attributes->get(ResolveInstalacionMiddleware::REQUEST_ATTRIBUTE);
+
+        return $installation instanceof InstalacionRecord ? $installation : null;
+    }
+
+    /**
+     * MONO / A1: apariencia de shell = empresa habilitada en `pq_empresa`, no `users.theme`.
+     */
+    private function resolveSessionTheme(User $user): string
+    {
+        $empresaTheme = $this->empresaShellThemeResolver->resolveUiThemeKey();
+        if ($empresaTheme !== null && trim($empresaTheme) !== '') {
+            return trim($empresaTheme);
+        }
+
+        return ThemeNormalizer::normalize($user->theme);
     }
 }

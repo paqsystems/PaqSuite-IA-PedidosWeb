@@ -9,9 +9,11 @@ Service (TR-101-04)
     ├── PedidoRepositoryInterface
     ├── PedidoDetalleRepositoryInterface
     ├── ClienteRepositoryInterface
-    ├── ArticuloRepositoryInterface
-    └── ConsultaRepositoryInterface
+    └── ArticuloRepositoryInterface
 ```
+
+Consultas de dominio (deuda, cheques, stock, comprobantes, …): adapters en
+`App\Repositories\Sp\*` (CC #29), no en esta carpeta.
 
 Registro IoC: `App\Providers\PedidosWebRepositoryServiceProvider`.
 
@@ -19,11 +21,10 @@ Registro IoC: `App\Providers\PedidosWebRepositoryServiceProvider`.
 
 | Interface | Responsabilidad |
 |-----------|-----------------|
-| `PedidoRepositoryInterface` | Cabecera CRUD, `updateEstado`, `insertPresupuestoCierre` |
-| `PedidoDetalleRepositoryInterface` | Renglones, `syncDetalle` (replace), delete por `cod_pedido` |
+| `PedidoRepositoryInterface` | Cabecera CRUD, `updateEstado`, `insertPresupuestoCierre`; lectura B-4 / escritura B-5 vía SP adapters |
+| `PedidoDetalleRepositoryInterface` | Renglones, `syncDetalle` (replace), delete por `cod_pedido` (B-5 SP) |
 | `ClienteRepositoryInterface` | Cliente y direcciones de entrega (sin filtro visibilidad) |
-| `ArticuloRepositoryInterface` | Artículo, precio lista, stock, descuento por cantidad |
-| `ConsultaRepositoryInterface` | Lecturas deuda / cheques por cliente |
+| `ArticuloRepositoryInterface` | Artículo, precio lista, stock, descuento por cantidad (CC29 C-1 → SP) |
 
 ## Claves compuestas
 

@@ -346,7 +346,7 @@ final class ComprobanteMailServiceTest extends TestCase
     {
         return new ComprobanteMailService(
             new PedidosWebParameterService(),
-            new LogIntegracionService()
+            $this->app->make(LogIntegracionService::class)
         );
     }
 

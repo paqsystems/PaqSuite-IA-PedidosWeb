@@ -2,14 +2,18 @@
 
 namespace App\Services\PedidosWeb;
 
-use App\Models\PqParametrosGral;
-use App\Support\ParametrosGralTipoValor;
 use App\Support\SqlSchemaPresence;
+use PaqSuite\LaravelCore\Parametros\Contracts\ParametroRepository;
 
 final class PedidosWebParameterService
 {
-    /** @var array<string, PqParametrosGral>|null */
+    /** @var array<string, array{clave: string, tipoValor: string, valor: mixed}>|null */
     private ?array $parametrosPorClave = null;
+
+    public function __construct(
+        private readonly ?ParametroRepository $parametroRepository = null,
+    ) {
+    }
 
     public function getMinutosWeb(): int
     {
@@ -109,8 +113,8 @@ final class PedidosWebParameterService
     {
         $row = $this->findParametro('CodPerfilPedidos');
 
-        if ($row !== null && ParametrosGralTipoValor::fromRow($row) === 'I') {
-            $intValue = (int) $row->Valor_Int;
+        if ($row !== null && ($row['tipoValor'] ?? 'S') === 'I') {
+            $intValue = (int) $row['valor'];
 
             return $intValue === 0 ? '' : (string) $intValue;
         }
@@ -253,15 +257,19 @@ final class PedidosWebParameterService
         return $this->boolFromConfigDefault($canonicalKey, $defaultValue);
     }
 
-    private function boolFromRow(PqParametrosGral $row, bool $defaultValue): bool
+    /**
+     * @param array{tipoValor?: string, valor?: mixed} $row
+     */
+    private function boolFromRow(array $row, bool $defaultValue): bool
     {
-        $tipoValor = ParametrosGralTipoValor::fromRow($row);
+        $tipoValor = (string) ($row['tipoValor'] ?? 'S');
+        $valor = $row['valor'] ?? null;
 
         return match ($tipoValor) {
-            'B' => (bool) $row->Valor_Bool,
-            'I' => (int) $row->Valor_Int === 1,
-            'N' => (float) $row->Valor_Decimal !== 0.0,
-            'S' => in_array(strtolower(trim((string) $row->Valor_String)), ['1', 'true', 'si', 'sí', 'yes'], true),
+            'B' => (bool) $valor,
+            'I' => (int) $valor === 1,
+            'D' => is_numeric($valor) && (float) $valor !== 0.0,
+            'S' => in_array(strtolower(trim((string) $valor)), ['1', 'true', 'si', 'sí', 'yes'], true),
             default => $defaultValue,
         };
     }
@@ -292,21 +300,28 @@ final class PedidosWebParameterService
         return $this->resolveValueFromRow($row, $key, $defaultValue);
     }
 
-    private function resolveValueFromRow(PqParametrosGral $row, string $key, mixed $defaultValue): mixed
+    /**
+     * @param array{tipoValor?: string, valor?: mixed} $row
+     */
+    private function resolveValueFromRow(array $row, string $key, mixed $defaultValue): mixed
     {
-        $tipoValor = ParametrosGralTipoValor::fromRow($row);
+        $tipoValor = (string) ($row['tipoValor'] ?? 'S');
+        $valor = $row['valor'] ?? null;
 
         return match ($tipoValor) {
-            'B' => (bool) $row->Valor_Bool,
-            'I' => $row->Valor_Int,
-            'N' => $row->Valor_Decimal,
-            'D' => $row->Valor_DateTime,
-            'T' => $row->Valor_Text ?? '',
-            default => $row->Valor_String ?? '',
+            'B' => (bool) $valor,
+            'I' => $valor,
+            'D' => $valor,
+            'F' => $valor,
+            'T' => $valor ?? '',
+            default => $valor ?? '',
         } ?? config('paqsuite_pedidosweb.defaults.'.$key, $defaultValue);
     }
 
-    private function findParametro(string $clave): ?PqParametrosGral
+    /**
+     * @return ?array{clave: string, tipoValor: string, valor: mixed}
+     */
+    private function findParametro(string $clave): ?array
     {
         if (! $this->canReadFromErp()) {
             return null;
@@ -329,7 +344,7 @@ final class PedidosWebParameterService
     }
 
     /**
-     * @return array<string, PqParametrosGral>
+     * @return array<string, array{clave: string, tipoValor: string, valor: mixed}>
      */
     private function parametrosIndexados(): array
     {
@@ -338,12 +353,18 @@ final class PedidosWebParameterService
         }
 
         $programa = (string) config('paqsuite_pedidosweb.programa', 'PedidosWeb');
+        $repository = $this->parametroRepository ?? app(ParametroRepository::class);
+        $indexed = [];
 
-        $this->parametrosPorClave = PqParametrosGral::query()
-            ->where('Programa', $programa)
-            ->get()
-            ->keyBy(static fn (PqParametrosGral $parametro): string => (string) $parametro->Clave)
-            ->all();
+        foreach ($repository->listByPrograma($programa) as $row) {
+            $clave = (string) ($row['clave'] ?? '');
+            if ($clave === '') {
+                continue;
+            }
+            $indexed[$clave] = $row;
+        }
+
+        $this->parametrosPorClave = $indexed;
 
         return $this->parametrosPorClave;
     }

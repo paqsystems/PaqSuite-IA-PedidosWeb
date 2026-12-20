@@ -1,0 +1,87 @@
+/* Puente host hasta bump @paqsuite/react-core con paqsuite-framework actualizado. */
+
+.pedidosCargaDialogPopup .dx-popup-content {
+  box-sizing: border-box;
+}
+
+.pedidosCargaDialogPopup .dx-popup-title {
+  padding-right: 2.75rem;
+}
+
+.pedidosCargaDialogPopup--busy .dx-popup-title {
+  text-align: center;
+}
+
+.pqProcessMessagePopup__fieldLabel {
+  font-family: var(--ps-font-body);
+  font-weight: 600;
+  font-size: 0.94em;
+  line-height: 1.35;
+  color: var(--ps-label);
+  margin: 0 0 5px;
+}
+
+.pqProcessMessagePopup__fieldError {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--ps-r-ctrl);
+  border: 1px solid var(--ps-err-line);
+  background: var(--ps-err-soft);
+  color: var(--ps-err);
+  font-size: 0.94em;
+}
+
+.pqProcessMessagePopup__actions .pqDialogAction {
+  min-width: 7.5rem;
+  height: var(--ps-ctrl-h);
+  font-weight: 600;
+}
+
+html[data-ps-theme] .pqProcessMessagePopup--accentTitle .dx-popup-title {
+  background: var(--ps-primary) !important;
+  color: var(--ps-primary-text) !important;
+  border-bottom: none !important;
+}
+
+html[data-ps-theme] .pqProcessMessagePopup--accentTitle .dx-closebutton .dx-icon {
+  color: var(--ps-primary-text) !important;
+  opacity: 0.92;
+}
+
+body:has(.pqShell)
+  .pqProcessMessagePopup--accentTitle.dx-popup-wrapper:not(.dx-dropdowneditor-overlay)
+  .dx-popup-title {
+  background-color: var(--ps-primary) !important;
+  color: var(--ps-primary-text) !important;
+}
+
+html[data-ps-theme] .pqProcessMessagePopup .pqDialogAction.dx-button-mode-outlined {
+  background: var(--ps-primary-soft) !important;
+  border-color: color-mix(in srgb, var(--ps-primary) 45%, var(--ps-border)) !important;
+  color: var(--ps-primary) !important;
+}
+
+html[data-ps-theme]
+  .pqProcessMessagePopup
+  .pqDialogAction.dx-button-mode-contained.dx-button-default {
+  background: var(--ps-primary) !important;
+  border-color: var(--ps-primary) !important;
+  color: var(--ps-primary-text) !important;
+}
+
+html[data-ps-theme]
+  .pqProcessMessagePopup
+  .pqDialogAction.dx-button-mode-contained.dx-button-default.dx-state-hover {
+  background: var(--ps-primary-hover) !important;
+  border-color: var(--ps-primary-hover) !important;
+}
+
+html[data-ps-theme]
+  .pqProcessMessagePopup
+  .pqDialogAction.dx-button-mode-contained.dx-button-default.dx-state-disabled {
+  opacity: 0.72;
+}
+
+html[data-ps-theme] .pqProcessMessagePopup--busy .dx-loadindicator-segment {
+  background-color: var(--ps-primary);
+}

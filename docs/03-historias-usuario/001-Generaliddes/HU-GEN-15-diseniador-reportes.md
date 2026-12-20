@@ -3,10 +3,11 @@
 | Campo | Valor |
 |-------|--------|
 | **ID** | HU-GEN-15-diseniador-reportes |
-| **SPEC origen** | [SPEC-001-06-emision-update](../../05-open-spec/updates/001-Generaliddes/SPEC-001-06-emision-update.md) · base [SPEC-001-06-emision](../../05-open-spec/001-Generaliddes/SPEC-001-06-emision.md) |
+| **SPEC origen** | [SPEC-001-06-emision](../../05-open-spec/001-Generaliddes/SPEC-001-06-emision.md) |
 | **Épica** | 001 — Generalidades / GEN-15 |
 | **Prioridad** | Must |
-| **Estado** | Pendiente |
+| **Estado** | **Finalizado** (Parte I CC #19 — 06/12/2026) |
+| **Cierre I** | [I-CC-PQ-19](../../04-tareas/101-PedidosWeb/I-CC-PQ-19-cierre-formal.md) |
 | **TR relacionada** | [TR-GEN-15-diseniador-reportes](../../04-tareas/001-Generaliddes/TR-GEN-15-diseniador-reportes.md) |
 | **Origen** | 00-ControlCalidad-PQ #19 — 03/11/2026 |
 
@@ -18,7 +19,7 @@ Control de calidad PQ 03/11/2026 — ítem **GEN-15 · Diseñador de reportes**.
 
 | Campo | Valor |
 |-------|-------|
-| Estado | Pendiente |
+| Estado | Finalizado |
 
 ## Narrativa
 

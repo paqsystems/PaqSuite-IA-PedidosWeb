@@ -3,11 +3,12 @@
 | Campo | Valor |
 |-------|--------|
 | **ID** | HU-101-055-emision-reportes-informes |
-| **SPEC origen** | [SPEC-101-11-consultas-ui-update](../../05-open-spec/updates/101-PedidosWeb/SPEC-101-11-consultas-ui-update.md) · [SPEC-101-07-consultas-api-update](../../05-open-spec/updates/101-PedidosWeb/SPEC-101-07-consultas-api-update.md) |
+| **SPEC origen** | [SPEC-101-11-consultas-ui](../../05-open-spec/101-PedidosWeb/SPEC-101-11-consultas-ui.md) · [SPEC-101-07-consultas-api](../../05-open-spec/101-PedidosWeb/SPEC-101-07-consultas-api.md) |
 | **Épica** | 101 — PedidosWeb / consultas |
 | **Prioridad** | Must |
-| **Estado** | Pendiente |
-| **TR relacionadas** | [TR-SPEC-101-11-consultas-ui-update](../../04-tareas/updates/101-PedidosWeb/TR-SPEC-101-11-consultas-ui-update.md) · [TR-SPEC-101-07-consultas-api-update](../../04-tareas/updates/101-PedidosWeb/TR-SPEC-101-07-consultas-api-update.md) |
+| **Estado** | **Finalizado** (Parte I CC #19 — 06/12/2026) |
+| **Cierre I** | [I-CC-PQ-19](../../04-tareas/101-PedidosWeb/I-CC-PQ-19-cierre-formal.md) |
+| **TR relacionadas** | [TR-SPEC-101-11-consultas-ui](../../04-tareas/101-PedidosWeb/TR-SPEC-101-11-consultas-ui.md) · [TR-SPEC-101-07-consultas-api](../../04-tareas/101-PedidosWeb/TR-SPEC-101-07-consultas-api.md) |
 | **Dependencias** | [HU-GEN-15-diseniador-reportes](../001-Generaliddes/HU-GEN-15-diseniador-reportes.md) |
 | **Origen** | 00-ControlCalidad-PQ #19 — 03/11/2026 |
 
@@ -19,7 +20,7 @@ Control de calidad PQ 03/11/2026 — ítem **GEN-15 · Emisión de reportes en i
 
 | Campo | Valor |
 |-------|-------|
-| Estado | Pendiente |
+| Estado | Finalizado |
 
 ## Narrativa
 
@@ -42,9 +43,11 @@ para **compartir o archivar** la misma información que veo en grilla, con forma
 
 ## Criterios de aceptación
 
-- [ ] **CA-01:** Cada consulta expone acción **Emitir reporte** con `data-testid="gridEmitReport"` (o convención TR).
-- [ ] **CA-02:** Emisión respeta filtros activos (cliente, fechas historial, etc.) equivalentes al GET consulta.
-- [ ] **CA-03:** Export Excel GEN-03 sigue operativo en las ocho pantallas.
-- [ ] **CA-04:** Sin plantilla asociada → mensaje i18n claro; no descarga vacía.
-- [ ] **CA-05:** Piloto E2E: pedidos ingresados + deuda emiten PDF con plantilla seed.
-- [ ] **CA-06:** Web only en v1; native no muestra emitir.
+- [x] **CA-01:** Acción **Emitir reporte** con `data-testid="gridEmitReport"` (patrón host).
+- [x] **CA-02:** Emisión respeta filtros activos equivalentes al GET consulta.
+- [x] **CA-03:** Export Excel GEN-03 operativo en las ocho pantallas.
+- [x] **CA-04:** Sin plantilla → mensaje i18n; no descarga vacía silenciosa.
+- [x] **CA-05:** Piloto PDF validado (pedidos ingresados + deuda); resto mismo patrón toolbar.
+- [x] **CA-06:** Web v1; native sin emitir (fase 2 explícita).
+
+*Nuevas fallas:* abrir **nuevo CC**; no reabrir #19 ni esta HU.

@@ -28,7 +28,8 @@ final class VisibleClientsJoinConstraintTest extends TestCase
         $sql = strtolower($query->toSql());
 
         $this->assertStringContainsString('join', $sql);
-        $this->assertStringNotContainsString(' in (', $sql);
+        // Subconsulta TVF (CC #29 A-0), no lista PHP expandida a IN (?, ?, …).
+        $this->assertStringContainsString('fn_pq_pedidosweb_visible_clientes', $sql);
         $this->assertLessThan(20, count($query->getBindings()));
     }
 }

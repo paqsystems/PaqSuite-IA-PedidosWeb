@@ -97,6 +97,26 @@ return [
             'isolation_level' => env('DB_ISOLATION_LEVEL', 'READ UNCOMMITTED'),
         ],
 
+        'paqsuite_central' => [
+            'driver' => env('PAQSUITE_CENTRAL_DB_CONNECTION', env('DB_CONNECTION', 'sqlsrv')),
+            'url' => env('PAQSUITE_CENTRAL_DATABASE_URL'),
+            'host' => env('PAQSUITE_CENTRAL_DB_HOST', env('DB_HOST', 'localhost')),
+            'port' => env('PAQSUITE_CENTRAL_DB_PORT', env('DB_PORT', '1433')),
+            'database' => env('PAQSUITE_CENTRAL_DB_DATABASE', 'PAQSYSTEMS'),
+            'username' => env('PAQSUITE_CENTRAL_DB_USERNAME', env('DB_USERNAME', 'forge')),
+            'password' => env('PAQSUITE_CENTRAL_DB_PASSWORD', env('DB_PASSWORD', '')),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'encrypt' => env('PAQSUITE_CENTRAL_DB_ENCRYPT', env('DB_ENCRYPT', 'yes')),
+            'trust_server_certificate' => env(
+                'PAQSUITE_CENTRAL_DB_TRUST_SERVER_CERTIFICATE',
+                env('DB_TRUST_SERVER_CERTIFICATE', 'true')
+            ),
+            'appname' => env('PAQSUITE_CENTRAL_DB_APP_NAME', 'PedidosWeb-Dictionary'),
+            'isolation_level' => env('PAQSUITE_CENTRAL_DB_ISOLATION_LEVEL', env('DB_ISOLATION_LEVEL', 'READ UNCOMMITTED')),
+        ],
+
     ],
 
     /*

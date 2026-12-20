@@ -326,36 +326,6 @@ async function login(page: Page) {
   await expect(page).toHaveURL(/\/dashboard$/);
 }
 
-test.describe('Pedidos carga — importacion Excel', () => {
-  test('toolbar excel visible en modo nuevo cuando epic habilitado', async ({ page }) => {
-    await mockPedidosCargaExcelApi(page);
-    await login(page);
-
-    await page.goto('/pedidos/carga?modo=nuevo');
-
-    await expect(page.getByTestId('pedidos-carga-excel-toolbar')).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId('excelHostToolbar')).toBeVisible();
-  });
-
-  test('importacion excel completa hidrata cliente y renglones', async ({ page }) => {
-    await mockPedidosCargaExcelApi(page);
-    await mockExcelImportSuccessFlow(page);
-    await login(page);
-
-    await page.goto('/pedidos/carga?modo=nuevo');
-    await expect(page.getByTestId('pedidos-carga-excel-toolbar')).toBeVisible({ timeout: 15_000 });
-
-    await page.getByTestId('excelHostImport').getByRole('button').click();
-    await expect(page.getByTestId('excelHostImportModal')).toBeAttached();
-
-    const fileInput = page.getByTestId('excelFileUpload').locator('input[type="file"]');
-    await fileInput.setInputFiles(excelFixturePath);
-
-    await expect(page.getByTestId('excelSheetSelect')).toBeVisible({ timeout: 10_000 });
-    await page.getByTestId('excelImportSubmit').getByRole('button').click();
-
-    await expect(page.getByTestId('cliente-cargado')).toBeAttached({ timeout: 20_000 });
-    await expect(page.getByRole('gridcell', { name: 'ART-001' })).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId('excelHostImport').getByRole('button')).toBeDisabled();
-  });
+test.describe('Pedidos carga — importacion Excel legacy host (deprecado en carga)', () => {
+  test.skip('reemplazado por pedidos-excel-import-gen.spec.ts (GEN-14)', () => {});
 });

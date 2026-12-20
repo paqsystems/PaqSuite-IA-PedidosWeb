@@ -217,3 +217,4 @@ Observaciones no bloqueantes (TR): equivalentes i18n de D1-18 en en/pt/fr/it; fa
 | 2026-08-31 | Parte I | Unificación `SPEC-101-19-asistente-carga-ia-mutaciones-update`. Sin updates abiertos |
 | 2026-09-08 | CC PQ #14 | Parte G: SPEC/HU/TR `-update-01` — D1-27 alias `codigo*` · D1-28 comillas literales entre artículo y cantidad |
 | 2026-09-12 | Parte I · CC PQ #13/#14 | Unificación, en orden, del nuevo `…-update` (leyendas a 60 en C/K y multilínea) y `…-update-01` (D1-27/D1-28 y CA-CC14-D01…D03) |
+| 2026-12-04 | Parte I · CC PQ #32 · GEN-03 | Unificación `SPEC-101-29-cc32-smart-capture-sdk-update`: panel `SmartCapturePanel` SDK; host conserva turno, acciones y consulta de dominio |

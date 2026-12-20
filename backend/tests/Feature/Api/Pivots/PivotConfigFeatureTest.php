@@ -188,6 +188,44 @@ final class PivotConfigFeatureTest extends TestCase
             ]);
     }
 
+    public function testGen12PivotLayoutsPostReturnsLayoutId(): void
+    {
+        config(['paqsuite_mvp.pivotLayoutsEnabled' => true]);
+        Sanctum::actingAs($this->clienteUser());
+
+        $stateJson = json_encode(['fields' => [['dataField' => 'codCliente', 'area' => 'row']]], JSON_THROW_ON_ERROR);
+
+        $create = $this->postJson('/api/v1/pivot-layouts', [
+            'consultaId' => self::consultaId,
+            'layoutName' => 'Prueba GEN12',
+            'stateJson' => $stateJson,
+        ], $this->tenantHeaders());
+
+        $create->assertCreated()
+            ->assertJsonPath('resultado.layoutName', 'Prueba GEN12')
+            ->assertJsonPath('resultado.layoutId', fn ($id): bool => is_int($id) && $id > 0)
+            ->assertJsonPath('resultado.stateJson', $stateJson);
+
+        $layoutId = (int) $create->json('resultado.layoutId');
+
+        $this->getJson('/api/v1/pivot-layouts?consultaId='.self::consultaId, $this->tenantHeaders())
+            ->assertOk()
+            ->assertJsonPath('resultado.items.0.layoutName', 'Prueba GEN12')
+            ->assertJsonPath('resultado.items.0.id', $layoutId);
+    }
+
+    public function testGen12PivotLayoutsDisabledReturns403(): void
+    {
+        config(['paqsuite_mvp.pivotLayoutsEnabled' => false]);
+        Sanctum::actingAs($this->clienteUser());
+
+        $this->postJson('/api/v1/pivot-layouts', [
+            'consultaId' => self::consultaId,
+            'layoutName' => 'X',
+            'stateJson' => '{"fields":[]}',
+        ], $this->tenantHeaders())->assertForbidden();
+    }
+
     private function clienteUser(): User
     {
         return User::query()->where('codigo', 'cliente.mvp')->firstOrFail();

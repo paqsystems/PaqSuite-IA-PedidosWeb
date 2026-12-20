@@ -3,8 +3,9 @@
 | Campo | Valor |
 |-------|--------|
 | **HU relacionada** | [HU-GEN-15-diseniador-reportes](../../03-historias-usuario/001-Generaliddes/HU-GEN-15-diseniador-reportes.md) |
-| **SPEC** | [SPEC-001-06-emision-update](../../05-open-spec/updates/001-Generaliddes/SPEC-001-06-emision-update.md) |
-| **Estado** | Pendiente |
+| **SPEC** | [SPEC-001-06-emision](../../05-open-spec/001-Generaliddes/SPEC-001-06-emision.md) |
+| **Cierre I** | [I-CC-PQ-19](../101-PedidosWeb/I-CC-PQ-19-cierre-formal.md) |
+| **Estado** | **Finalizado** (06/12/2026) |
 | **Origen** | 00-ControlCalidad-PQ #19 — 03/11/2026 |
 | **Dependencias** | Pin SDK con GEN-15; sidecar DX opcional (`PAQSUITE_DX_REPORTING_*`) |
 
@@ -36,6 +37,6 @@
 2. Migrate/installation update SP emisiones.
 3. Menú + ruta FE.
 4. Piloto plantilla `pw_pedidosingresados`.
-5. Enlazar con [TR-SPEC-101-11-consultas-ui-update](../updates/101-PedidosWeb/TR-SPEC-101-11-consultas-ui-update.md).
+5. Enlazar con [TR-SPEC-101-11-consultas-ui](../101-PedidosWeb/TR-SPEC-101-11-consultas-ui.md) § CC #19.
 
 Ver [D1-PLAN-CC-PQ-19.md](../101-PedidosWeb/D1-PLAN-CC-PQ-19.md).

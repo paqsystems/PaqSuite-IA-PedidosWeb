@@ -3,14 +3,13 @@
 namespace App\Services\PedidosWeb\CargaAsistente\Tools;
 
 use App\Models\User;
+use App\Repositories\Sp\PedidosWebSpVisibleClientsRepository;
 use App\Services\PedidosWeb\CabeceraInicialService;
-use App\Services\Visibility\VisibleClientsResolver;
-use Illuminate\Support\Facades\Schema;
 
 final class CargaAsistenteClienteTool
 {
     public function __construct(
-        private readonly VisibleClientsResolver $visibleClientsResolver,
+        private readonly PedidosWebSpVisibleClientsRepository $visibleClientsRepository,
         private readonly CabeceraInicialService $cabeceraInicialService,
     ) {}
 
@@ -308,39 +307,7 @@ final class CargaAsistenteClienteTool
      */
     private function searchClientes(User $user, string $q, int $limit): array
     {
-        if (! Schema::hasTable('pq_pedidosweb_clientes')) {
-            return [];
-        }
-
-        $query = $this->visibleClientsResolver->visibleClientsForUser($user);
-        $like = '%'.$q.'%';
-
-        $query->where(function ($builder) use ($like, $q): void {
-            $builder->where('cod_client', 'like', $like)
-                ->orWhere('nombre', 'like', $like);
-
-            if (Schema::hasColumn('pq_pedidosweb_clientes', 'razon_soci')) {
-                $builder->orWhere('razon_soci', 'like', $like);
-            }
-
-            $builder->orWhere('cod_client', $q);
-        });
-
-        return $query
-            ->orderBy('cod_client')
-            ->limit($limit)
-            ->get()
-            ->map(static function ($cliente): array {
-                $razon = (string) ($cliente->razon_soci ?? $cliente->nombre ?? '');
-
-                return [
-                    'codCliente' => (string) $cliente->cod_client,
-                    'razonSocial' => $razon !== '' ? $razon : (string) ($cliente->nombre ?? ''),
-                    'nombre' => (string) ($cliente->nombre ?? ''),
-                ];
-            })
-            ->values()
-            ->all();
+        return $this->visibleClientsRepository->searchForUser((int) $user->id, $q, $limit);
     }
 
     /**

@@ -1,83 +1,69 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { getMyChatAssistantConfigurations } from '../../../chatAssistant/api/getMyChatAssistantConfigurations';
-import { getProviderCatalog } from '../../../chatAssistant/api/getProviderCatalog';
-import type { MyChatAssistantConfiguration } from '../../../chatAssistant/model/myChatAssistantConfiguration';
-import {
-  readStoredCredentialId,
-  resolveOperationalConfigurations,
-  resolveSelectedOperationalConfiguration,
-  storeCredentialId,
-} from '../../../chatAssistant/utils/resolveChatAssistantOperationalConfiguration';
+import { useLlmCredentialSelection } from '@paqsuite/react-core';
+import { useCallback, useEffect, useMemo } from 'react';
+import { subscribeLlmCredentialsChanged } from '../../../llmCredentials/llmCredentialsSync';
+import { pedidosWebEnsureActiveLlmCredential } from '../../../llmCredentials/pedidosWebEnsureActiveLlmCredential';
 
+export type CargaOperationalConfiguration = {
+  credentialId: number;
+  displayName: string;
+  isEnabled: boolean;
+  supportsVision: boolean;
+};
+
+/** GEN-16 + CC ST #9 — credenciales BYOK compartidas con chat/preferencias. */
 export function useCargaAsistenteLlmCredential() {
-  const [configurations, setConfigurations] = useState<MyChatAssistantConfiguration[]>([]);
-  const [selectedCredentialId, setSelectedCredentialId] = useState<number | null>(null);
-  const [activeProviderIds, setActiveProviderIds] = useState<string[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  const loadState = useCallback(async () => {
-    setIsLoading(true);
-
-    try {
-      const [catalog, configurationList] = await Promise.all([
-        getProviderCatalog(),
-        getMyChatAssistantConfigurations(),
-      ]);
-
-      const providerIds = catalog.items.map((item) => item.providerId);
-      setActiveProviderIds(providerIds);
-      setConfigurations(configurationList.items);
-
-      const preferredCredentialId = readStoredCredentialId();
-      const selectedConfiguration = resolveSelectedOperationalConfiguration(
-        configurationList.items,
-        providerIds,
-        preferredCredentialId,
-      );
-
-      setSelectedCredentialId(selectedConfiguration?.credentialId ?? null);
-    } catch {
-      setActiveProviderIds([]);
-      setConfigurations([]);
-      setSelectedCredentialId(null);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+  const selection = useLlmCredentialSelection({ autoSelectFirstEnabled: true });
 
   useEffect(() => {
-    void loadState();
-  }, [loadState]);
+    return subscribeLlmCredentialsChanged(() => {
+      void (async () => {
+        await pedidosWebEnsureActiveLlmCredential();
+        await selection.refresh();
+      })();
+    });
+  }, [selection]);
 
-  const operationalConfigurations = useMemo(
-    () => resolveOperationalConfigurations(configurations, activeProviderIds),
-    [activeProviderIds, configurations],
-  );
-
-  const selectedConfiguration = useMemo(
+  const operationalConfigurations = useMemo<CargaOperationalConfiguration[]>(
     () =>
-      resolveSelectedOperationalConfiguration(
-        configurations,
-        activeProviderIds,
-        selectedCredentialId,
-      ),
-    [activeProviderIds, configurations, selectedCredentialId],
+      selection.credentials.map((credential) => ({
+        credentialId: credential.id,
+        displayName: credential.nombre,
+        isEnabled: credential.enabled,
+        supportsVision: credential.supportsVision,
+      })),
+    [selection.credentials],
   );
 
-  const selectCredential = useCallback((credentialId: number | null) => {
-    setSelectedCredentialId(credentialId);
-
-    if (credentialId !== null) {
-      storeCredentialId(credentialId);
+  const selectedConfiguration = useMemo(() => {
+    if (selection.activeCredentialId === null) {
+      return null;
     }
-  }, []);
+    return (
+      operationalConfigurations.find(
+        (item) => item.credentialId === selection.activeCredentialId,
+      ) ?? null
+    );
+  }, [operationalConfigurations, selection.activeCredentialId]);
+
+  const selectCredential = useCallback(
+    (credentialId: number | null) => {
+      void selection.setActiveCredentialId(credentialId);
+    },
+    [selection],
+  );
+
+  const reload = useCallback(async () => {
+    await pedidosWebEnsureActiveLlmCredential();
+    await selection.refresh();
+  }, [selection]);
 
   return {
-    isLoading,
+    isLoading: selection.loading,
     operationalConfigurations,
     selectedConfiguration,
-    selectedCredentialId,
+    selectedCredentialId: selection.activeCredentialId,
     selectCredential,
-    reload: loadState,
+    reload,
+    configurationRequired: selection.configurationRequired,
   };
 }

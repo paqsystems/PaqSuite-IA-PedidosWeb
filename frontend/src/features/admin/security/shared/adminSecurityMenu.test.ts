@@ -36,7 +36,13 @@ describe('adminSecurityMenu', () => {
         routePath: '/admin/usuarios',
         procedimiento: 'seguridad_usuarios',
       }),
-    ).toBe(false);
+    ).toBe(true);
+    expect(
+      isAdminSecurityMenuNode({
+        routePath: '/admin/empresas',
+        procedimiento: 'pw_adminempresas',
+      }),
+    ).toBe(true);
   });
 
   it('oculta roles/permisos cuando el flag esta deshabilitado', () => {
@@ -75,9 +81,7 @@ describe('adminSecurityMenu', () => {
     ];
 
     const filtered = filterMenuTreeForAdminSecurity(tree, false);
-    expect(filtered).toHaveLength(1);
-    expect(filtered[0].children[0].children).toHaveLength(1);
-    expect(filtered[0].children[0].children[0].routePath).toBe('/admin/usuarios');
+    expect(filtered).toHaveLength(0);
   });
 
   it('no filtra cuando el flag esta habilitado', () => {

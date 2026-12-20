@@ -15,7 +15,7 @@ function bench(string $label, callable $fn): void
     echo sprintf("%-45s rows=%5d time=%6.2fs\n", $label, $rows, microtime(true) - $start);
 }
 
-$service = new ArticuloCargaLookupService();
+$service = $app->make(ArticuloCargaLookupService::class);
 
 echo DB::selectOne('SELECT DB_NAME() AS db')->db.PHP_EOL.PHP_EOL;
 

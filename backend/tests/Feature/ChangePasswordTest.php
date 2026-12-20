@@ -35,6 +35,7 @@ final class ChangePasswordTest extends TestCase
         ], $this->authHeaders($token));
 
         $response->assertOk()
+            ->assertJsonPath('error', 0)
             ->assertJsonPath('respuesta', 'auth.passwordChanged')
             ->assertJsonPath('resultado.firstLogin', false);
 

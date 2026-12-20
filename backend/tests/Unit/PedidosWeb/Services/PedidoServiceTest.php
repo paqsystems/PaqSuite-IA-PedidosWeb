@@ -333,10 +333,10 @@ final class PedidoServiceTest extends TestCase
         );
         $schemaBootstrap = new PedidosWebSchemaBootstrap();
         $cierreService = new PresupuestoCierreService($pedidoRepository, $parameterService, $visibilityGuard, $schemaBootstrap);
-        $mailService = new ComprobanteMailService($parameterService, new LogIntegracionService());
+        $mailService = new ComprobanteMailService($parameterService, $this->app->make(LogIntegracionService::class));
 
-        $cabeceraInicialService = new CabeceraInicialService($visibilityGuard, $parameterService);
-        $comprobanteGrabacionValidator = new ComprobanteGrabacionValidator($parameterService);
+        $cabeceraInicialService = $this->app->make(CabeceraInicialService::class);
+        $comprobanteGrabacionValidator = $this->app->make(ComprobanteGrabacionValidator::class);
 
         return new PedidoService(
             $pedidoRepository,

@@ -8,6 +8,7 @@ export type SessionContext = {
   functionalProfile: string;
   codCliente: string | null;
   codVendedor: string | null;
+  installationName: string;
   locale: string;
   theme: string;
   firstLogin: boolean;

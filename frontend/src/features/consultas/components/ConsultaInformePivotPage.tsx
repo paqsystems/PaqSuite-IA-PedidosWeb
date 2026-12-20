@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CellPreparedEvent } from 'devextreme/ui/data_grid';
-import { Column } from 'devextreme-react/data-grid';
-import { ConsultaGrillaPivotShell } from '../../../shared/pivot';
-import { useGridLayouts } from '../../gridLayouts/hooks/useGridLayouts';
-import { DataGridDx, type DataGridDxHandle, type DataGridRowAction } from '../../../shared/ui/grids';
+import { Column, Button as DataGridButton } from 'devextreme-react/data-grid';
+import type { DataGridRowAction } from '../../../shared/ui/grids';
+import { ConsultaGrillaPivotShellSdkAdapter } from '../../../shared/pivot/components/ConsultaGrillaPivotShellSdkAdapter';
+import { PedidosWebProcessPageHead } from '../../../shared/ui/process/PedidosWebProcessPageHead';
+import { processClassNames, ProcessDataGrid } from '@paqsuite/react-core';
+import { useProcessGridSdkProps } from '../../../shared/grid/useProcessGridSdkProps';
 import type { ConsultaMeta } from '../api/consultaApi';
-import { GridRefreshButton } from './GridRefreshButton';
-import { formatConsultaFechaProceso } from '../utils/formatConsultaFechaProceso';
+import { ConsultaFechaProcesoMeta } from './ConsultaFechaProcesoMeta';
 import { ConsultaEmitReportToolbarItem } from '../../emissions/ConsultaEmitReportToolbarItem';
+import '../consultasShared.css';
 
 type BaseRow = Record<string, unknown> & {
   id: string;
@@ -17,6 +19,8 @@ type BaseRow = Record<string, unknown> & {
 type ConsultaInformePivotPageProps<TRecord extends BaseRow> = {
   pageTestId: string;
   pageTitleKey: string;
+  /** Ruta menú (`routeName`) para cabecera §4.3. */
+  menuRouteName: string;
   proceso: string;
   gridId: string;
   pivotConsultaId: string;
@@ -24,15 +28,17 @@ type ConsultaInformePivotPageProps<TRecord extends BaseRow> = {
   loadData: () => Promise<{ items: TRecord[]; meta: ConsultaMeta | null }>;
   columns: React.ReactNode;
   rowActions?: DataGridRowAction<TRecord>[];
-  headerExtra?: React.ReactNode;
+  headerExtra?: React.ReactNode | ((state: { isLoading: boolean }) => React.ReactNode);
   enableDrillDown?: boolean;
   onCellPrepared?: (event: CellPreparedEvent) => void;
   emissionProcessCode?: string;
+  refreshToken?: number;
 };
 
 export function ConsultaInformePivotPage<TRecord extends BaseRow>({
   pageTestId,
-  pageTitleKey,
+  pageTitleKey: _pageTitleKey,
+  menuRouteName,
   proceso,
   gridId,
   pivotConsultaId,
@@ -41,33 +47,19 @@ export function ConsultaInformePivotPage<TRecord extends BaseRow>({
   columns,
   rowActions = [],
   headerExtra,
-  enableDrillDown = false,
   onCellPrepared,
   emissionProcessCode,
+  refreshToken: externalRefreshToken = 0,
 }: ConsultaInformePivotPageProps<TRecord>) {
   const { t, i18n } = useTranslation();
-  const gridRef = useRef<DataGridDxHandle>(null);
-  const { toolbar: layoutToolbar, saveAsDialog } = useGridLayouts({
-    proceso,
-    gridId,
-    gridRef,
-  });
+  const { accessToken, platform } = useProcessGridSdkProps();
   const [rows, setRows] = useState<TRecord[]>([]);
   const [meta, setMeta] = useState<ConsultaMeta | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshToken, setRefreshToken] = useState(0);
-  const [drillDownFilters, setDrillDownFilters] = useState<Record<string, unknown> | null>(null);
-
-  const fechaProcesoLabel = useMemo(() => {
-    const rawValue = meta?.fecha_proceso;
-
-    if (!rawValue) {
-      return t('consultas.fechaProcesoSinDato');
-    }
-
-    return formatConsultaFechaProceso(rawValue, i18n.language);
-  }, [i18n.language, meta?.fecha_proceso, t]);
+  const rowsRef = useRef<TRecord[]>([]);
+  rowsRef.current = rows;
 
   const toolbarEnd = useMemo(
     () => (
@@ -78,18 +70,19 @@ export function ConsultaInformePivotPage<TRecord extends BaseRow>({
             disabled={isLoading || rows.length === 0}
           />
         ) : null}
-        <GridRefreshButton onRefresh={() => setRefreshToken((value) => value + 1)} />
-        {layoutToolbar}
       </>
     ),
-    [emissionProcessCode, isLoading, layoutToolbar, rows.length],
+    [emissionProcessCode, isLoading, rows.length],
   );
 
   useEffect(() => {
     let mounted = true;
 
     const load = async () => {
-      setIsLoading(true);
+      const showBlockingLoader = rowsRef.current.length === 0;
+      if (showBlockingLoader) {
+        setIsLoading(true);
+      }
       setLoadError(null);
 
       try {
@@ -108,7 +101,7 @@ export function ConsultaInformePivotPage<TRecord extends BaseRow>({
 
         setRows([]);
         setMeta(null);
-        setLoadError(t('grid.error.load'));
+        setLoadError('grid.error.load');
       } finally {
         if (mounted) {
           setIsLoading(false);
@@ -121,54 +114,82 @@ export function ConsultaInformePivotPage<TRecord extends BaseRow>({
     return () => {
       mounted = false;
     };
-  }, [loadData, refreshToken, t]);
+  }, [externalRefreshToken, loadData, refreshToken]);
 
-  const visibleRows = useMemo(() => {
-    if (!enableDrillDown || !drillDownFilters) {
-      return rows;
-    }
-
-    return rows.filter((row) =>
-      Object.entries(drillDownFilters).every(([field, value]) => {
-        const rowValue = row[field];
-        return String(rowValue ?? '') === String(value ?? '');
-      }),
-    );
-  }, [drillDownFilters, enableDrillDown, rows]);
+  const resolvedHeaderExtra =
+    typeof headerExtra === 'function' ? headerExtra({ isLoading }) : headerExtra;
 
   return (
-    <section data-testid={pageTestId}>
-      <h2>{t(pageTitleKey)}</h2>
-      <p>{t('consultas.fechaProceso', { value: fechaProcesoLabel })}</p>
-      {headerExtra}
-      <ConsultaGrillaPivotShell
+    <section className={processClassNames.page} data-testid={pageTestId}>
+      <PedidosWebProcessPageHead menuRouteName={menuRouteName} />
+      {resolvedHeaderExtra}
+      <ConsultaFechaProcesoMeta meta={meta} data-testid={`${testIdPrefix}FechaProceso`} />
+      {loadError ? (
+        <div role="alert" data-testid={`${testIdPrefix}Error`}>
+          {t(loadError)}
+        </div>
+      ) : null}
+      <ConsultaGrillaPivotShellSdkAdapter
         consultaId={pivotConsultaId}
-        tipoProceso="informe"
-        testIdPrefix={testIdPrefix}
+        proceso={proceso}
         refreshToken={refreshToken}
-        onRefresh={() => setRefreshToken((value) => value + 1)}
-        onDrillDownFilters={enableDrillDown ? setDrillDownFilters : undefined}
-        gridContent={
-          (
-            <DataGridDx<TRecord>
-              ref={gridRef}
-              proceso={proceso}
-              gridId={gridId}
-              dataSource={visibleRows}
-              keyExpr="id"
-              isLoading={isLoading}
-              loadError={loadError}
-              toolbarEnd={toolbarEnd}
-              rowActions={rowActions}
-              onCellPrepared={onCellPrepared}
-            >
-              <Column dataField="id" visible={false} />
-              {columns}
-            </DataGridDx>
-          ) as ReactNode
-        }
+        renderGridView={(pivotToggleLeading) => (
+          <ProcessDataGrid
+            key={`${gridId}-${i18n.language}`}
+            proceso={proceso}
+            gridId={gridId}
+            dataSource={rows}
+            keyExpr="id"
+            loading={isLoading && rows.length === 0}
+            locale={i18n.language}
+            t={(key) => t(key)}
+            accessToken={accessToken}
+            platform={platform}
+            onRefresh={() => setRefreshToken((value) => value + 1)}
+            toolbarLeading={
+              <>
+                {pivotToggleLeading}
+                {toolbarEnd}
+              </>
+            }
+            onCellPrepared={onCellPrepared}
+          >
+            <Column dataField="id" visible={false} />
+            {rowActions.length > 0 ? (
+              <Column
+                type="buttons"
+                width={Math.max(44, rowActions.length * 40)}
+                caption={t('grid.column.actions')}
+              >
+                {rowActions.map((action) => (
+                  <DataGridButton
+                    key={action.actionKey}
+                    icon={action.icon}
+                    hint={t(action.hintKey)}
+                    visible={(cell) => {
+                      const row = cell.row?.data as TRecord | undefined;
+                      if (!row) {
+                        return false;
+                      }
+                      if (action.visible === undefined) {
+                        return true;
+                      }
+                      return typeof action.visible === 'function' ? action.visible(row) : action.visible;
+                    }}
+                    onClick={(event) => {
+                      const row = event.row?.data as TRecord | undefined;
+                      if (row) {
+                        action.onClick?.(row);
+                      }
+                    }}
+                  />
+                ))}
+              </Column>
+            ) : null}
+            {columns}
+          </ProcessDataGrid>
+        )}
       />
-      {saveAsDialog}
     </section>
   );
 }

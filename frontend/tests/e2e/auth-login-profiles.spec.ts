@@ -158,5 +158,5 @@ test('login con entidad asignada accede al shell y carga el menu', async ({ page
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByTestId('shellHeader')).toBeVisible();
   await expect(page.getByTestId('shellSidebar')).toBeVisible();
-  await expect(page.getByTestId('menuSidebarEmptyState')).toHaveCount(0);
+  await expect(page.getByTestId('menuEmpty')).toHaveCount(0);
 });

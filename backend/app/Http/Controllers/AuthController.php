@@ -6,7 +6,7 @@ use App\Exceptions\AuthFlowException;
 use App\Http\Requests\ChangePasswordRequest;
 use App\Http\Requests\ForgotPasswordRequest;
 use App\Http\Requests\ResetPasswordRequest;
-use App\Http\Responses\ApiResponse;
+use PaqSuite\LaravelCore\Http\Responses\ApiResponse;
 use App\Services\Auth\ChangePasswordService;
 use App\Services\Auth\LoginService;
 use App\Services\Auth\PasswordRecoveryService;

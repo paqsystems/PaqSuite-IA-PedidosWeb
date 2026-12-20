@@ -1,19 +1,19 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthProvider';
-import { updateStoredSessionContext } from '../auth/authStorage';
+import { getStoredSessionContext, updateStoredSessionContext } from '../auth/authStorage';
 import { ApiClientError } from '../../shared/http/client';
 import { updateThemePreference } from './api/updateThemePreference';
 import { CurrentThemeContext } from './hooks/useCurrentTheme';
-import { normalizeThemeKey, resolveInitialTheme } from './model/normalizeThemeKey';
+import { resolveInitialTheme, resolveSessionThemeKey } from './model/normalizeThemeKey';
+import { applyPedidosWebAppearance } from './applyPedidosWebAppearance';
 import { defaultThemeKey } from './model/supportedThemes';
-import { syncDevExtremeTheme } from './syncDevExtremeTheme';
 
 type ThemeProviderProps = {
   children: React.ReactNode;
 };
 
 function applyTheme(themeKey: string): void {
-  syncDevExtremeTheme(themeKey);
+  void applyPedidosWebAppearance(resolveSessionThemeKey(themeKey));
 }
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
@@ -30,44 +30,57 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   );
   const [isSaving, setIsSaving] = useState(false);
   const [saveErrorKey, setSaveErrorKey] = useState<string | null>(null);
+  const lastAppliedThemeRef = useRef<string | null>(
+    resolveSessionThemeKey(getStoredSessionContext()?.theme ?? defaultThemeKey),
+  );
+
+  const applyThemeIfChanged = useCallback((themeKey: string) => {
+    const normalized = resolveSessionThemeKey(themeKey);
+    if (lastAppliedThemeRef.current === normalized) {
+      return normalized;
+    }
+    lastAppliedThemeRef.current = normalized;
+    applyTheme(normalized);
+    return normalized;
+  }, []);
 
   useEffect(() => {
     const nextTheme = isAuthenticated
       ? resolveInitialTheme(sessionContext?.theme)
       : defaultThemeKey;
 
-    applyTheme(nextTheme);
-    setPersistedTheme((previousTheme) => (previousTheme === nextTheme ? previousTheme : nextTheme));
-    setCurrentTheme((previousTheme) => (previousTheme === nextTheme ? previousTheme : nextTheme));
-  }, [isAuthenticated, sessionContext?.theme]);
+    const normalized = applyThemeIfChanged(nextTheme);
+    setPersistedTheme((previousTheme) => (previousTheme === normalized ? previousTheme : normalized));
+    setCurrentTheme((previousTheme) => (previousTheme === normalized ? previousTheme : normalized));
+  }, [applyThemeIfChanged, isAuthenticated, sessionContext?.theme]);
 
   const previewTheme = useCallback((requestedTheme: string) => {
-    const normalizedTheme = normalizeThemeKey(requestedTheme);
+    const normalizedTheme = resolveSessionThemeKey(requestedTheme);
 
     setSaveErrorKey(null);
-    applyTheme(normalizedTheme);
+    applyThemeIfChanged(normalizedTheme);
     setCurrentTheme((previousTheme) => (previousTheme === normalizedTheme ? previousTheme : normalizedTheme));
-  }, []);
+  }, [applyThemeIfChanged]);
 
   const revertThemePreview = useCallback(() => {
     setSaveErrorKey(null);
-    applyTheme(persistedTheme);
+    applyThemeIfChanged(persistedTheme);
     setCurrentTheme((previousTheme) => (previousTheme === persistedTheme ? previousTheme : persistedTheme));
-  }, [persistedTheme]);
+  }, [applyThemeIfChanged, persistedTheme]);
 
   const confirmTheme = useCallback(
     async (requestedTheme: string) => {
-      const normalizedTheme = normalizeThemeKey(requestedTheme);
+      const normalizedTheme = resolveSessionThemeKey(requestedTheme);
 
       if (!isAuthenticated || sessionContext === null) {
-        applyTheme(normalizedTheme);
+        applyThemeIfChanged(normalizedTheme);
         setCurrentTheme(normalizedTheme);
         setPersistedTheme(normalizedTheme);
         return true;
       }
 
       if (normalizedTheme === persistedTheme) {
-        applyTheme(normalizedTheme);
+        applyThemeIfChanged(normalizedTheme);
         setCurrentTheme(normalizedTheme);
         return true;
       }
@@ -76,11 +89,11 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
       setSaveErrorKey(null);
       setIsSaving(true);
       setCurrentTheme(normalizedTheme);
-      applyTheme(normalizedTheme);
+      applyThemeIfChanged(normalizedTheme);
 
       try {
         const envelope = await updateThemePreference(normalizedTheme);
-        const persistedTheme = normalizeThemeKey(envelope.resultado.theme);
+        const persistedTheme = resolveSessionThemeKey(envelope.resultado.theme);
         const nextSessionContext = {
           ...sessionContext,
           theme: persistedTheme,
@@ -88,12 +101,12 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
 
         setSessionContext(nextSessionContext);
         updateStoredSessionContext(nextSessionContext);
-        applyTheme(persistedTheme);
+        applyThemeIfChanged(persistedTheme);
         setCurrentTheme(persistedTheme);
         setPersistedTheme(persistedTheme);
         return true;
       } catch (error) {
-        applyTheme(previousTheme);
+        applyThemeIfChanged(previousTheme);
         setCurrentTheme(previousTheme);
         setPersistedTheme(previousTheme);
 
@@ -107,7 +120,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
         setIsSaving(false);
       }
     },
-    [isAuthenticated, persistedTheme, sessionContext, setSessionContext],
+    [applyThemeIfChanged, isAuthenticated, persistedTheme, sessionContext, setSessionContext],
   );
 
   const value = useMemo(

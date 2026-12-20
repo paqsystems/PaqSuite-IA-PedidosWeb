@@ -16,6 +16,9 @@ final class PedidosWebEmissionPilotApiTest extends TestCase
         parent::setUp();
         $this->setUpAuthenticatesPaqTenant();
 
+        config()->set('paqsuite.instalacion.resolver', 'config');
+        config()->set('paqsuite.instalaciones.DESARROLLO|pedidosweb.nombre', 'PaqSuite Develop');
+
         $this->artisan('paqsuite:seed-menus-mvp')->assertExitCode(0);
         $this->artisan('paqsuite:seed-seguridad-mvp')->assertExitCode(0);
 
@@ -26,9 +29,6 @@ final class PedidosWebEmissionPilotApiTest extends TestCase
         $this->seed(PedidosWebEmissionPilotSeeder::class);
     }
 
-    /**
-     * @dataProvider pilotProcessProvider
-     */
     public function testProcessesCatalogExposesDisplayNames(): void
     {
         $headers = $this->authHeadersFor('supervisor.mvp');
@@ -68,6 +68,9 @@ final class PedidosWebEmissionPilotApiTest extends TestCase
         }
     }
 
+    /**
+     * @dataProvider pilotProcessProvider
+     */
     public function testPilotProcessEmitsPdf(string $processCode): void
     {
         $headers = $this->authHeadersFor('supervisor.mvp');
@@ -93,6 +96,24 @@ final class PedidosWebEmissionPilotApiTest extends TestCase
         $download = $this->get('/api/v1/emissions/jobs/'.$jobId.'/download', $headers);
         $download->assertOk();
         $this->assertStringStartsWith('%PDF', $download->getContent());
+    }
+
+    public function testDesignReportsExposesDxDesignerWhenHostPanelEnabled(): void
+    {
+        config()->set('paqsuiteCapabilities.emissions.dxReporting.mode', 'fake');
+        config()->set('paqsuiteCapabilities.emissions.dxReporting.designerHostPanel', true);
+
+        $headers = $this->authHeadersFor('supervisor.mvp');
+        $processCode = 'pw_pedidosingresados';
+
+        $this->getJson('/api/v1/emissions/design/processes/'.$processCode.'/reports', $headers)
+            ->assertOk()
+            ->assertJsonPath('error', 0)
+            ->assertJsonPath('resultado.designer', 'dx');
+
+        $public = $this->getJson('/api/v1/config/public', $this->tenantHeaders());
+        $public->assertOk()
+            ->assertJsonPath('resultado.emissionDxReportingMode', 'fake');
     }
 
     public function testFieldSchemaAuthenticatedDoesNotReturn3001(): void

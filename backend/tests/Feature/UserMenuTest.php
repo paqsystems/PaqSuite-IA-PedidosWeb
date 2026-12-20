@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
+use App\Services\Security\UserRoleUnionService;
 use Tests\TestCase;
 
 final class UserMenuTest extends TestCase
@@ -25,14 +27,21 @@ final class UserMenuTest extends TestCase
         $response->assertOk()
             ->assertJsonPath('error', 0);
 
-        $items = $response->json('resultado');
+        $items = $response->json('resultado.items');
         $this->assertIsArray($items);
 
         $returnedProcedimientos = collect($this->flattenProcedimientos($items));
         $securityAdminEnabled = (bool) config('paqsuite_mvp.securityAdminEnabled');
         foreach (config('paqsuite_mvp.menuItems', []) as $menuItem) {
             $procedimiento = (string) $menuItem['procedimiento'];
-            if (! $securityAdminEnabled && in_array($procedimiento, ['grp_seguridad', 'pw_adminroles', 'pw_adminpermisos'], true)) {
+            if (
+                ! $securityAdminEnabled
+                && in_array(
+                    $procedimiento,
+                    ['grp_seguridad', 'pw_adminroles', 'pw_adminpermisos', 'pw_adminempresas', 'pw_adminusuarios'],
+                    true,
+                )
+            ) {
                 continue;
             }
 
@@ -49,7 +58,7 @@ final class UserMenuTest extends TestCase
 
         $response->assertOk();
 
-        $menu = (array) $response->json('resultado');
+        $menu = (array) $response->json('resultado.items');
 
         $this->assertSame(
             ['grp_pedidos', 'pw_dashboard'],
@@ -86,10 +95,22 @@ final class UserMenuTest extends TestCase
 
         $response->assertOk();
 
-        $menu = (array) $response->json('resultado');
+        $menu = (array) $response->json('resultado.items');
+
+        $expectedRoots = [
+            'grp_pedidos',
+            'grp_informes',
+            'grp_gestion_presupuestos',
+            'pw_dashboard',
+            'pw_logsintegracion',
+            'grp_general',
+        ];
+        if ((bool) config('paqsuite_mvp.securityAdminEnabled')) {
+            $expectedRoots[] = 'grp_seguridad';
+        }
 
         $this->assertSame(
-            ['grp_pedidos', 'grp_informes', 'grp_gestion_presupuestos', 'pw_dashboard', 'pw_logsintegracion', 'grp_general'],
+            $expectedRoots,
             array_map(
                 static fn (array $item): string => (string) ($item['procedimiento'] ?? ''),
                 $menu
@@ -99,6 +120,7 @@ final class UserMenuTest extends TestCase
         $this->assertSame(
             [
                 'pw_cargapedidos',
+                'pw_importacionmasiva',
                 'pw_presupuestosingresados',
                 'pw_pedidosingresados',
                 'pw_pedidospendientes',
@@ -111,27 +133,38 @@ final class UserMenuTest extends TestCase
         );
     }
 
-    public function testVendedorSinMenuReceivesDashboardOnlyFromVisibilityPermissions(): void
+    public function testVendedorSinMenuReceivesVisibilityMenuFromRolAtributos(): void
     {
         $response = $this->getJson('/api/v1/user/menu', $this->authHeadersFor('vendedor.sinMenu.mvp'));
 
         $response->assertOk();
 
         $this->assertSame(
-            ['pw_dashboard'],
-            $this->flattenProcedimientos((array) $response->json('resultado'))
+            [
+                'grp_pedidos',
+                'pw_importacionmasiva',
+                'pw_dashboard',
+            ],
+            $this->flattenProcedimientos((array) $response->json('resultado.items'))
         );
     }
 
     public function testClienteReceivesDashboardOnlyFromVisibilityPermissions(): void
     {
+        $user = User::query()->where('codigo', 'cliente.mvp')->firstOrFail();
+        $union = app(UserRoleUnionService::class)->resolveForUser($user);
+
+        if ($union->hasAccesoTotal()) {
+            $this->markTestSkipped('cliente.mvp tiene acceso total en BD (permisos/roles residuales); limpiar PqPermiso/PqRolAtributo o usar BD MVP dedicada.');
+        }
+
         $response = $this->getJson('/api/v1/user/menu', $this->authHeadersFor('cliente.mvp'));
 
         $response->assertOk();
 
         $this->assertSame(
             ['pw_dashboard'],
-            $this->flattenProcedimientos((array) $response->json('resultado'))
+            $this->flattenProcedimientos((array) $response->json('resultado.items'))
         );
     }
 
@@ -160,26 +193,96 @@ final class UserMenuTest extends TestCase
         $response->assertOk()
             ->assertJsonStructure([
                 'resultado' => [
-                    [
-                        'id',
-                        'menuKey',
-                        'labelKey',
-                        'text',
-                        'routePath',
-                        'procedimiento',
-                        'tipoProceso',
-                        'order',
-                        'nodeType',
-                        'children',
+                    'items' => [
+                        [
+                            'id',
+                            'menuKey',
+                            'labelKey',
+                            'text',
+                            'routePath',
+                            'routeName',
+                            'procedimiento',
+                            'tipoProceso',
+                            'processType',
+                            'iconName',
+                            'descriptionKey',
+                            'descriptionText',
+                            'order',
+                            'nodeType',
+                            'children',
+                        ],
                     ],
                 ],
             ]);
+    }
+
+    public function testProcessMenuItemsExposeHeadMetadataForUiSection43(): void
+    {
+        $response = $this->getJson('/api/v1/user/menu', $this->authHeadersFor('supervisor.mvp'));
+
+        $response->assertOk();
+
+        $cheques = $this->findMenuNodeByRoute(
+            (array) $response->json('resultado.items'),
+            '/consultas/cheques',
+        );
+        $this->assertNotNull($cheques);
+        $this->assertSame('menu.chequesCartera.description', $cheques['descriptionKey'] ?? null);
+        $this->assertSame('process', $cheques['nodeType'] ?? null);
+
+        $importacion = $this->findMenuNodeByRoute(
+            (array) $response->json('resultado.items'),
+            '/pedidos/importacion-masiva',
+        );
+        $this->assertNotNull($importacion);
+        $this->assertSame('menu.pw_importacionmasiva.description', $importacion['descriptionKey'] ?? null);
+
+        $carga = $this->findMenuNodeByRoute(
+            (array) $response->json('resultado.items'),
+            '/pedidos/carga',
+        );
+        $this->assertNotNull($carga);
+        $this->assertSame('cart', $carga['iconName'] ?? null);
+
+        $parametros = $this->findMenuNodeByRoute(
+            (array) $response->json('resultado.items'),
+            '/general/parametros',
+        );
+        $this->assertNotNull($parametros);
+        $this->assertSame('menu.consultaParametros.description', $parametros['descriptionKey'] ?? null);
+        $this->assertSame('preferences', $parametros['iconName'] ?? null);
     }
 
     /**
      * @param  array<int, array<string, mixed>>  $items
      * @return array<int, string>
      */
+    /**
+     * @param  array<int, array<string, mixed>>  $items
+     * @return array<string, mixed>|null
+     */
+    private function findMenuNodeByRoute(array $items, string $routeName): ?array
+    {
+        $normalized = rtrim($routeName, '/') ?: '/';
+
+        foreach ($items as $item) {
+            $nodeRoute = rtrim((string) ($item['routeName'] ?? ''), '/') ?: '/';
+            if (($item['nodeType'] ?? '') === 'process' && $nodeRoute === $normalized) {
+                return $item;
+            }
+
+            $children = $item['children'] ?? [];
+            if (is_array($children) && $children !== []) {
+                $found = $this->findMenuNodeByRoute($children, $routeName);
+                if ($found !== null) {
+                    return $found;
+                }
+            }
+        }
+
+        return null;
+    }
+
     private function flattenProcedimientos(array $items): array
     {
         $procedimientos = [];

@@ -1,3 +1,5 @@
+@import '../components/pedidosCargaProcessDialog.css';
+
 .pedidosCargaExcelToolbar {
   display: flex;
   flex-direction: row;
@@ -33,6 +35,23 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+}
+
+.pedidosCargaPage__headerEnd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.pedidosCargaPage__header .excel-import-toolbar {
+  width: auto !important;
+  flex: 0 0 auto !important;
+  flex-basis: auto !important;
+  align-self: center !important;
+  margin: 0 !important;
 }
 
 .pedidosCargaPage__tipo {
@@ -161,8 +180,8 @@
 }
 
 .comprobanteLeyendasPie {
-  background: var(--dx-color-main-bg, #fff);
-  border: 1px solid var(--dx-color-border, #e0e0e0);
+  background: var(--pq-process-surface, var(--ps-surface, var(--dx-color-main-bg, #fff)));
+  border: 1px solid var(--pq-process-border, var(--ps-border, var(--dx-color-border, #e0e0e0)));
   border-radius: 8px;
   padding: 1rem;
   box-sizing: border-box;
@@ -236,8 +255,8 @@
 }
 
 .pedidosCargaPage__panel {
-  background: var(--dx-color-main-bg, #fff);
-  border: 1px solid var(--dx-color-border, #e0e0e0);
+  background: var(--pq-process-surface, var(--ps-surface, var(--dx-color-main-bg, #fff)));
+  border: 1px solid var(--pq-process-border, var(--ps-border, var(--dx-color-border, #e0e0e0)));
   border-radius: 8px;
   padding: 1rem;
 }
@@ -420,98 +439,3 @@
   }
 }
 
-.pedidosCargaDialogPopup .dx-popup-content {
-  padding: 1.15rem 1.35rem 1.25rem;
-  box-sizing: border-box;
-}
-
-.pedidosCargaDialogPopup .dx-popup-title {
-  padding-right: 2.75rem;
-}
-
-.pedidosCargaDialogPopup--busy .dx-popup-title {
-  text-align: center;
-}
-
-.pedidosCargaConfirmacionDialog {
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
-  min-height: 5.5rem;
-}
-
-.pedidosCargaConfirmacionDialog__message {
-  margin: 0;
-  line-height: 1.55;
-  font-size: 0.95rem;
-  color: var(--dx-color-text, #333);
-  word-break: break-word;
-}
-
-.pedidosCargaConfirmacionDialog__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-top: auto;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--dx-color-border, rgba(0, 0, 0, 0.12));
-}
-
-.pedidosCargaErroresGrabacionDialog {
-  display: flex;
-  flex-direction: column;
-  gap: 0.95rem;
-}
-
-.pedidosCargaErroresGrabacionDialog__intro {
-  margin: 0;
-  line-height: 1.45;
-  color: var(--dx-color-text-secondary, #5f6368);
-  font-size: 0.92rem;
-}
-
-.pedidosCargaErroresGrabacionDialog__list {
-  margin: 0;
-  padding: 0.75rem 0.75rem 0.75rem 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  max-height: 16rem;
-  overflow-y: auto;
-  border: 1px solid var(--dx-color-border, rgba(0, 0, 0, 0.12));
-  border-radius: 6px;
-  background: var(--dx-color-main-bg, #fafafa);
-}
-
-.pedidosCargaErroresGrabacionDialog__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--dx-color-border, rgba(0, 0, 0, 0.12));
-}
-
-.pedidosCargaArticulosStockLoadPanel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0.65rem 0.35rem 0.35rem;
-  text-align: center;
-}
-
-.pedidosCargaArticulosStockLoadPanel__message {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--dx-color-text, #333);
-}
-
-.pedidosCargaArticulosStockLoadPanel__hint {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.45;
-  color: var(--dx-color-text-secondary, #5f6368);
-  max-width: 22rem;
-}

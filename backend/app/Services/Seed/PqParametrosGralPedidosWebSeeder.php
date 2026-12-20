@@ -13,7 +13,7 @@ final class PqParametrosGralPedidosWebSeeder
         if ($recreateTable) {
             app(PedidosWebDevSchemaBootstrap::class)->recreateParametrosGralTable();
         } elseif (! Schema::hasTable('PQ_parametros_gral')) {
-            app(PedidosWebDevSchemaBootstrap::class)->recreateParametrosGralTable();
+            app(PedidosWebDevSchemaBootstrap::class)->ensureParametrosGralTable();
         }
 
         $items = $this->loadSeedItems($jsonPath);
@@ -36,6 +36,10 @@ final class PqParametrosGralPedidosWebSeeder
      */
     public function insertMissingFromJsonFile(string $jsonPath): int
     {
+        if (! Schema::hasTable('PQ_parametros_gral')) {
+            app(PedidosWebDevSchemaBootstrap::class)->ensureParametrosGralTable();
+        }
+
         if (! Schema::hasTable('PQ_parametros_gral')) {
             return 0;
         }

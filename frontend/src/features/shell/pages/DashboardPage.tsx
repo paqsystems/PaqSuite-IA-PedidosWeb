@@ -78,6 +78,10 @@ function formatUpdatedAt(isoDate: string | undefined, locale: string): string | 
   });
 }
 
+function goToProcess(navigate: (to: string) => void, path: string) {
+  navigate(path);
+}
+
 export function DashboardPage() {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
@@ -276,19 +280,19 @@ export function DashboardPage() {
           <Button
             stylingMode="outlined"
             text={t('dashboard.linkPresupuestos')}
-            onClick={() => navigate('/presupuestos/ingresados')}
+            onClick={() => goToProcess(navigate, '/presupuestos/ingresados')}
             elementAttr={{ 'data-testid': 'nav-presupuestos-ingresados' }}
           />
           <Button
             stylingMode="outlined"
             text={t('dashboard.linkPedidos')}
-            onClick={() => navigate('/pedidos/ingresados')}
+            onClick={() => goToProcess(navigate, '/pedidos/ingresados')}
             elementAttr={{ 'data-testid': 'nav-pedidos-ingresados' }}
           />
           <Button
             stylingMode="outlined"
             text={t('dashboard.linkPedidosPendientes')}
-            onClick={() => navigate('/pedidos/pendientes')}
+            onClick={() => goToProcess(navigate, '/pedidos/pendientes')}
             elementAttr={{ 'data-testid': 'nav-pedidos-pendientes' }}
           />
         </div>

@@ -406,9 +406,15 @@ final class PedidosWebEmissionsController extends Controller
 
     private function designerModeLabel(): string
     {
-        return DxReportingMode::designerLabel(
-            (string) config('paqsuiteCapabilities.emissions.dxReporting.mode', 'fake'),
-        );
+        $mode = (string) config('paqsuiteCapabilities.emissions.dxReporting.mode', 'fake');
+        if (DxReportingMode::isRemote($mode)) {
+            return 'dx';
+        }
+        if ((bool) config('paqsuiteCapabilities.emissions.dxReporting.designerHostPanel', true)) {
+            return 'dx';
+        }
+
+        return DxReportingMode::designerLabel($mode);
     }
 
     /**

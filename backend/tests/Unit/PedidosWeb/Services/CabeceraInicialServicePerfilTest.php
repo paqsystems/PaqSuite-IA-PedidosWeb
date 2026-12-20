@@ -4,7 +4,6 @@ namespace Tests\Unit\PedidosWeb\Services;
 
 use App\Services\PedidosWeb\CabeceraInicialService;
 use App\Services\PedidosWeb\PedidosWebParameterService;
-use App\Services\Visibility\PedidosWebVisibilityGuard;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionMethod;
 use Tests\TestCase;
@@ -14,10 +13,7 @@ final class CabeceraInicialServicePerfilTest extends TestCase
     #[Test]
     public function resolveCodPerfilInicialRetornaNullCuandoParametroEsCero(): void
     {
-        $service = new CabeceraInicialService(
-            $this->createMock(PedidosWebVisibilityGuard::class),
-            new PedidosWebParameterService(),
-        );
+        $service = $this->app->make(CabeceraInicialService::class);
 
         $method = new ReflectionMethod(CabeceraInicialService::class, 'resolveCodPerfilInicial');
         $method->setAccessible(true);
@@ -32,10 +28,7 @@ final class CabeceraInicialServicePerfilTest extends TestCase
     #[Test]
     public function resolveCodPerfilInicialRetornaCodigoCuandoExisteEnCatalogo(): void
     {
-        $service = new CabeceraInicialService(
-            $this->createMock(PedidosWebVisibilityGuard::class),
-            new PedidosWebParameterService(),
-        );
+        $service = $this->app->make(CabeceraInicialService::class);
 
         $method = new ReflectionMethod(CabeceraInicialService::class, 'resolveCodPerfilInicial');
         $method->setAccessible(true);
@@ -64,10 +57,7 @@ final class CabeceraInicialServicePerfilTest extends TestCase
         config()->set('paqsuite_pedidosweb.readFromErp', false);
         config()->set('paqsuite_pedidosweb.defaults.ClienteLeyenda1', 1);
 
-        $service = new CabeceraInicialService(
-            $this->createMock(PedidosWebVisibilityGuard::class),
-            new PedidosWebParameterService(),
-        );
+        $service = $this->app->make(CabeceraInicialService::class);
 
         $cliente = new \App\Models\PqPedidoswebCliente();
         $cliente->leyenda_1 = str_repeat('c', 61);

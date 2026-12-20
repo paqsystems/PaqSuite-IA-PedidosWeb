@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { clickMenuProcess } from '../helpers/menuSidebar';
+import { menuEnvelope } from '../helpers/menuMock';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -120,7 +122,19 @@ async function mockPedidosWebApi(page: import('@playwright/test').Page) {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ error: 0, respuesta: 'ok', resultado: menuFixture }),
+      body: JSON.stringify({ error: 0, respuesta: 'ok', resultado: menuEnvelope(menuFixture) }),
+    });
+  });
+
+  await page.route('**/api/v1/public/config', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        error: 0,
+        respuesta: 'ok',
+        resultado: { securityAdminEnabled: false },
+      }),
     });
   });
 
@@ -338,7 +352,7 @@ async function login(page: import('@playwright/test').Page) {
   await page.locator('input[name="codigo"]').fill('supervisor.mvp');
   await page.locator('input[name="password"]').fill('secret');
   await page.getByTestId('login-submit').click();
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\/dashboard/);
 }
 
 async function seleccionarClienteDemo(page: import('@playwright/test').Page) {
@@ -387,8 +401,8 @@ test('smoke sección 9: login y navegación a carga', async ({ page }) => {
   await mockPedidosWebApi(page);
   await login(page);
 
-  await page.getByTestId('menuSidebarItem-cargaPedidosPresupuestos').click();
-  await expect(page).toHaveURL(/\/pedidos\/carga$/);
+  await clickMenuProcess(page, 'cargaPedidosPresupuestos');
+  await expect(page).toHaveURL(/\/pedidos\/carga/);
   await expect(page.getByTestId('page-pedidos-carga')).toBeVisible();
 });
 
@@ -421,7 +435,7 @@ test('carga: lookup articulos muestra sufijo especial', async ({ page }) => {
   await mockPedidosWebApi(page);
   await login(page);
 
-  await page.getByTestId('menuSidebarItem-cargaPedidosPresupuestos').click();
+  await clickMenuProcess(page, 'cargaPedidosPresupuestos');
   await expect(page.getByTestId('page-pedidos-carga')).toBeVisible();
 
   await seleccionarClienteDemo(page);
@@ -441,7 +455,7 @@ test('carga: grabar pedido muestra confirmación y toast mail fallido', async ({
   await mockPedidosWebApi(page);
   await login(page);
 
-  await page.getByTestId('menuSidebarItem-cargaPedidosPresupuestos').click();
+  await clickMenuProcess(page, 'cargaPedidosPresupuestos');
   await expect(page.getByTestId('page-pedidos-carga')).toBeVisible();
 
   await seleccionarClienteDemo(page);
@@ -467,12 +481,12 @@ test('consulta pedidos ingresados: comprobante visible y export habilitado', asy
   await mockPedidosWebApi(page);
   await login(page);
 
-  await page.getByTestId('menuSidebarItem-pedidosIngresados').click();
-  await expect(page).toHaveURL(/\/pedidos\/ingresados$/);
+  await clickMenuProcess(page, 'pedidosIngresados');
+  await expect(page).toHaveURL(/\/pedidos\/ingresados/);
   await expect(page.getByTestId('page-pedidos-ingresados')).toBeVisible();
   await expect(page.getByRole('gridcell', { name: 'PED-E2E-001' })).toBeVisible({ timeout: 15_000 });
 
   const exportButton = page.getByTestId('gridExportExcel');
-  await expect(exportButton).toBeVisible();
+  await expect(exportButton).toBeVisible({ timeout: 15_000 });
   await expect(exportButton).toBeEnabled();
 });

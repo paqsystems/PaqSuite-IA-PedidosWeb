@@ -3,6 +3,19 @@
 return [
     'columnComment' => [
         'required' => 'OBRIGATORIO',
+        'PEDIDO_INDIVIDUAL' => [
+            'codCliente' => 'Cliente visivel para o seu usuario. Todas as linhas devem usar o mesmo codigo.',
+            'codArticulo' => 'Artigo existente; tipo BASE nao e permitido.',
+            'cantidad' => 'Valor numerico maior que zero.',
+            'precioLista' => 'Opcional; se vazio, resolve pela lista.',
+            'fechaEntrega' => 'Formato data (aaaa-mm-dd).',
+            'observaciones' => 'Texto livre conforme a plantilla.',
+        ],
+        'PEDIDO_MASIVO' => [
+            'codCliente' => 'Cliente do comprovante; agrupa linhas do mesmo pedido.',
+            'codArticulo' => 'Artigo existente; tipo BASE nao e permitido.',
+            'cantidad' => 'Valor numerico maior que zero.',
+        ],
     ],
     'column' => [
         'PEDIDO_INDIVIDUAL' => [

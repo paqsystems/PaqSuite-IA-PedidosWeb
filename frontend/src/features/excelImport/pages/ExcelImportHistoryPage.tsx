@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Column } from 'devextreme-react/data-grid';
@@ -35,30 +35,49 @@ export function ExcelImportHistoryPage() {
   const [estadoFiltro, setEstadoFiltro] = useState<string | null>(null);
   const [fechaDesde, setFechaDesde] = useState<Date | null>(null);
   const [fechaHasta, setFechaHasta] = useState<Date | null>(null);
-
-  const load = useCallback(async () => {
-    setIsLoading(true);
-    setLoadError(null);
-    try {
-      const result = await fetchExcelImportHistorial({
-        page: 1,
-        pageSize: 50,
-        estadoImportacion: estadoFiltro ?? undefined,
-        fechaDesde: fechaDesde ? fechaDesde.toISOString().slice(0, 10) : undefined,
-        fechaHasta: fechaHasta ? fechaHasta.toISOString().slice(0, 10) : undefined,
-      });
-      setRows(result.items);
-    } catch {
-      setLoadError(t('grid.error.load'));
-      setRows([]);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [estadoFiltro, fechaDesde, fechaHasta, t]);
+  const rowsRef = useRef<ExcelHistorialRow[]>([]);
+  rowsRef.current = rows;
 
   useEffect(() => {
+    let mounted = true;
+    const showBlockingLoader = rowsRef.current.length === 0;
+
+    const load = async () => {
+      if (showBlockingLoader) {
+        setIsLoading(true);
+      }
+      setLoadError(null);
+      try {
+        const result = await fetchExcelImportHistorial({
+          page: 1,
+          pageSize: 50,
+          estadoImportacion: estadoFiltro ?? undefined,
+          fechaDesde: fechaDesde ? fechaDesde.toISOString().slice(0, 10) : undefined,
+          fechaHasta: fechaHasta ? fechaHasta.toISOString().slice(0, 10) : undefined,
+        });
+        if (!mounted) {
+          return;
+        }
+        setRows(result.items);
+      } catch {
+        if (!mounted) {
+          return;
+        }
+        setLoadError(t('grid.error.load'));
+        setRows([]);
+      } finally {
+        if (mounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
     void load();
-  }, [load, refreshToken]);
+
+    return () => {
+      mounted = false;
+    };
+  }, [estadoFiltro, fechaDesde, fechaHasta, refreshToken, t]);
 
   const rowActions = useMemo<DataGridRowAction<ExcelHistorialRow>[]>(
     () => [

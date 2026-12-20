@@ -3,19 +3,14 @@
 namespace App\Services\PedidosWeb;
 
 use App\Exceptions\PedidosWebBusinessException;
-use App\Models\PqPedidoswebCliente;
-use App\Models\PqPedidoswebClienteDireccionEntrega;
-use App\Models\PqPedidoswebCondicionVenta;
-use App\Models\PqPedidoswebListaPrecios;
-use App\Models\PqPedidoswebPerfil;
-use App\Models\PqPedidoswebTransporte;
-use App\Models\PqPedidoswebVendedor;
+use App\Repositories\Sp\PedidosWebSpGrabacionValidacionRepository;
 use Illuminate\Support\Facades\Schema;
 
 final class ComprobanteGrabacionValidator
 {
     public function __construct(
         private readonly PedidosWebParameterService $parameterService,
+        private readonly PedidosWebSpGrabacionValidacionRepository $grabacionValidacionRepository,
     ) {}
 
     /**
@@ -42,199 +37,90 @@ final class ComprobanteGrabacionValidator
     {
         $errores = [];
         $codCliente = trim((string) ($cabeceraPayload['cod_cliente'] ?? ''));
+        $codVended = trim((string) ($cabeceraPayload['cod_vended'] ?? ''));
+        $codPerfil = trim((string) ($cabeceraPayload['cod_perfil'] ?? ''));
+        $codCondvta = (int) ($cabeceraPayload['cod_condvta'] ?? 0);
+        $codTranspor = trim((string) ($cabeceraPayload['cod_transpor'] ?? ''));
+        $idDe = (int) ($cabeceraPayload['id_de'] ?? 0);
+        $codLista = (int) ($cabeceraPayload['lista_precios'] ?? 0);
 
         if ($codCliente === '') {
             $errores[] = 'business.clienteRequerido';
-        } else {
-            $this->collectClienteHabilitadoErrors($codCliente, $errores);
         }
 
-        $this->collectVendedorErrors($cabeceraPayload, $errores);
-        $this->collectPerfilErrors($cabeceraPayload, $errores);
-        $this->collectCondicionVentaErrors($cabeceraPayload, $errores);
-        $this->collectTransporteErrors($cabeceraPayload, $errores);
-        $this->collectDireccionEntregaErrors($cabeceraPayload, $codCliente, $errores);
-        $this->collectListaPreciosErrors($cabeceraPayload, $errores);
+        if ($codVended === '') {
+            $errores[] = 'business.vendedorRequerido';
+        }
+
+        if ($codPerfil === '') {
+            $errores[] = 'business.perfilRequerido';
+        }
+
+        if ($codCondvta <= 0) {
+            $errores[] = 'business.condicionVentaRequerida';
+        }
+
+        if ($codTranspor === '') {
+            $errores[] = 'business.transporteRequerido';
+        }
+
+        if ($idDe <= 0) {
+            $errores[] = 'business.direccionEntregaRequerida';
+        }
+
+        if ($codLista <= 0) {
+            $errores[] = 'business.listaPreciosRequerida';
+        }
+
+        $refs = $this->grabacionValidacionRepository->checkCabeceraReferencias(
+            $codCliente,
+            $codVended,
+            $codPerfil,
+            $codCondvta,
+            $codTranspor,
+            $idDe,
+            $codLista,
+        );
+
+        if ($refs !== null) {
+            if ($codCliente !== '' && Schema::hasTable('pq_pedidosweb_clientes')) {
+                if (! $refs->cliente_exists) {
+                    $errores[] = 'business.clienteNotFound';
+                } elseif (! $refs->cliente_habilitado) {
+                    $errores[] = 'business.clienteInhabilitado';
+                }
+            }
+
+            if ($codVended !== '' && Schema::hasTable('pq_pedidosweb_vendedores') && ! $refs->vendedor_exists) {
+                $errores[] = 'business.vendedorInvalido';
+            }
+
+            if ($codPerfil !== '' && Schema::hasTable('pq_pedidosweb_perfil') && ! $refs->perfil_exists) {
+                $errores[] = 'business.perfilInvalido';
+            }
+
+            if ($codCondvta > 0 && Schema::hasTable('pq_pedidosweb_condventa') && ! $refs->condventa_exists) {
+                $errores[] = 'business.condicionVentaInvalida';
+            }
+
+            if ($codTranspor !== '' && Schema::hasTable('pq_pedidosweb_transportes') && ! $refs->transporte_exists) {
+                $errores[] = 'business.transporteInvalido';
+            }
+
+            if ($idDe > 0 && $codCliente !== '' && Schema::hasTable('pq_pedidosweb_clientesde') && ! $refs->direccion_exists) {
+                $errores[] = 'business.direccionEntregaInvalida';
+            }
+
+            if ($codLista > 0 && Schema::hasTable('pq_pedidosweb_listaprecios') && ! $refs->lista_exists) {
+                $errores[] = 'business.listaPreciosInvalida';
+            }
+        }
+
         $this->collectNivelErrors($cabeceraPayload, $errores);
         $this->collectRenglonesGrabablesErrors($renglonesPayload, $errores);
         $this->collectPreciosRenglonesErrors($renglonesPayload, $errores);
 
         return array_values(array_unique($errores));
-    }
-
-    /**
-     * @param  list<string>  $errores
-     */
-    private function collectClienteHabilitadoErrors(string $codCliente, array &$errores): void
-    {
-        if (! Schema::hasTable('pq_pedidosweb_clientes')) {
-            return;
-        }
-
-        $query = PqPedidoswebCliente::query()->where('cod_client', $codCliente);
-
-        if (! Schema::hasColumn('pq_pedidosweb_clientes', 'inhabilitado')) {
-            if ($query->doesntExist()) {
-                $errores[] = 'business.clienteNotFound';
-            }
-
-            return;
-        }
-
-        $cliente = $query->first(['cod_client', 'inhabilitado']);
-
-        if ($cliente === null) {
-            $errores[] = 'business.clienteNotFound';
-
-            return;
-        }
-
-        if ((bool) $cliente->inhabilitado) {
-            $errores[] = 'business.clienteInhabilitado';
-        }
-    }
-
-    /**
-     * @param  array<string, mixed>  $cabeceraPayload
-     * @param  list<string>  $errores
-     */
-    private function collectVendedorErrors(array $cabeceraPayload, array &$errores): void
-    {
-        $codVended = trim((string) ($cabeceraPayload['cod_vended'] ?? ''));
-
-        if ($codVended === '') {
-            $errores[] = 'business.vendedorRequerido';
-
-            return;
-        }
-
-        if (! Schema::hasTable('pq_pedidosweb_vendedores')) {
-            return;
-        }
-
-        if (! PqPedidoswebVendedor::query()->where('cod_vended', $codVended)->exists()) {
-            $errores[] = 'business.vendedorInvalido';
-        }
-    }
-
-    /**
-     * @param  array<string, mixed>  $cabeceraPayload
-     * @param  list<string>  $errores
-     */
-    private function collectPerfilErrors(array $cabeceraPayload, array &$errores): void
-    {
-        $codPerfil = trim((string) ($cabeceraPayload['cod_perfil'] ?? ''));
-
-        if ($codPerfil === '') {
-            $errores[] = 'business.perfilRequerido';
-
-            return;
-        }
-
-        if (! Schema::hasTable('pq_pedidosweb_perfil')) {
-            return;
-        }
-
-        if (! PqPedidoswebPerfil::query()->where('cod_perfil', $codPerfil)->exists()) {
-            $errores[] = 'business.perfilInvalido';
-        }
-    }
-
-    /**
-     * @param  array<string, mixed>  $cabeceraPayload
-     * @param  list<string>  $errores
-     */
-    private function collectCondicionVentaErrors(array $cabeceraPayload, array &$errores): void
-    {
-        $codCondvta = (int) ($cabeceraPayload['cod_condvta'] ?? 0);
-
-        if ($codCondvta <= 0) {
-            $errores[] = 'business.condicionVentaRequerida';
-
-            return;
-        }
-
-        if (! Schema::hasTable('pq_pedidosweb_condventa')) {
-            return;
-        }
-
-        if (! PqPedidoswebCondicionVenta::query()->where('codigo', $codCondvta)->exists()) {
-            $errores[] = 'business.condicionVentaInvalida';
-        }
-    }
-
-    /**
-     * @param  array<string, mixed>  $cabeceraPayload
-     * @param  list<string>  $errores
-     */
-    private function collectTransporteErrors(array $cabeceraPayload, array &$errores): void
-    {
-        $codTranspor = trim((string) ($cabeceraPayload['cod_transpor'] ?? ''));
-
-        if ($codTranspor === '') {
-            $errores[] = 'business.transporteRequerido';
-
-            return;
-        }
-
-        if (! Schema::hasTable('pq_pedidosweb_transportes')) {
-            return;
-        }
-
-        if (! PqPedidoswebTransporte::query()->where('codigo', $codTranspor)->exists()) {
-            $errores[] = 'business.transporteInvalido';
-        }
-    }
-
-    /**
-     * @param  array<string, mixed>  $cabeceraPayload
-     * @param  list<string>  $errores
-     */
-    private function collectDireccionEntregaErrors(array $cabeceraPayload, string $codCliente, array &$errores): void
-    {
-        $idDe = (int) ($cabeceraPayload['id_de'] ?? 0);
-
-        if ($idDe <= 0) {
-            $errores[] = 'business.direccionEntregaRequerida';
-
-            return;
-        }
-
-        if ($codCliente === '' || ! Schema::hasTable('pq_pedidosweb_clientesde')) {
-            return;
-        }
-
-        $exists = PqPedidoswebClienteDireccionEntrega::query()
-            ->where('cod_client', $codCliente)
-            ->where('id_de', $idDe)
-            ->exists();
-
-        if (! $exists) {
-            $errores[] = 'business.direccionEntregaInvalida';
-        }
-    }
-
-    /**
-     * @param  array<string, mixed>  $cabeceraPayload
-     * @param  list<string>  $errores
-     */
-    private function collectListaPreciosErrors(array $cabeceraPayload, array &$errores): void
-    {
-        $codLista = (int) ($cabeceraPayload['lista_precios'] ?? 0);
-
-        if ($codLista <= 0) {
-            $errores[] = 'business.listaPreciosRequerida';
-
-            return;
-        }
-
-        if (! Schema::hasTable('pq_pedidosweb_listaprecios')) {
-            return;
-        }
-
-        if (! PqPedidoswebListaPrecios::query()->where('cod_lista', $codLista)->exists()) {
-            $errores[] = 'business.listaPreciosInvalida';
-        }
     }
 
     /**

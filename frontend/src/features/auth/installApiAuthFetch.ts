@@ -1,4 +1,10 @@
-import { bootstrapApiBaseUrl, clienteHeaderName, resolveRequestUrl } from '@paqsuite/react-core';
+import {
+  bootstrapApiBaseUrl,
+  clienteHeaderName,
+  resolveRequestUrl,
+  setApiUnauthorizedHandler,
+} from '@paqsuite/react-core';
+import { dispatchAuthExpired } from './authEvents';
 import { getStoredToken } from '../auth/authStorage';
 import { buildTenantHeaders } from '../../shared/http/client';
 import { isNativeApp } from '../../shared/platform/isNativeApp';
@@ -10,6 +16,10 @@ export function installApiAuthFetch(): void {
   if (typeof window === 'undefined') {
     return;
   }
+
+  setApiUnauthorizedHandler(() => {
+    dispatchAuthExpired('auth.unauthenticated');
+  });
 
   const flaggedWindow = window as Window & { __paqPedidosWebApiAuthFetch?: boolean };
   if (flaggedWindow.__paqPedidosWebApiAuthFetch) {

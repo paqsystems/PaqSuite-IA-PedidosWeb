@@ -1,28 +1,36 @@
 {
   "rewrites": [
     {
+      "source": "/api/v1",
+      "destination": "https://pedidosweb-paqsystems-dev.on-forge.com/api/v1"
+    },
+    {
+      "source": "/api/v1/:path*",
+      "destination": "https://pedidosweb-paqsystems-dev.on-forge.com/api/v1/:path*"
+    },
+    {
       "source": "/DXXRD",
-      "destination": "https://demopedidosweb.on-forge.com/DXXRD"
+      "destination": "https://backend.pedidosweb2026.paqsystems.com/DXXRD"
     },
     {
       "source": "/DXXRD/:path*",
-      "destination": "https://demopedidosweb.on-forge.com/DXXRD/:path*"
+      "destination": "https://backend.pedidosweb2026.paqsystems.com/DXXRD/:path*"
     },
     {
       "source": "/DXXRDV",
-      "destination": "https://demopedidosweb.on-forge.com/DXXRDV"
+      "destination": "https://backend.pedidosweb2026.paqsystems.com/DXXRDV"
     },
     {
       "source": "/DXXRDV/:path*",
-      "destination": "https://demopedidosweb.on-forge.com/DXXRDV/:path*"
+      "destination": "https://backend.pedidosweb2026.paqsystems.com/DXXRDV/:path*"
     },
     {
       "source": "/DXXQB",
-      "destination": "https://demopedidosweb.on-forge.com/DXXQB"
+      "destination": "https://backend.pedidosweb2026.paqsystems.com/DXXQB"
     },
     {
       "source": "/DXXQB/:path*",
-      "destination": "https://demopedidosweb.on-forge.com/DXXQB/:path*"
+      "destination": "https://backend.pedidosweb2026.paqsystems.com/DXXQB/:path*"
     },
     {
       "source": "/((?!assets/).*)",

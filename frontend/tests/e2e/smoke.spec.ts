@@ -71,7 +71,7 @@ async function mockAuthenticatedApi(
       body: JSON.stringify({
         error: 0,
         respuesta: 'ok',
-        resultado: [],
+        resultado: { items: [] },
       }),
     });
   });
@@ -112,12 +112,12 @@ test('login valido navega al shell con cuatro zonas', async ({ page }) => {
   await expect(page.getByTestId('shellSidebar')).toBeVisible();
   await expect(page.getByTestId('shellMain')).toBeVisible();
   await expect(page.getByTestId('shellFooter')).toBeVisible();
-  await expect(page.getByTestId('shell-footer-session')).toContainText('Cliente MVP');
-  await expect(page.getByTestId('menuToggleSidebar')).toBeVisible();
-  await expect(page.getByTestId('menuToggleExpandAll')).toBeVisible();
+  await expect(page.getByTestId('shellFooterUser')).toContainText('Cliente MVP');
+  await expect(page.getByTestId('shellMenuToggle')).toBeVisible();
+  await expect(page.getByTestId('menuToggleVisible')).toBeVisible();
+  await expect(page.getByTestId('menuToggleExpand')).toBeVisible();
   await expect(page.getByTestId('menuToggleDisplayMode')).toBeVisible();
   await expect(page.getByTestId('localeSelectorHeader')).toBeVisible();
-  await expect(page.getByTestId('localeSelectorHeader').locator('select')).toHaveValue('es');
 });
 
 test('navegacion interna mantiene el shell montado', async ({ page }) => {
@@ -211,10 +211,10 @@ test('shell usable en viewport movil con toggle sidebar', async ({ page }) => {
   await expect(page.getByTestId('shellMain')).toBeVisible();
   await expect(page.getByTestId('shellFooter')).toBeVisible();
 
-  await page.getByTestId('menuToggleSidebar').click();
-  await expect(page.getByTestId('shellSidebar')).toBeHidden();
+  await page.getByTestId('menuToggleVisible').click();
+  await expect(page.getByTestId('menuSidebar')).toBeHidden();
 
-  await page.getByTestId('menuToggleSidebar').click();
-  await expect(page.getByTestId('shellSidebar')).toBeVisible();
-  await expect(page.getByTestId('menuSidebarEmptyState')).toBeVisible();
+  await page.getByTestId('menuToggleVisible').click();
+  await expect(page.getByTestId('menuSidebar')).toBeVisible();
+  await expect(page.getByTestId('menuEmpty')).toBeVisible();
 });

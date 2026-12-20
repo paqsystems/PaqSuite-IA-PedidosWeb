@@ -31,10 +31,18 @@ Endpoints de consulta con visibilidad, paginación y preparación para exportaci
 - **Cantidad venta** (`cantidadVenta` desde `cantidad_venta`) en consulta **Detalle de Pedidos** (`GET .../consultas/detalle-pedidos`, HU-101-028) — CC PQ #10. **Fuera:** listados cabecera (ingresados / pendientes / presupuestos).
 - **Especial artículo** (`especial` string: `""` o `"*"`) en consulta **Detalle de Pedidos** — CC PQ #17. Origen: `pq_pedidosweb_articulos.especial` vía join del renglón.
 
+## GEN-15 — emisión desde consultas (CC PQ #19)
+
+Contratos API para **field-schema** y **emisión** (PDF u formato GEN-15 pinneado) sobre los ocho `procedimiento` emisibles, reutilizando datos de lectura por **SP** (regla 74) y envelope GEN-20:
+
+`pw_presupuestosingresados`, `pw_pedidosingresados`, `pw_pedidospendientes`, `pw_detallepedidos`, `pw_deudaclientes`, `pw_consultacheques`, `pw_historialventas`, `pw_consultastock`.
+
+Rutas host bajo `/api/v1/emissions/*` + adapters consulta; persistencia de plantillas en GEN-15 transversal. Detalle: [HU-101-055](../../03-historias-usuario/101-PedidosWeb/HU-101-055-emision-reportes-informes.md) · [TR-SPEC-101-07](../../04-tareas/101-PedidosWeb/TR-SPEC-101-07-consultas-api.md) § CC #19.
+
 ## Fuera de scope
 
-- **PDF** — futuro [SPEC-001-06-emision](../001-Generaliddes/SPEC-001-06-emision.md) (AMB-C08)
 - Pantallas React (101-11)
+- Persistencia motor plantillas fuera del contrato GEN-15 SDK
 
 ## Dependencias
 
@@ -43,7 +51,7 @@ Endpoints de consulta con visibilidad, paginación y preparación para exportaci
 
 ## HU relacionadas
 
-HU-101-015…018, HU-101-021…023
+HU-101-015…018, HU-101-021…023, [HU-101-055](../../03-historias-usuario/101-PedidosWeb/HU-101-055-emision-reportes-informes.md) (emisión)
 
 ## Definición de listo
 
@@ -65,3 +73,4 @@ HU-101-015…018, HU-101-021…023
 | 30/07/2026 | CC PQ #10 | `cantidadVenta` en detalle pedidos (no cabecera) |
 | 31/08/2026 | Parte I | Unificación `SPEC-101-07-consultas-api-update`. Sin updates abiertos |
 | 21/09/2026 | Parte I · CC PQ #17 | Unificación `SPEC-101-07-consultas-api-update`: campo `especial` en detalle pedidos |
+| 06/12/2026 | Parte I · CC PQ #19 | Unificación `SPEC-101-07-consultas-api-update` (GEN-15 emisión API). Sin updates abiertos 101-07 |

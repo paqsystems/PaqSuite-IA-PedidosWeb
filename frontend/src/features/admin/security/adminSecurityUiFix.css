@@ -1,0 +1,73 @@
+/**
+ * PedidosWeb — ajustes visuales GEN-06 Seguridad (host).
+ * El SDK usa `Button` outlined sin `type="default"` en Permisos; PaqSystems solo estiliza
+ * `.dx-button-default` en paqsuite-framework.css. Los checkboxes de atributos por rol
+ * heredan DX genérico y quedan invisibles sobre `ps-card` blanca.
+ */
+
+html[data-ps-theme] .pqPermisosPageHead .ps-page-actions .dx-button-mode-outlined.dx-button-normal,
+html[data-ps-theme] .pqPermisosBulkModal .dx-button-mode-outlined.dx-button-normal {
+  background: var(--ps-surface);
+  border: 1.5px solid var(--ps-primary);
+  color: var(--ps-primary);
+  font-weight: 600;
+  border-radius: var(--ps-r-ctrl);
+}
+
+html[data-ps-theme] .pqPermisosPageHead .ps-page-actions .dx-button-mode-outlined.dx-button-normal.dx-state-hover,
+html[data-ps-theme] .pqPermisosBulkModal .dx-button-mode-outlined.dx-button-normal.dx-state-hover {
+  background: var(--ps-primary-soft);
+  border-color: var(--ps-primary-hover);
+  color: var(--ps-primary-hover);
+}
+
+html[data-ps-theme] .pqPermisosPageHead .ps-page-actions .dx-button-mode-contained.dx-button-default,
+html[data-ps-theme] .pqRolAtributosPage .ps-page-actions .dx-button-mode-contained.dx-button-default {
+  font-weight: 600;
+  border-radius: var(--ps-r-ctrl);
+}
+
+/* Tono de borde más legible que --ps-input-border (#CFE1ED) sobre blanco. */
+html[data-ps-theme] .pqRolAtributosCard .pqRolAtributosProcessRow__flag .dx-checkbox:not(.dx-checkbox-checked) .dx-checkbox-icon {
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid color-mix(in srgb, var(--ps-muted) 72%, var(--ps-text));
+  background-color: var(--ps-surface);
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+html[data-ps-theme] .pqRolAtributosCard .pqRolAtributosProcessRow__flag .dx-checkbox.dx-state-hover:not(.dx-checkbox-checked) .dx-checkbox-icon {
+  border-color: color-mix(in srgb, var(--ps-focus) 55%, var(--ps-text));
+}
+
+html[data-ps-theme] .pqRolAtributosCard .pqRolAtributosTree .dx-treeview-item.dx-state-selected .dx-checkbox:not(.dx-checkbox-checked) .dx-checkbox-icon,
+html[data-ps-theme] .pqRolAtributosCard .pqRolAtributosTree .dx-treeview-item.dx-state-focused .dx-checkbox:not(.dx-checkbox-checked) .dx-checkbox-icon {
+  border-color: color-mix(in srgb, #ffffff 88%, var(--ps-primary));
+  background-color: color-mix(in srgb, #ffffff 22%, transparent);
+}
+
+html[data-ps-theme] .pqRolAtributosCard .pqRolAtributosProcessRow__flag .dx-checkbox.dx-checkbox-checked .dx-checkbox-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+}
+
+html[data-ps-theme] .pqRolAtributosCard .pqRolAtributosProcessRow__flag .dx-checkbox.dx-checkbox-checked .dx-checkbox-icon {
+  background-color: var(--ps-primary);
+  border-color: var(--ps-primary);
+  color: var(--ps-primary-text);
+}
+
+html[data-ps-theme] .pqRolAtributosCard .pqRolAtributosProcessRow__flag .dx-checkbox.dx-state-disabled .dx-checkbox-icon {
+  opacity: 0.45;
+}
+
+html[data-ps-theme] .pqRolAtributosCard .pqRolAtributosProcessRow__flag {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-ps-theme] .pqRolAtributosCard .pqRolAtributosProcessRow__flag .dx-checkbox {
+  pointer-events: auto;
+}

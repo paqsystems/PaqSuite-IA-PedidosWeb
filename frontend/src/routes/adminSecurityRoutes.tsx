@@ -18,7 +18,24 @@ const PermisosAdminPage = lazy(() =>
   })),
 );
 
-export type AdminSecurityRoutePath = '/admin/roles' | '/admin/roles/:rolId/atributos' | '/admin/permisos';
+const EmpresasAdminPage = lazy(() =>
+  import('../features/admin/security/EmpresasAdminPage').then((module) => ({
+    default: module.EmpresasAdminPage,
+  })),
+);
+
+const UsuariosAdminPage = lazy(() =>
+  import('../features/admin/security/UsuariosAdminPage').then((module) => ({
+    default: module.UsuariosAdminPage,
+  })),
+);
+
+export type AdminSecurityRoutePath =
+  | '/admin/roles'
+  | '/admin/roles/:rolId/atributos'
+  | '/admin/permisos'
+  | '/admin/empresas'
+  | '/admin/usuarios';
 
 export type AdminSecurityRoute = {
   path: AdminSecurityRoutePath;
@@ -45,5 +62,13 @@ export const adminSecurityRoutes: AdminSecurityRoute[] = [
   {
     path: '/admin/permisos',
     element: withSuspense(<PermisosAdminPage />, 'page-loading-admin-permisos'),
+  },
+  {
+    path: '/admin/empresas',
+    element: withSuspense(<EmpresasAdminPage />, 'page-loading-admin-empresas'),
+  },
+  {
+    path: '/admin/usuarios',
+    element: withSuspense(<UsuariosAdminPage />, 'page-loading-admin-usuarios'),
   },
 ];

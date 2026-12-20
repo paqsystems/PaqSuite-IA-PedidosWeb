@@ -34,10 +34,7 @@ final class PedidoIndividualRowResolverLeyendasTest extends TestCase
         config()->set('paqsuite_pedidosweb.readFromErp', false);
 
         $resolver = new PedidoIndividualRowResolver(
-            new CabeceraInicialService(
-                $this->createMock(PedidosWebVisibilityGuard::class),
-                new PedidosWebParameterService(),
-            ),
+            $this->app->make(CabeceraInicialService::class),
             $articuloRepository,
             new PedidosWebParameterService(),
             $this->createMock(PedidosWebVisibilityGuard::class),

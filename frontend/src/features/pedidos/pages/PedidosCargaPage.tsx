@@ -10,8 +10,9 @@ import { isDevExtremeUserChange } from '../../../shared/ui/devextremeUserChange'
 import { isNativeApp } from '../../../shared/platform/isNativeApp';
 import { useRequiredSessionContext } from '../../auth/AuthProvider';
 import { fetchPublicConfig } from '../../config/api/publicConfigApi';
-import { ExcelImportHostToolbar } from '../../excelImport/components/ExcelImportHostToolbar';
-import type { ExcelImportHostResult } from '../../excelImport/types/excelImportHostTypes';
+import { ExcelImportToolbar } from '@paqsuite/react-core';
+import { PedidosWebProcessPageShell } from '../../../shared/ui/process/PedidosWebProcessPageHead';
+import type { ExcelImportCompletePayload } from '@paqsuite/react-core';
 import {
   cancelarEdicionPedido,
   copiarComprobante,
@@ -51,10 +52,12 @@ import {
 import { actualizarPreciosRenglonesPorLista } from '../utils/actualizarPreciosRenglones';
 import { mergeArticulosStockPrecios } from '../utils/mergeArticulosStockPrecios';
 import { EXCEL_PROCESO_PEDIDO_INDIVIDUAL } from '../constants/excelImportCarga';
+import { extractValidRowsFromGenExcelComplete } from '../utils/mapGenExcelImportComplete';
 import {
   isPedidosCargaExcelImportDisabled,
   mapExcelRowToCabecera,
   mapExcelRowsToRenglones,
+  type ExcelImportRowPayload,
 } from '../utils/mapExcelImportToCarga';
 import {
   calcularBonificacionNeta,
@@ -80,7 +83,7 @@ import {
   resolvePedidosCargaErroresDialogCopy,
   type PedidosCargaErroresDialogContext,
 } from '../utils/resolvePedidosCargaErroresDialogCopy';
-import { CargaAsistenteIaPanel } from '../cargaAsistenteIa/components/CargaAsistenteIaPanel';
+import { CargaAsistenteIaSdkPanel } from '../cargaAsistenteIa/components/CargaAsistenteIaSdkPanel';
 import {
   buildCargaAsistenteDraftContext,
   mapFunctionalProfileToPerfilUsuario,
@@ -1264,12 +1267,12 @@ function PedidosCargaWebPage() {
   const erroresDialogCopy = resolvePedidosCargaErroresDialogCopy(erroresDialogContext);
 
   const handleExcelImportComplete = useCallback(
-    async (result: ExcelImportHostResult) => {
-      if (result.validRows.length === 0) {
+    async (validRows: ExcelImportRowPayload[]) => {
+      if (validRows.length === 0) {
         return;
       }
 
-      const firstRow = result.validRows[0];
+      const firstRow = validRows[0];
       const codCliente = String(firstRow.cod_cliente ?? '').trim();
       if (!codCliente) {
         return;
@@ -1286,7 +1289,7 @@ function PedidosCargaWebPage() {
           mergedCabecera.bonif2,
           mergedCabecera.bonif3,
         );
-        const importedRenglones = mapExcelRowsToRenglones(result.validRows);
+        const importedRenglones = mapExcelRowsToRenglones(validRows);
 
         setSelectedCliente(codCliente);
         setCatalogos(cabeceraResult.catalogos);
@@ -1313,18 +1316,61 @@ function PedidosCargaWebPage() {
     [captureLeyendasSnapshot, openErroresDialog, t],
   );
 
+  const cargaHeadActions = (
+    <div className="pedidosCargaPage__headerEnd">
+      <p className="pedidosCargaPage__tipo" data-testid="label-tipo-comprobante">
+        {tipoComprobanteLabel}
+      </p>
+      {excelImportEnabled && !isImportacionMasivaReadonly && !isNativeApp() ? (
+        <ExcelImportToolbar
+          processCode={EXCEL_PROCESO_PEDIDO_INDIVIDUAL}
+          capabilityEnabled={excelImportEnabled}
+          disabled={excelImportDisabled}
+          t={(key) => t(key)}
+          onComplete={(payload: ExcelImportCompletePayload) => {
+            void handleExcelImportComplete(extractValidRowsFromGenExcelComplete(payload));
+          }}
+        />
+      ) : null}
+      {!isImportacionMasivaReadonly ? (
+        <CargaAsistenteIaSdkPanel
+              consultasHostId="pedidosCargaAsistenteConsultas"
+              buildDraftContext={buildAsistenteDraftContext}
+              readOnly={readOnly}
+              onSelectCliente={async (codCliente) => {
+                await handleClienteChange(codCliente);
+              }}
+              onClearDraft={() => {
+                void handleClienteChange(null);
+              }}
+              onAddRenglon={handleAsistenteAddRenglon}
+              onUpdateRenglon={handleAsistenteUpdateRenglon}
+              onRemoveRenglon={handleAsistenteRemoveRenglon}
+              onUpdateCabeceraField={handleAsistenteUpdateCabeceraField}
+              onPatchCabeceraFields={handleAsistentePatchCabeceraFields}
+              onGrabarPedido={() => {
+                void saveComprobante('pedido');
+              }}
+              onGrabarPresupuesto={() => {
+                void saveComprobante('presupuesto');
+              }}
+              onApplyImageExtract={handleAsistenteApplyImageExtract}
+            />
+      ) : null}
+    </div>
+  );
+
   return (
-    <section className="pedidosCargaPage" data-testid="page-pedidos-carga">
+    <PedidosWebProcessPageShell
+      menuRouteName="/pedidos/carga"
+      pageTestId="page-pedidos-carga"
+      headActions={cargaHeadActions}
+    >
+      <div className="pedidosCargaPage">
       {isImportacionMasivaReadonly ? (
         <span hidden data-testid="cargaModoReadonlyMasiva" aria-hidden="true" />
       ) : null}
-
-      <div className="pedidosCargaPage__header">
-        <h2>{t('pages.pedidosCarga')}</h2>
-        <p className="pedidosCargaPage__tipo" data-testid="label-tipo-comprobante">
-          {tipoComprobanteLabel}
-        </p>
-      </div>
+      <div id="pedidosCargaAsistenteConsultas" />
 
       {readOnly ? (
         <p data-testid="label-modo-solo-lectura">{t('pedidos.carga.modoSoloLectura')}</p>
@@ -1336,17 +1382,10 @@ function PedidosCargaWebPage() {
         </p>
       ) : null}
 
-      {excelImportEnabled && !isImportacionMasivaReadonly ? (
-        <div className="pedidosCargaExcelToolbar" data-testid="pedidos-carga-excel-toolbar">
-          <p className="pedidosCargaExcelToolbar__hint">{t('pedidos.carga.excelImport.toolbarHint')}</p>
-          <ExcelImportHostToolbar
-            codigoProceso={EXCEL_PROCESO_PEDIDO_INDIVIDUAL}
-            disabled={excelImportDisabled}
-            onComplete={(result) => {
-              void handleExcelImportComplete(result);
-            }}
-          />
-        </div>
+      {excelImportEnabled && !isImportacionMasivaReadonly && !isNativeApp() ? (
+        <p className="pedidosCargaExcelToolbar__hint" data-testid="pedidos-carga-excel-toolbar">
+          {t('pedidos.carga.excelImport.toolbarHint')}
+        </p>
       ) : null}
 
       {isImportacionMasivaReadonly ? (
@@ -1657,30 +1696,6 @@ function PedidosCargaWebPage() {
           </section>
         </div>
 
-        {!isImportacionMasivaReadonly ? (
-          <CargaAsistenteIaPanel
-            buildDraftContext={buildAsistenteDraftContext}
-            readOnly={readOnly}
-            onSelectCliente={async (codCliente) => {
-              await handleClienteChange(codCliente);
-            }}
-            onClearDraft={() => {
-              void handleClienteChange(null);
-            }}
-            onAddRenglon={handleAsistenteAddRenglon}
-            onUpdateRenglon={handleAsistenteUpdateRenglon}
-            onRemoveRenglon={handleAsistenteRemoveRenglon}
-            onUpdateCabeceraField={handleAsistenteUpdateCabeceraField}
-            onPatchCabeceraFields={handleAsistentePatchCabeceraFields}
-            onGrabarPedido={() => {
-              void saveComprobante('pedido');
-            }}
-            onGrabarPresupuesto={() => {
-              void saveComprobante('presupuesto');
-            }}
-            onApplyImageExtract={handleAsistenteApplyImageExtract}
-          />
-        ) : null}
       </div>
 
       <PedidosCargaArticulosStockLoadPanel visible={articulosStockPrecargaPendiente} />
@@ -1725,6 +1740,7 @@ function PedidosCargaWebPage() {
         onHiding={() => setMailToastVisible(false)}
         elementAttr={{ 'data-testid': 'toast-mail-envio-fallido' }}
       />
-    </section>
+      </div>
+    </PedidosWebProcessPageShell>
   );
 }

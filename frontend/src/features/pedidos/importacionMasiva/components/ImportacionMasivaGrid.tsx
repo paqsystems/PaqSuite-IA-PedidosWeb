@@ -1,8 +1,7 @@
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Column } from 'devextreme-react/data-grid';
+import { Button as DataGridButton, Column } from 'devextreme-react/data-grid';
 import Switch from 'devextreme-react/switch';
-import { DataGridDx, type DataGridRowAction } from '../../../../shared/ui/grids';
+import { ProcessDataGrid } from '@paqsuite/react-core';
 import type { BorradorFila } from '../types/importacionMasivaTypes';
 
 type ImportacionMasivaGridRow = BorradorFila & { id: string };
@@ -24,36 +23,42 @@ export function ImportacionMasivaGrid({
 }: ImportacionMasivaGridProps) {
   const { t } = useTranslation();
 
-  const rowActions = useMemo<DataGridRowAction<ImportacionMasivaGridRow>[]>(
-    () => [
-      {
-        actionKey: 'consultar',
-        icon: 'find',
-        hintKey: 'pedidos.importacionMasiva.consultar',
-        onClick: (row) => onConsultar(row),
-      },
-      {
-        actionKey: 'eliminar',
-        icon: 'trash',
-        hintKey: 'pedidos.importacionMasiva.eliminar',
-        onClick: (row) => onEliminar(row),
-      },
-    ],
-    [onConsultar, onEliminar],
-  );
-
   return (
-    <DataGridDx<ImportacionMasivaGridRow>
+    <ProcessDataGrid
       proceso="pw_importacionmasiva"
       gridId="importacionMasivaBorrador"
       dataSource={filas}
       keyExpr="id"
-      isLoading={disabled}
+      loading={disabled}
+      disabled={disabled}
       exportEnabled={false}
-      enableGrouping={false}
-      emptyMessageKey="pedidos.importacionMasiva.gridVacia"
-      rowActions={rowActions}
+      groupPanelVisible={false}
+      t={(key) => t(key)}
     >
+      <Column type="buttons" width={88} caption={t('grid.column.actions')}>
+        <DataGridButton
+          name="consultar"
+          icon="find"
+          hint={t('pedidos.importacionMasiva.consultar')}
+          onClick={(event) => {
+            const row = event.row?.data as ImportacionMasivaGridRow | undefined;
+            if (row) {
+              onConsultar(row);
+            }
+          }}
+        />
+        <DataGridButton
+          name="eliminar"
+          icon="trash"
+          hint={t('pedidos.importacionMasiva.eliminar')}
+          onClick={(event) => {
+            const row = event.row?.data as ImportacionMasivaGridRow | undefined;
+            if (row) {
+              onEliminar(row);
+            }
+          }}
+        />
+      </Column>
       <Column dataField="cabecera.codCliente" caption={t('pedidos.importacionMasiva.columnCliente')} />
       <Column
         dataField="cabecera.razonSocial"
@@ -102,6 +107,6 @@ export function ImportacionMasivaGrid({
         format="#,##0.00"
       />
       <Column dataField="errorGrabacion" caption={t('pedidos.importacionMasiva.columnError')} />
-    </DataGridDx>
+    </ProcessDataGrid>
   );
 }

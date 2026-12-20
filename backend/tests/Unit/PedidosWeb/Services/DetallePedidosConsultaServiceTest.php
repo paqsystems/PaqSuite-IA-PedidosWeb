@@ -2,49 +2,17 @@
 
 namespace Tests\Unit\PedidosWeb\Services;
 
-use App\Models\PqPedidoswebArticulo;
-use App\Models\PqPedidoswebPedidoDetalle;
-use App\Services\PedidosWeb\DetallePedidosConsultaService;
-use PHPUnit\Framework\Attributes\Test;
-use ReflectionMethod;
+use App\Repositories\Sp\PedidosWebSpDetallePedidosConsultaRepository;
 use Tests\TestCase;
 
 final class DetallePedidosConsultaServiceTest extends TestCase
 {
-    #[Test]
-    public function resolveEspecialArticuloDevuelveAsteriscoCuandoEsTrue(): void
+    public function testResolveEspecialArticuloDelegadoAlRepositorioSp(): void
     {
-        $articulo = new PqPedidoswebArticulo(['especial' => true]);
-        $detalle = new PqPedidoswebPedidoDetalle;
-        $detalle->setRelation('articulo', $articulo);
+        $repo = $this->app->make(PedidosWebSpDetallePedidosConsultaRepository::class);
 
-        $this->assertSame('*', $this->invokeResolveEspecialArticulo($detalle));
-    }
-
-    #[Test]
-    public function resolveEspecialArticuloDevuelveVacioCuandoEsFalse(): void
-    {
-        $articulo = new PqPedidoswebArticulo(['especial' => false]);
-        $detalle = new PqPedidoswebPedidoDetalle;
-        $detalle->setRelation('articulo', $articulo);
-
-        $this->assertSame('', $this->invokeResolveEspecialArticulo($detalle));
-    }
-
-    #[Test]
-    public function resolveEspecialArticuloDevuelveVacioSinArticuloRelacionado(): void
-    {
-        $detalle = new PqPedidoswebPedidoDetalle;
-
-        $this->assertSame('', $this->invokeResolveEspecialArticulo($detalle));
-    }
-
-    private function invokeResolveEspecialArticulo(PqPedidoswebPedidoDetalle $detalle): string
-    {
-        $service = $this->app->make(DetallePedidosConsultaService::class);
-        $method = new ReflectionMethod(DetallePedidosConsultaService::class, 'resolveEspecialArticulo');
-        $method->setAccessible(true);
-
-        return (string) $method->invoke($service, $detalle);
+        $this->assertSame('*', $repo->resolveEspecialArticulo((object) ['articulo_especial' => true]));
+        $this->assertSame('', $repo->resolveEspecialArticulo((object) ['articulo_especial' => false]));
+        $this->assertSame('', $repo->resolveEspecialArticulo((object) []));
     }
 }

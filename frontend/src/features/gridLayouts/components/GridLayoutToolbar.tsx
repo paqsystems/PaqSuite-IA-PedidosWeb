@@ -55,6 +55,10 @@ export function GridLayoutToolbar({
           'aria-label': t('gridLayout.selectLabel'),
         }}
         onValueChanged={(event) => {
+          // Solo gestos de usuario: cambios programáticos tras guardar no deben re-aplicar plantilla.
+          if (!event.event) {
+            return;
+          }
           const nextId = event.value as number | null | undefined;
           onSelectLayout(nextId ?? null);
         }}

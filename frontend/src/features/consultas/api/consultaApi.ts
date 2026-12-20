@@ -568,8 +568,19 @@ export function fetchPresupuestosCerrados() {
   );
 }
 
-export function fetchStock() {
-  return fetchConsultaMapped<ApiStockItem, StockConsultaRow>('/consultas/stock', mapStockItem);
+export type StockConsultaFilters = {
+  q?: string | null;
+};
+
+export function fetchStock(filters: StockConsultaFilters = {}) {
+  const searchParams = new URLSearchParams();
+  const q = filters.q?.trim();
+  if (q) {
+    searchParams.set('q', q);
+  }
+  const queryString = searchParams.toString();
+  const path = queryString.length > 0 ? `/consultas/stock?${queryString}` : '/consultas/stock';
+  return fetchConsultaMapped<ApiStockItem, StockConsultaRow>(path, mapStockItem);
 }
 
 export type StockPageResult = ConsultaResult<StockConsultaRow> & {

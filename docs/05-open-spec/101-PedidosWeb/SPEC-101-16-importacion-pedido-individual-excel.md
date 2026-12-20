@@ -415,3 +415,7 @@ Columna Excel `cantidad` = semántica modal renglón según `CargaUnidadesVenta`
 ## Historial CC PQ #13 (01/09/2026) — Parte I 12/09/2026
 
 Unificación del nuevo `SPEC-101-16-importacion-pedido-individual-excel-update`: leyendas del proceso `PEDIDO_INDIVIDUAL` recortadas a 60 en el handler, sin rechazo GEN-07 ni fallo del lote.
+
+## CC PQ #38 — GEN-14 oleada 1 (Parte I 04/12/2026)
+
+Unifica `SPEC-101-29-cc38-excel-import-sdk-update`: en carga de pedidos web, `ExcelImportToolbar` SDK + API `/api/v1/excel-import/batches` (`batchId`); staging `pq_excel_batches*`; catálogo legacy mapeado; rutas `/lotes` históricas sin proxy oculto; **PEDIDO_MASIVO** fuera de oleada 1; mobile excluido. Evidencia: [I-CC-PQ-28-30-38](../../04-tareas/101-PedidosWeb/I-CC-PQ-28-30-38-cierre-formal.md) · smoke planilla §9.

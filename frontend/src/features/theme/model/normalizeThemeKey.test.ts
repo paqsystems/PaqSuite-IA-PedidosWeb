@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeThemeKey } from './normalizeThemeKey';
+import { normalizeThemeKey, resolveSessionThemeKey } from './normalizeThemeKey';
 
 describe('normalizeThemeKey', () => {
   it('normaliza alias legacy light', () => {

@@ -140,6 +140,9 @@ final class PivotMetadataFeatureTest extends TestCase
             'deuda' => ['CONSULTA_DEUDA'],
             'cheques' => ['CONSULTA_CHEQUES'],
             'stock' => ['CONSULTA_STOCK'],
+            'pedidos_ingresados' => ['CONSULTA_PEDIDOS_INGRESADOS'],
+            'pedidos_pendientes' => ['CONSULTA_PEDIDOS_PENDIENTES'],
+            'presupuestos_activos' => ['CONSULTA_PRESUPUESTOS_ACTIVOS'],
         ];
     }
 

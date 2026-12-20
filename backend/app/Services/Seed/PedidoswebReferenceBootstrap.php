@@ -27,5 +27,12 @@ final class PedidoswebReferenceBootstrap
                 'descripcion' => 'Condicion MVP seed',
             ]);
         }
+
+        if (Schema::hasTable('pq_pedidosweb_transportes')) {
+            DB::table('pq_pedidosweb_transportes')->updateOrInsert(
+                ['codigo' => (string) config('paqsuite_seed.mvpClienteCodTranspor', 'MVP')],
+                ['descripcion' => 'Transporte MVP seed'],
+            );
+        }
     }
 }

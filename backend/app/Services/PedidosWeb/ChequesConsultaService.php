@@ -3,13 +3,9 @@
 namespace App\Services\PedidosWeb;
 
 use App\Models\User;
+use App\Repositories\Sp\PedidosWebSpChequesConsultaRepository;
 use App\Services\Visibility\PedidosWebVisibilityGuard;
-use App\Services\Visibility\VisibleClientsResolver;
 use App\Support\ConsultaPaginacion;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -20,9 +16,8 @@ use Illuminate\Support\Facades\Schema;
 final class ChequesConsultaService
 {
     public function __construct(
-        private readonly VisibleClientsResolver $visibleClientsResolver,
         private readonly PedidosWebVisibilityGuard $visibilityGuard,
-        private readonly PedidosWebSchemaBootstrap $schemaBootstrap,
+        private readonly PedidosWebSpChequesConsultaRepository $chequesConsultaRepository,
     ) {}
 
     /**
@@ -37,29 +32,22 @@ final class ChequesConsultaService
 
         $page = ConsultaPaginacion::resolvePage($filters['page'] ?? null);
         $pageSize = ConsultaPaginacion::resolvePageSize($filters['page_size'] ?? null);
-
         $codCliente = $this->resolveCodCliente($user, $filters);
-        $query = $this->buildChequesQuery($codCliente, $user);
 
-        /** @var LengthAwarePaginator $paginator */
-        $paginator = $query->paginate($pageSize, ['*'], 'page', $page);
-
-        $items = collect($paginator->items())
-            ->map(fn (object $row): array => $this->mapRow($row))
-            ->values()
-            ->all();
-
-        $fechaProceso = DB::table('pq_pedidosweb_cheques')->max('fecha_proceso');
+        $pageData = $this->chequesConsultaRepository->listPaginated(
+            (int) $user->id,
+            $codCliente,
+            $page,
+            $pageSize,
+        );
 
         return [
-            'items' => $items,
-            'page' => (int) $paginator->currentPage(),
-            'page_size' => (int) $paginator->perPage(),
-            'total' => (int) $paginator->total(),
-            'total_pages' => (int) $paginator->lastPage(),
-            'metadata' => [
-                'fecha_proceso' => $fechaProceso !== null ? (string) $fechaProceso : null,
-            ],
+            'items' => $pageData['items'],
+            'page' => $pageData['page'],
+            'page_size' => $pageData['page_size'],
+            'total' => $pageData['total'],
+            'total_pages' => $pageData['total_pages'],
+            'metadata' => $pageData['metadata'],
         ];
     }
 
@@ -79,77 +67,6 @@ final class ChequesConsultaService
         }
 
         return null;
-    }
-
-    private function buildChequesQuery(?string $codCliente, User $user): Builder
-    {
-        $columns = $this->schemaBootstrap->chequesColumnMap();
-        $hasClientes = Schema::hasTable('pq_pedidosweb_clientes');
-
-        $query = DB::table('pq_pedidosweb_cheques as ch');
-
-        if ($hasClientes) {
-            $query->leftJoin(
-                'pq_pedidosweb_clientes as c',
-                'c.cod_client',
-                '=',
-                "ch.{$columns['cliente']}"
-            );
-        }
-
-        $nombreExpr = $hasClientes ? "COALESCE(c.nombre, '')" : "''";
-
-        $query->selectRaw(<<<SQL
-ch.interno AS interno,
-ch.numero AS numero,
-ch.[{$columns['cliente']}] AS cod_cliente,
-{$nombreExpr} AS nombre_cliente,
-ch.[{$columns['banco']}] AS banco,
-ch.fecha AS fecha,
-ch.[{$columns['importe']}] AS importe,
-ch.[{$columns['origen']}] AS origen,
-ch.[{$columns['estado']}] AS estado,
-ch.fecha_proceso AS fecha_proceso
-SQL)
-            ->where(function (Builder $builder) use ($columns): void {
-                $builder
-                    ->where("ch.{$columns['estado']}", 'En cartera')
-                    ->orWhereRaw('ch.fecha >= CAST(GETDATE() AS date)');
-            })
-            ->orderByDesc('ch.fecha')
-            ->orderBy("ch.{$columns['cliente']}")
-            ->orderBy('ch.numero');
-
-        if ($codCliente !== null) {
-            $query->where("ch.{$columns['cliente']}", $codCliente);
-        } else {
-            $query->whereIn(
-                "ch.{$columns['cliente']}",
-                $this->visibleClientsResolver->visibleClientsForUser($user)->select('cod_client')
-            );
-        }
-
-        return $query;
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function mapRow(object $row): array
-    {
-        return [
-            'interno' => (string) ($row->interno ?? ''),
-            'numero' => (string) ($row->numero ?? ''),
-            'codCliente' => (string) ($row->cod_cliente ?? ''),
-            'nombreCliente' => (string) ($row->nombre_cliente ?? ''),
-            'banco' => (string) ($row->banco ?? ''),
-            'fecha' => $row->fecha !== null
-                ? Carbon::parse((string) $row->fecha)->toIso8601String()
-                : null,
-            'importe' => round((float) ($row->importe ?? 0), 2),
-            'origen' => (string) ($row->origen ?? ''),
-            'estado' => (string) ($row->estado ?? ''),
-        ];
     }
 
     /**

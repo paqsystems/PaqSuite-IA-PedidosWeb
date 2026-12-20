@@ -1,4 +1,108 @@
-import type { Page, Route } from '@playwright/test';
+import { expect, type Page, type Route } from '@playwright/test';
+
+export const TAREAS_UI_TIMEOUT_MS = 20_000;
+
+/** Listo = shell host + grilla SDK (más estable que `.root` en Playwright). */
+export async function expectTareasDefinicionesReady(page: Page) {
+  await expect(page.getByTestId('page-tareas-programadas')).toBeVisible();
+  const grid = page.locator('[data-testid="tareasProgramadas.definiciones.grid"]');
+  if (!(await grid.isVisible().catch(() => false))) {
+    await page.goto('/general/tareas-programadas/definiciones');
+  }
+  await expect(grid).toBeVisible({ timeout: TAREAS_UI_TIMEOUT_MS });
+}
+
+export async function expectTareasProcesosReady(page: Page) {
+  await expect(page.locator('[data-testid="tareasProgramadas.procesos.grid"]')).toBeVisible({
+    timeout: TAREAS_UI_TIMEOUT_MS,
+  });
+}
+
+export async function expectTareasMonitoreoReady(page: Page) {
+  await expect(page.locator('[data-testid="tareasProgramadas.monitoreo.root"]')).toBeVisible({
+    timeout: TAREAS_UI_TIMEOUT_MS,
+  });
+}
+
+export async function expectTareasHistorialReady(page: Page) {
+  await expect(page.locator('[data-testid="tareasProgramadas.ejecuciones.grid"]')).toBeVisible({
+    timeout: TAREAS_UI_TIMEOUT_MS,
+  });
+}
+
+export async function gotoTareasIndexExpectDefiniciones(page: Page) {
+  await page.goto('/general/tareas-programadas');
+  await expect(page).toHaveURL(/\/general\/tareas-programadas\/definiciones\/?$/);
+  const grid = page.locator('[data-testid="tareasProgramadas.definiciones.grid"]');
+  if (!(await grid.isVisible().catch(() => false))) {
+    await page.goto('/general/tareas-programadas/definiciones');
+  }
+  await expectTareasDefinicionesReady(page);
+}
+
+export type TareasTabSegment = 'procesos' | 'definiciones' | 'ejecuciones' | 'historial';
+
+/** Navegación estable (NavLink a veces actualiza URL sin remontar el outlet en Vite E2E). */
+export async function gotoTareasTab(page: Page, segment: TareasTabSegment) {
+  await page.goto(`/general/tareas-programadas/${segment}`);
+  switch (segment) {
+    case 'procesos':
+      await expectTareasProcesosReady(page);
+      break;
+    case 'definiciones':
+      await expectTareasDefinicionesReady(page);
+      break;
+    case 'ejecuciones':
+      await expectTareasMonitoreoReady(page);
+      break;
+    case 'historial':
+      await expectTareasHistorialReady(page);
+      break;
+    default:
+      break;
+  }
+}
+
+export async function openTareasNuevaDefinicion(page: Page) {
+  const grid = page.locator('[data-testid="tareasProgramadas.definiciones.grid"]');
+  await expect(grid).toBeVisible({ timeout: TAREAS_UI_TIMEOUT_MS });
+
+  const newBtn = page.locator('[data-testid="tareasProgramadas.definiciones.new"]');
+  if ((await newBtn.count()) > 0) {
+    await newBtn.click();
+  } else {
+    await grid.locator('.dx-datagrid-toolbar-button').first().click();
+  }
+
+  const form = page.locator('[data-testid="tareasProgramadas.definiciones.form"]');
+  const navigated =
+    (await page
+      .waitForURL(/\/definiciones\/nueva$/, { timeout: 5_000 })
+      .then(() => form.isVisible())
+      .catch(() => false)) === true;
+
+  if (!navigated) {
+    await page.goto('/general/tareas-programadas/definiciones/nueva');
+  }
+
+  await expect(form).toBeVisible({ timeout: TAREAS_UI_TIMEOUT_MS });
+}
+
+/** Checkboxes CC #22 — Playwright role + label (DX 26 no expone `.dx-checkbox-checked` estable en el contenedor testid). */
+export async function expectBackupNameParameterCheckboxes(
+  page: Page,
+  expected: { dateTime: boolean; weekday: boolean; month: boolean },
+) {
+  const dateTime = page.getByRole('checkbox', { name: /fecha y hora en el nombre/i });
+  const weekday = page.getByRole('checkbox', { name: /d[ií]a de la semana/i });
+  const month = page.getByRole('checkbox', { name: /^Agregar mes$/i });
+  if (expected.dateTime) await expect(dateTime).toBeChecked();
+  else await expect(dateTime).not.toBeChecked();
+  if (expected.weekday) await expect(weekday).toBeChecked();
+  else await expect(weekday).not.toBeChecked();
+  if (expected.month) await expect(month).toBeChecked();
+  else await expect(month).not.toBeChecked();
+}
 
 export const tareasSessionPayload = {
   token: 'test-token',
@@ -407,7 +511,19 @@ export async function pickDxSelectOption(page: Page, testId: string, optionText:
   await overlay.locator('.dx-list-item').filter({ hasText: optionText }).click();
 }
 
+const backupNameParameterCheckboxLabels: Record<string, RegExp> = {
+  includeDateTimeInName: /fecha y hora en el nombre/i,
+  includeWeekdayInName: /d[ií]a de la semana/i,
+  includeMonthInName: /^Agregar mes$/i,
+};
+
 export async function clickDxCheckbox(page: Page, testId: string) {
+  const code = testId.split('.').pop() ?? '';
+  const pattern = backupNameParameterCheckboxLabels[code];
+  if (pattern) {
+    await page.getByRole('checkbox', { name: pattern }).click();
+    return;
+  }
   const root = page.getByTestId(testId);
   await root.locator('.dx-checkbox').click();
 }

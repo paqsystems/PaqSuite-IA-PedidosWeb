@@ -67,4 +67,12 @@ final class ExcelColumnI18nResolverTest extends TestCase
 
         $this->assertSame('customer code', $label);
     }
+
+    public function testFieldCommentUsesPedidoIndividualCatalog(): void
+    {
+        $comment = $this->resolver->fieldComment('PEDIDO_INDIVIDUAL', 'cod_cliente', 'es');
+
+        $this->assertNotNull($comment);
+        $this->assertStringContainsString('Cliente', $comment);
+    }
 }
