@@ -8,10 +8,11 @@ import {
 } from './mobilePreferences';
 import { normalizeTenant } from './normalizeTenant';
 
-const defaultWebApiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? '/api/v1';
-const defaultWebTenant = import.meta.env.VITE_TENANT_DEFAULT_CLIENT ?? 'desarrollo';
-const defaultNativeApiBaseUrl =
-  import.meta.env.VITE_MOBILE_API_BASE_URL ?? 'https://backend.pedidosweb.paqsystems.com/api/v1';
+const defaultWebApiBaseUrl = String(import.meta.env.VITE_API_BASE_URL ?? '/api/v1');
+const defaultWebTenant = String(import.meta.env.VITE_TENANT_DEFAULT_CLIENT ?? 'desarrollo');
+const defaultNativeApiBaseUrl = String(
+  import.meta.env.VITE_MOBILE_API_BASE_URL ?? 'https://backend.pedidosweb.paqsystems.com/api/v1'
+);
 
 let cachedApiBaseUrl: string | null = null;
 let cachedTenant: string | null = null;
