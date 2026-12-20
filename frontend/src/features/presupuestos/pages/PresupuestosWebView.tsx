@@ -131,6 +131,7 @@ export function PresupuestosWebView() {
         key={activeTabId}
         pageTestId="page-presupuestos-ingresados"
         pageTitleKey="pages.presupuestosIngresados"
+        menuRouteName="/presupuestos/ingresados"
         proceso={proceso}
         gridId={gridId}
         pivotConsultaId={pivotConsultaId}

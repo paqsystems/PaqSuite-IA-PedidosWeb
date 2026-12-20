@@ -46,6 +46,7 @@ export function PedidosPendientesWebView() {
     <ConsultaComprobantePivotPage<PedidoConsultaRow>
       pageTestId="page-pedidos-pendientes"
       pageTitleKey="pages.pedidosPendientes"
+      menuRouteName="/pedidos/pendientes"
       proceso={proceso}
       gridId={gridId}
       pivotConsultaId={pivotConsultaId}

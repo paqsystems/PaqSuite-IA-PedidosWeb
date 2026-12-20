@@ -11,6 +11,7 @@ import { isNativeApp } from '../../../shared/platform/isNativeApp';
 import { useRequiredSessionContext } from '../../auth/AuthProvider';
 import { fetchPublicConfig } from '../../config/api/publicConfigApi';
 import { ExcelImportToolbar } from '@paqsuite/react-core';
+import { PedidosWebProcessPageShell } from '../../../shared/ui/process/PedidosWebProcessPageHead';
 import type { ExcelImportCompletePayload } from '@paqsuite/react-core';
 import {
   cancelarEdicionPedido,
@@ -1315,31 +1316,24 @@ function PedidosCargaWebPage() {
     [captureLeyendasSnapshot, openErroresDialog, t],
   );
 
-  return (
-    <section className="pedidosCargaPage" data-testid="page-pedidos-carga">
-      {isImportacionMasivaReadonly ? (
-        <span hidden data-testid="cargaModoReadonlyMasiva" aria-hidden="true" />
+  const cargaHeadActions = (
+    <div className="pedidosCargaPage__headerEnd">
+      <p className="pedidosCargaPage__tipo" data-testid="label-tipo-comprobante">
+        {tipoComprobanteLabel}
+      </p>
+      {excelImportEnabled && !isImportacionMasivaReadonly && !isNativeApp() ? (
+        <ExcelImportToolbar
+          processCode={EXCEL_PROCESO_PEDIDO_INDIVIDUAL}
+          capabilityEnabled={excelImportEnabled}
+          disabled={excelImportDisabled}
+          t={(key) => t(key)}
+          onComplete={(payload: ExcelImportCompletePayload) => {
+            void handleExcelImportComplete(extractValidRowsFromGenExcelComplete(payload));
+          }}
+        />
       ) : null}
-
-      <div className="pedidosCargaPage__header">
-        <h2>{t('pages.pedidosCarga')}</h2>
-        <div className="pedidosCargaPage__headerEnd">
-          <p className="pedidosCargaPage__tipo" data-testid="label-tipo-comprobante">
-            {tipoComprobanteLabel}
-          </p>
-          {excelImportEnabled && !isImportacionMasivaReadonly && !isNativeApp() ? (
-            <ExcelImportToolbar
-              processCode={EXCEL_PROCESO_PEDIDO_INDIVIDUAL}
-              capabilityEnabled={excelImportEnabled}
-              disabled={excelImportDisabled}
-              t={(key) => t(key)}
-              onComplete={(payload: ExcelImportCompletePayload) => {
-                void handleExcelImportComplete(extractValidRowsFromGenExcelComplete(payload));
-              }}
-            />
-          ) : null}
-          {!isImportacionMasivaReadonly ? (
-            <CargaAsistenteIaSdkPanel
+      {!isImportacionMasivaReadonly ? (
+        <CargaAsistenteIaSdkPanel
               consultasHostId="pedidosCargaAsistenteConsultas"
               buildDraftContext={buildAsistenteDraftContext}
               readOnly={readOnly}
@@ -1362,9 +1356,20 @@ function PedidosCargaWebPage() {
               }}
               onApplyImageExtract={handleAsistenteApplyImageExtract}
             />
-          ) : null}
-        </div>
-      </div>
+      ) : null}
+    </div>
+  );
+
+  return (
+    <PedidosWebProcessPageShell
+      menuRouteName="/pedidos/carga"
+      pageTestId="page-pedidos-carga"
+      headActions={cargaHeadActions}
+    >
+      <div className="pedidosCargaPage">
+      {isImportacionMasivaReadonly ? (
+        <span hidden data-testid="cargaModoReadonlyMasiva" aria-hidden="true" />
+      ) : null}
       <div id="pedidosCargaAsistenteConsultas" />
 
       {readOnly ? (
@@ -1735,6 +1740,7 @@ function PedidosCargaWebPage() {
         onHiding={() => setMailToastVisible(false)}
         elementAttr={{ 'data-testid': 'toast-mail-envio-fallido' }}
       />
-    </section>
+      </div>
+    </PedidosWebProcessPageShell>
   );
 }

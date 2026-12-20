@@ -41,7 +41,22 @@ export function useGridLayouts({ proceso, gridId, gridRef }: UseGridLayoutsParam
   const applyActiveLayout = useCallback(async () => {
     const active = await fetchActiveGridLayout(proceso, gridId);
     setSelectedLayoutId(active.layoutId);
-    gridRef.current?.applyState(active.stateJson);
+
+    if (active.layoutId == null) {
+      gridRef.current?.applyState(null);
+      return;
+    }
+
+    const stateJson = active.stateJson;
+    const hasState =
+      stateJson != null &&
+      (typeof stateJson !== 'object' || Object.keys(stateJson as object).length > 0);
+
+    if (!hasState) {
+      return;
+    }
+
+    gridRef.current?.applyState(stateJson);
   }, [gridId, gridRef, proceso]);
 
   useEffect(() => {
@@ -106,8 +121,12 @@ export function useGridLayouts({ proceso, gridId, gridRef }: UseGridLayoutsParam
       return;
     }
 
-    await updateGridLayout(selectedLayoutId, stateJson);
-    await refreshLayouts();
+    try {
+      await updateGridLayout(selectedLayoutId, stateJson);
+      await refreshLayouts();
+    } catch {
+      // Degradación: la grilla conserva la vista actual aunque falle el PUT.
+    }
   }, [canUpdateSave, captureCurrentState, isSystemTemplate, refreshLayouts, selectedLayoutId]);
 
   const handleSaveAsOpen = useCallback(() => {
@@ -135,6 +154,7 @@ export function useGridLayouts({ proceso, gridId, gridRef }: UseGridLayoutsParam
         setSaveAsErrorKey(null);
         await refreshLayouts();
         setSelectedLayoutId(created.layoutId);
+        // createLayout ya activa la plantilla en backend; la grilla conserva el estado capturado.
       } catch (error) {
         if (isGridLayoutDuplicateError(error)) {
           setSaveAsErrorKey('gridLayout.duplicateName');

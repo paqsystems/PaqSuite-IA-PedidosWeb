@@ -57,6 +57,29 @@ describe('consultaApi fetchConsultaMapped paging', () => {
     expect(result.meta?.fecha_proceso).toBe('2026-08-27T10:00:00Z');
   });
 
+  it('envía el filtro q al cargar stock', async () => {
+    apiRequestMock.mockResolvedValueOnce({
+      error: 0,
+      respuesta: 'OK',
+      resultado: {
+        items: [],
+        page: 1,
+        page_size: 1000,
+        total: 0,
+        total_pages: 1,
+        metadata: { fecha_proceso: '2026-08-27T10:00:00Z' },
+      },
+    });
+
+    const { fetchStock } = await import('./consultaApi');
+    await fetchStock({ q: 'tornillo' });
+
+    expect(apiRequestMock).toHaveBeenCalledTimes(1);
+    expect(apiRequestMock.mock.calls[0]?.[0]).toBe(
+      '/consultas/stock?q=tornillo&page=1&page_size=1000',
+    );
+  });
+
   it('acumula todas las páginas al cargar historial de ventas con filtros', async () => {
     apiRequestMock
       .mockResolvedValueOnce({

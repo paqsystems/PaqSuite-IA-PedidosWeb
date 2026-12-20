@@ -10,14 +10,13 @@ export function PermisosAdminPage() {
 
   return (
     <AdminSecurityGate>
-      <div data-testid="adminPermisosPage" style={{ padding: 16 }}>
+      <div data-testid="adminPermisosPage">
         <PermisosAdminPageSdk
           accessToken={sdk.accessToken}
           platform={sdk.platform}
           i18nNamespace={sdk.i18nNamespace}
           tenancyMode="single"
           defaultEmpresaId={MONO_EMPRESA_ID}
-          t={sdk.t}
         />
       </div>
     </AdminSecurityGate>

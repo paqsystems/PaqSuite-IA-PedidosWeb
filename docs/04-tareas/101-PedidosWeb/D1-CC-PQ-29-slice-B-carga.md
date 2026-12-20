@@ -18,6 +18,8 @@ Migrar lecturas y persistencia de **carga de comprobantes** desde Eloquent/Query
 
 **Fuera de este slice:** catálogos asistente/artículos (slice C), dashboard (D).
 
+**Contrato funcional pantalla (SoT programador):** [TR-SPEC-101-10-pantalla-carga.md](TR-SPEC-101-10-pantalla-carga.md) §5 (API, permisos `pw_*`, capa SP §5.3).
+
 ## Decisiones D1 (slice B)
 
 | ID | Decisión |

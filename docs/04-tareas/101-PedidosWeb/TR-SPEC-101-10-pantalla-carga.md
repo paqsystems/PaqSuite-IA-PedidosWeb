@@ -8,7 +8,7 @@
 | **Prioridad** | Must |
 | **Dependencias** | TR-SPEC-101-05 (controllers), TR-SPEC-101-04 (services), TR-SPEC-101-06, TR-SPEC-101-09; SPEC-001-04 (parámetros `Modifica*`); TR-SPEC-101-13 (mail post-grabación) |
 | **Estado** | En Control Calidad |
-| **Última actualización** | 2026-09-21 (Parte I) |
+| **Última actualización** | 2026-12-13 — alineación permisos MVP, CC #29 SP y contratos FE |
 
 **Origen:** HU-101-004 … HU-101-011, HU-101-009, HU-101-010, HU-101-013, HU-101-024, HU-101-026  
 **Referencia SPEC:** [SPEC-101-10-pantalla-carga](../../05-open-spec/101-PedidosWeb/SPEC-101-10-pantalla-carga.md)  
@@ -134,7 +134,7 @@ Leídos en runtime (SPEC-001-04) según `functionalProfile`:
 4. **RN-04:** T5: `cod_pedido_origen` en presupuesto nuevo.
 5. **RN-05:** Secuencia número visible única por tenant (pedido y presupuesto).
 6. **RN-06:** Prohibido `DELETE` presupuesto.
-7. **RN-07 (CC PQ #12):** Cabecera: widget saldo deuda por cliente (GET consulta deuda); colores según monto; Popup con grilla DX solo lectura (sin export).
+7. **RN-07 (CC PQ #12):** Cabecera: widget saldo deuda por cliente (`GET /api/v1/consultas/deuda?cod_cliente={cod}` — `fetchDeudaPorCliente`; permiso `pw_deudaclientes` · `repo`); colores según monto; Popup con grilla DX solo lectura (sin export).
 8. **RN-08 (CC PQ #12):** Modal renglón: equivalencia unidades visible si parámetro `CargaUnidadesVenta`; precio unitario neto en edición.
 9. **RN-09 (CC PQ #12):** Leyendas 1–5: snapshot inicial + flags `leyendaNDirty` en payload grabar (sync maestro TR-101-04).
 10. **RN-10 (CC PQ #12):** Listbox/browse artículos: no mostrar stock disponible si `stockeable=false` en ítem API.
@@ -166,23 +166,35 @@ Leídos en runtime (SPEC-001-04) según `functionalProfile`:
 
 **Headers:** `Authorization`, `X-Paq-Cliente`, `Content-Type: application/json`
 
+### 5.0 Permisos MVP (`pq_permiso`)
+
+Los atributos `repo` / `alta` / `modi` se validan con `VisibilityPermissionGuard` contra el **procedimiento** configurado en `config/paqsuite_visibility.php` (seed menú MVP: `pw_cargapedidos`, `pw_clientes_visibles`, etc.). No usar el texto genérico `Permiso_Repo` en implementaciones nuevas.
+
+| Procedimiento | Uso en pantalla de carga |
+|---------------|---------------------------|
+| `pw_clientes_visibles` | Listado selector cliente (`GET /clientes`) |
+| `pw_cargapedidos` | Cabecera inicial, artículos, copiar, grabar, edición pedido/presupuesto |
+| `pw_deudaclientes` | Widget saldo deuda en cabecera (`GET /consultas/deuda`) |
+
+Visibilidad de **datos** (universo de clientes/comprobantes): `PedidosWebVisibilityGuard` / `VisibilityDataService` + SP CC #29 antes o dentro del flujo (ver §5.4).
+
 ### 5.1 Endpoints del slice (carga / comprobantes)
 
-| Método | Path | Permiso | Uso pantalla |
-|--------|------|---------|--------------|
-| GET | `/api/v1/clientes` | `Permiso_Repo` | Selector cliente |
-| GET | `/api/v1/clientes/{cod}/cabecera-inicial` | `Permiso_Repo` | Init cabecera HU-101-005 |
-| GET | `/api/v1/articulos` | `Permiso_Repo` | Autocompletar |
-| GET | `/api/v1/comprobantes/{cod}` | `Permiso_Repo` | Edición / copia |
-| GET | `/api/v1/config/parametros-carga` | Autenticado | `Modifica*` + flags UI |
-| POST | `/api/v1/pedidos` | `Permiso_Alta` | T1, T3, T6 (alta/conversión) |
-| PUT | `/api/v1/pedidos/{cod}` | `Permiso_Modi` | T3 |
-| POST | `/api/v1/presupuestos` | `Permiso_Alta` | T2, T4, T5 |
-| PUT | `/api/v1/presupuestos/{cod}` | `Permiso_Modi` | T4 |
-| POST | `/api/v1/comprobantes/copiar` | `Permiso_Alta` | HU-101-026 — borrador sin persistir (TR-101-05) |
-| POST | `/api/v1/comprobantes/grabar` | `Permiso_Alta` / `Modi` | T1–T6 — **canónico** grabación y conversiones (TR-101-05) |
+| Método | Path | Permiso (`pq_permiso`) | Uso pantalla / implementación |
+|--------|------|------------------------|-------------------------------|
+| GET | `/api/v1/clientes` | `pw_clientes_visibles` · `repo` | Selector cliente — `VisibilityDataController::clients` |
+| GET | `/api/v1/clientes/{cod}/cabecera-inicial` | `pw_cargapedidos` · `repo` | Init cabecera HU-101-005 — `CabeceraInicialService` |
+| GET | `/api/v1/articulos` | `pw_cargapedidos` · `repo` | Catálogo / autocompletar — `ArticuloCargaLookupService` |
+| GET | `/api/v1/consultas/deuda` | `pw_deudaclientes` · `repo` | Saldo deuda cabecera (`cod_cliente` query) |
+| GET | `/api/v1/pedidos/{cod}` | `pw_cargapedidos` · `repo` | Edición pedido — **ruta usada por el FE** (`fetchComprobante`) |
+| GET | `/api/v1/presupuestos/{cod}` | `pw_cargapedidos` · `repo` | Edición presupuesto — **ruta usada por el FE** |
+| GET | `/api/v1/comprobantes/{id}` | `pw_comprobantes_visibles` · `repo` | Detalle visible (consultas / API maestros; no es la ruta principal de edición en carga) |
+| GET | `/api/v1/config/parametros-carga` | Usuario autenticado (sin `ensurePermission` de procedimiento en controller) | `Modifica*`, leyendas cliente, flags UI — `ParametrosCargaService` |
+| POST | `/api/v1/comprobantes/copiar` | `pw_cargapedidos` · `alta` | HU-101-026 — borrador sin persistir |
+| POST | `/api/v1/comprobantes/grabar` | `pw_cargapedidos` · `alta` si no hay `cod_pedido`; `modi` si edición | T1–T6 — **canónico** en frontend (`grabarComprobante`) |
+| POST/PUT | `/api/v1/pedidos`, `/presupuestos` | `pw_cargapedidos` · `alta`/`modi` | Rutas legacy REST; la pantalla **no** las invoca (solo `comprobantes/grabar`) |
 
-*Nota:* Los botones «Grabar pedido» / «Grabar presupuesto» y las conversiones T5/T6 invocan **`POST /api/v1/comprobantes/grabar`** con `accionGrabacion` y `cod_*_origen`. **No** usar rutas `.../convertir-a-*` en MVP.
+*Nota:* Los botones «Grabar pedido» / «Grabar presupuesto» y las conversiones T5/T6 invocan **`POST /api/v1/comprobantes/grabar`** con `accionGrabacion` (`pedido`|`presupuesto`), `cod_pedido` (edición), `cod_pedido_origen` / `cod_presupuesto_origen` y payload cabecera/renglones. **No** usar rutas `.../convertir-a-*` en MVP.
 
 ### 5.2 Detalle por operación
 
@@ -198,18 +210,30 @@ Leídos en runtime (SPEC-001-04) según `functionalProfile`:
   "modificaBonArt": false,
   "modificaBonCli": true,
   "modificaListaPrec": true,
+  "modificaCondVta": true,
+  "modificaDirEntr": true,
+  "modificaExpreso": true,
+  "clienteLeyenda1": true,
+  "clienteLeyenda2": true,
+  "clienteLeyenda3": true,
+  "clienteLeyenda4": true,
+  "clienteLeyenda5": true,
   "functionalProfile": "vendedor",
-  "codMotivoCierreExitoso": "MOT-OK-01"
+  "codMotivoCierreExitoso": "MOT-OK-01",
+  "noEliminaPedido": false,
+  "noModificaPedido": false,
+  "cargaRecurrente": false,
+  "cargaUnidadesVenta": false
 }
 ```
 
-Mapeo interno desde `ModificaPrecioV/S`, `ModificaBonArtV/S`, `ModificaBonCliV/S`, `ModificaListaPrecV/S` según perfil.
+Mapeo interno desde parámetros ERP (`Modifica*` por perfil vía `PedidosWebParameterService::resolveModificaFlags`; `functionalProfile` desde `CommercialProfileResolver` + flag supervisor). El contrato tipado en FE: `ParametrosCarga` en `comprobanteApi.ts`.
 
 ---
 
 #### GET `/api/v1/clientes/{cod}/cabecera-inicial`
 
-**Autorización:** `Permiso_Repo` + cliente visible
+**Autorización:** `pw_cargapedidos` · `repo` + `PedidosWebVisibilityGuard::ensureCodClienteVisible`
 
 **Response 200 `resultado` (resumen):**
 
@@ -234,12 +258,15 @@ Mapeo interno desde `ModificaPrecioV/S`, `ModificaBonArtV/S`, `ModificaBonCliV/S
 - **`cabecera.cod_perfil`:** valor inicial = parámetro ERP `CodPerfilPedidos` (`PedidosWebParameterService`).
 - **`catalogos.perfiles`:** listado completo de `pq_pedidosweb_perfil` (orden `descripcion` ASC).
 - UI: `SelectBox` `cabecera-perfil` — ver [pantalla-carga-comprobante-ui.md](../../02-producto/PedidosWeb/pantalla-carga-comprobante-ui.md) §5.
+- **Lectura datos:** SP `pq_sp_pedidosweb_cabecera_inicial_cliente_get`; catálogos embebidos vía `PedidosWebSpCargaCatalogoRepository` (SP `pq_sp_pedidosweb_carga_*_list`). Ver [D-CC-PQ-29 slice B](D1-CC-PQ-29-slice-B-carga.md).
 
 ---
 
-**Autorización:** `Permiso_Repo` + visibilidad
+#### GET `/api/v1/pedidos/{cod}` y GET `/api/v1/presupuestos/{cod}` (edición en pantalla)
 
-**Response 200:** cabecera + `renglones[]` + `tipoComprobante` (`pedido`|`presupuesto`), `estado`, flags `puedeGrabarPedido`, `puedeGrabarPresupuesto` derivados de matriz §3.1.
+**Autorización:** `pw_cargapedidos` · `repo` + visibilidad comercial
+
+**Response 200:** cabecera + `renglones[]` + metadatos de estado; el FE arma flags de botones con matriz §3.1.
 
 **Response 404:** fuera de visibilidad o inexistente.
 
@@ -331,7 +358,27 @@ Mapeo interno desde `ModificaPrecioV/S`, `ModificaBonArtV/S`, `ModificaBonCliV/S
 
 Ver contrato canónico en [TR-SPEC-101-05-controllers-rest](TR-SPEC-101-05-controllers-rest.md) §5.2. La pantalla envía cabecera + renglones + `accionGrabacion` + orígenes T5/T6.
 
-### 5.3 OpenAPI y matriz
+#### GET `/api/v1/articulos` (carga)
+
+**Query relevantes:** `q`, `page_size` (hasta 10 000 en precarga catálogo FE), `lista_precios`, `codigos` (CSV/array para batch), `solo_catalogo` (precios sin recalcular stock).
+
+**Implementación:** `ArticuloCargaLookupService::buscar` → `PedidosWebSpArticuloCargaLookupRepository` / SP `pq_sp_pedidosweb_articulo_carga_lookup_list` (CC #29 C-2). Exclusión artículos BASE (`usa_esc = 'B'`) en el SP.
+
+### 5.3 Capa de datos — CC #29 (slice B / C-2)
+
+Lecturas y grabación de carga usan adapters SP en SQL Server (`PedidosWebSpCaller`); reglas de negocio (totales, transiciones T1–T6, `Modifica*`, mail) permanecen en PHP (`PedidoService`, `ComprobanteGrabacionValidator`).
+
+| Flujo pantalla | Service PHP | SP principal (sqlsrv) |
+|----------------|-------------|------------------------|
+| Listado clientes selector | `VisibilityDataService::listVisibleClients` | `pq_sp_pedidosweb_visible_clientes_detail_list` |
+| Cabecera + catálogos incrustados | `CabeceraInicialService` | `pq_sp_pedidosweb_cabecera_inicial_cliente_get`, `pq_sp_pedidosweb_carga_*_list` |
+| Artículos carga | `ArticuloCargaLookupService` | `pq_sp_pedidosweb_articulo_carga_lookup_list` |
+| Validación FK cabecera al grabar | `ComprobanteGrabacionValidator` | `pq_sp_pedidosweb_grabacion_cabecera_refs_check` |
+| Persistencia pedido/presupuesto | `PedidoService` | `pq_sp_pedidosweb_pedido_*` (read/write/aux) |
+
+Deploy: migraciones `2026_12_05_*` (checklist [D-CC-PQ-29-deploy-checklist-v1.4.0.md](D-CC-PQ-29-deploy-checklist-v1.4.0.md)). En SQLite/tests puede aplicar stub del caller sin SP reales.
+
+### 5.4 OpenAPI y matriz
 
 - [ ] Todas las operaciones §5.1 en Swagger con `security`, 401, 403, 422
 - [x] `GET /config/parametros-carga` y `GET /articulos` en OpenAPI
@@ -343,7 +390,8 @@ Ver contrato canónico en [TR-SPEC-101-05-controllers-rest](TR-SPEC-101-05-contr
 
 ### Pantallas / componentes
 - `PedidosCargaPage.tsx` — layout único: toolbar botones, form cabecera DevExtreme, grid renglones (`DataGrid` o editor acordado), panel totales.
-- Hooks: `useParametrosCarga`, `useComprobante`, `useGrabarComprobante`.
+- API cliente: `frontend/src/features/pedidos/api/comprobanteApi.ts` (`fetchClientes`, `fetchCabeceraInicial`, `fetchArticulos*`, `grabarComprobante`, `fetchParametrosCarga`).
+- Deuda cabecera: `CargaDeudaSaldoPanel.tsx` + `fetchDeudaPorCliente` (`consultaApi.ts`).
 - Integración i18n: `pedidos.carga.*`, botones, validaciones.
 - Post-grabación: si `mailEnviado === false`, toast informativo (ver TR-101-13 §6).
 
@@ -364,8 +412,8 @@ Ver contrato canónico en [TR-SPEC-101-05-controllers-rest](TR-SPEC-101-05-contr
 | Lista precios cabecera | `cabecera-lista-precios` |
 | Confirmación post-grabación | `dialog-confirmacion-grabar` |
 | Toast fallo envío mail | `toast-mail-envio-fallido` |
-| Widget saldo deuda | `carga-saldo-deuda` |
-| Popup detalle deuda | `carga-deuda-popup` |
+| Panel saldo deuda | `carga-deuda-panel` |
+| Popup detalle deuda | `carga-deuda-detalle-popup` |
 | Equivalencia unidades renglón | `renglon-equivalencia-unidades` |
 | Modal precarga stock | `articulos-cargando` |
 | Contenedor página | `page-pedidos-carga` |
@@ -442,7 +490,7 @@ Usar `elementAttr` / `inputAttr` DevExtreme; no acoplar tests al DOM interno DX.
 | T1 | Frontend | Precarga stock al montar; precios por lista (`solo_catalogo`); merge `mergeArticulosStockPrecios` | [x] `PedidosCargaPage.tsx`, `mergeArticulosStockPrecios.ts` |
 | T2 | Frontend | Modal `PedidosCargaArticulosStockLoadPanel`; cliente y artículos bloqueados hasta stock inicial | [x] `data-testid` `articulos-cargando` |
 | T3 | Frontend | Sin fetch puntual por artículo al agregar renglón; precios batch al cambiar lista | [x] `comprobanteApi.ts`, `actualizarPreciosRenglonesPorLista` |
-| T4 | Backend | `ArticuloCargaLookupService`: `SqlServerReadHint` (`WITH NOLOCK`) en joins ERP | [x] `ArticuloCargaLookupServiceTest` |
+| T4 | Backend | Lookup artículos vía SP CC #29 (`PedidosWebSpArticuloCargaLookupRepository`); hints de lectura en SQL del SP | [x] `ArticuloCargaLookupServiceTest`, `PedidosWebSpArticuloCargaLookupRepositoryTest` |
 | T5 | Backend | Conexión `sqlsrv`: `READ UNCOMMITTED`; escrituras vía `SqlServerIsolation::transaction` | [x] `config/database.php`, `SqlServerIsolation.php` |
 | T6 | Docs | Manual §6.7; `pantalla-carga-comprobante-ui.md` §3; [sqlserver-lecturas-sin-bloqueo.md](../../backend/sql/sqlserver-lecturas-sin-bloqueo.md) | [x] |
 
@@ -495,14 +543,17 @@ Usar `elementAttr` / `inputAttr` DevExtreme; no acoplar tests al DOM interno DX.
 (Post-implementación)
 
 ### Backend
-- `PedidoController`, `PresupuestoController`, `ComprobanteController`
-- `PedidoCargaService`, DTOs request/response
-- `tests/Feature/Api/PedidosCargaTest.php`
+- `ClienteCabeceraController`, `ArticuloController`, `ComprobanteController`, `ParametrosCargaController`
+- `PedidoController`, `PresupuestoController` (GET edición)
+- `VisibilityDataController` (listado clientes)
+- `CabeceraInicialService`, `ArticuloCargaLookupService`, `PedidoService`, `ParametrosCargaService`
+- Repositorios SP: `PedidosWebSpCabeceraInicialRepository`, `PedidosWebSpCargaCatalogoRepository`, `PedidosWebSpArticuloCargaLookupRepository`, `PedidosWebSpPedidoReadRepository`, `PedidosWebSpPedidoWriteRepository`
 
 ### Frontend
 - `frontend/src/features/pedidos/pages/PedidosCargaPage.tsx`
-- Componentes cabecera/renglones
-- `frontend/tests/e2e/pedidos-carga.spec.ts`
+- `frontend/src/features/pedidos/api/comprobanteApi.ts`
+- `frontend/src/features/pedidos/components/CargaDeudaSaldoPanel.tsx`
+- E2E: `frontend/tests/e2e/mvp-section9.spec.ts` (y specs de carga asociados)
 
 ### OpenAPI / Docs
 - Matriz permisos

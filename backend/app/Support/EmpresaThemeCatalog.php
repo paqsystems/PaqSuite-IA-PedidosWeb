@@ -45,7 +45,7 @@ final class EmpresaThemeCatalog
         'paqsuite.violet.material' => 'material.purple.dark',
         'paqsuite.burgundy.generic' => 'generic.carmine',
         'paqsuite.burgundy.compact' => 'generic.carmine.compact',
-        'paqsuite.burgundy.material' => 'material.orange.dark',
+        'paqsuite.burgundy.material' => 'generic.carmine',
     ];
 
     /**
@@ -131,16 +131,17 @@ final class EmpresaThemeCatalog
     }
 
     /**
-     * Normaliza entrada SDK/API a valor persistido (stock DX).
+     * Valor persistido en `pq_empresa.theme`: clave canónica `paqsuite.*` (IAT-79).
+     * El stock DX solo se usa en runtime vía {@see PAQSUITE_TO_STOCK} al cargar tema legado.
      */
     public static function normalizeForPersistence(?string $theme): string
     {
         if ($theme === null || $theme === '') {
-            return self::DEFAULT_THEME;
+            return self::DEFAULT_UI_THEME;
         }
 
         if (isset(self::PAQSUITE_TO_STOCK[$theme])) {
-            return self::PAQSUITE_TO_STOCK[$theme];
+            return $theme;
         }
 
         if (self::isValid($theme)) {
@@ -181,8 +182,14 @@ final class EmpresaThemeCatalog
      * @param  array<string, mixed>  $item
      * @return array<string, mixed>
      */
-    public static function mapItemThemeForUi(array $item): array
+    public static function mapItemThemeForUi(array $item, ?string $requestedUiTheme = null): array
     {
+        if ($requestedUiTheme !== null && $requestedUiTheme !== '' && isset(self::PAQSUITE_TO_STOCK[$requestedUiTheme])) {
+            $item['theme'] = $requestedUiTheme;
+
+            return $item;
+        }
+
         if (array_key_exists('theme', $item)) {
             $item['theme'] = self::toUiTheme(
                 $item['theme'] !== null ? (string) $item['theme'] : null

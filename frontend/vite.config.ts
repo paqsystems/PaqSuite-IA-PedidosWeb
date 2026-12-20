@@ -1,6 +1,34 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
+
+const capacitorRuntimePackages = ['core', 'preferences', 'status-bar'] as const;
+
+function applyCapacitorVendorPatchAliases(aliasMap: Record<string, string>, projectRoot: string): void {
+  for (const packageName of capacitorRuntimePackages) {
+    const installedPackageJson = path.join(
+      projectRoot,
+      'node_modules',
+      '@capacitor',
+      packageName,
+      'package.json',
+    );
+    if (fs.existsSync(installedPackageJson)) {
+      continue;
+    }
+    const vendorPatchRoot = path.join(
+      projectRoot,
+      '.vendor-patch',
+      `capacitor-${packageName}`,
+    );
+    const vendorPatchPackageJson = path.join(vendorPatchRoot, 'package.json');
+    if (!fs.existsSync(vendorPatchPackageJson)) {
+      continue;
+    }
+    aliasMap[`@capacitor/${packageName}`] = vendorPatchRoot;
+  }
+}
 
 function resolveViteBase(): string {
   const modeFlagIndex = process.argv.indexOf('--mode');
@@ -24,6 +52,7 @@ export default defineConfig(({ mode }) => {
     '../../PaqSuite-IA-FRAMEWORK/packages/js/react-core',
   );
   const resolveAlias: Record<string, string> = {};
+  applyCapacitorVendorPatchAliases(resolveAlias, __dirname);
 
   if (useRepoLabSdk) {
     resolveAlias['@paqsuite/react-core/paq.css'] = path.join(

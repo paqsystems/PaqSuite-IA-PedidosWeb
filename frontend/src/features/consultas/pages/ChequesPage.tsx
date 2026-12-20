@@ -35,6 +35,7 @@ export function ChequesPage() {
     <ConsultaInformePivotPage<ChequeConsultaRow>
       pageTestId="page-consulta-cheques"
       pageTitleKey="pages.consultaCheques"
+      menuRouteName="/consultas/cheques"
       proceso={proceso}
       gridId={gridId}
       pivotConsultaId={pivotConsultaId}

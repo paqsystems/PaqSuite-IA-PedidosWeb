@@ -122,7 +122,9 @@ function DataGridDxInner<TRecord extends Record<string, unknown> = Record<string
   const { t } = useTranslation();
   const dxTexts = useDataGridDevExtremeTexts();
   const dataGridRef = useRef<DataGridRef>(null);
-  const viewState = useDataGridDxState({ isLoading, loadError });
+  const hasRowData = Array.isArray(dataSource) ? dataSource.length > 0 : true;
+  const blockUiLoading = isLoading && !hasRowData;
+  const viewState = useDataGridDxState({ isLoading: blockUiLoading, loadError });
   const [visibleRowCount, setVisibleRowCount] = useState(0);
   const exportActive = exportEnabled !== false;
   const showToolbar = Boolean(toolbarStart || toolbarEnd || exportActive);
@@ -198,31 +200,53 @@ function DataGridDxInner<TRecord extends Record<string, unknown> = Record<string
           return;
         }
 
-        if (!state) {
+        const resetLayoutBaseline = () => {
+          if (typeof instance.clearFilter === 'function') {
+            instance.clearFilter();
+          }
+          if (typeof instance.clearGrouping === 'function') {
+            instance.clearGrouping();
+          }
           instance.state(null);
+        };
 
-          if (enableSummary) {
+        instance.beginUpdate();
+        try {
+          if (!state) {
+            resetLayoutBaseline();
+
+            if (enableSummary) {
+              ensureDataGridSummaryFooter(instance);
+            }
+
+            updateVisibleRowCount();
+            return;
+          }
+
+          const stateRecord = state as Record<string, unknown>;
+          const summaryTotalItems = stateRecord[PAQ_SUMMARY_TOTAL_ITEMS_STATE_KEY];
+          const gridState = { ...stateRecord };
+          delete gridState[PAQ_SUMMARY_TOTAL_ITEMS_STATE_KEY];
+
+          resetLayoutBaseline();
+          instance.state(gridState);
+
+          if (Array.isArray(summaryTotalItems) && summaryTotalItems.length > 0) {
+            instance.option('summary.totalItems', summaryTotalItems);
+          } else if (enableSummary) {
             ensureDataGridSummaryFooter(instance);
           }
 
           updateVisibleRowCount();
-          return;
+        } finally {
+          instance.endUpdate();
         }
 
-        const stateRecord = state as Record<string, unknown>;
-        const summaryTotalItems = stateRecord[PAQ_SUMMARY_TOTAL_ITEMS_STATE_KEY];
-        const gridState = { ...stateRecord };
-        delete gridState[PAQ_SUMMARY_TOTAL_ITEMS_STATE_KEY];
-
-        instance.state(gridState);
-
-        if (Array.isArray(summaryTotalItems) && summaryTotalItems.length > 0) {
-          instance.option('summary.totalItems', summaryTotalItems);
-        } else if (enableSummary) {
-          ensureDataGridSummaryFooter(instance);
+        if (typeof instance.repaint === 'function') {
+          instance.repaint();
+        } else {
+          instance.updateDimensions();
         }
-
-        updateVisibleRowCount();
       },
       getVisibleRowCount: () => visibleRowCount,
     }),

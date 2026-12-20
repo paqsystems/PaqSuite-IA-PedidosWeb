@@ -1,6 +1,7 @@
+import { DialogActionButton } from '@paqsuite/react-core';
 import { useTranslation } from 'react-i18next';
-import Button from 'devextreme-react/button';
 import Popup from 'devextreme-react/popup';
+import { pedidosCargaProcessDialogWrapperClass } from '../../components/pedidosCargaProcessDialog';
 import type { ImportacionMasivaSalidaAccion } from '../hooks/useImportacionMasivaNavigationGuard';
 
 type ImportacionMasivaSalidaModalProps = {
@@ -24,25 +25,29 @@ export function ImportacionMasivaSalidaModal({
       title={t('pedidos.importacionMasiva.salidaTitulo')}
       width={520}
       height="auto"
+      wrapperAttr={{ class: pedidosCargaProcessDialogWrapperClass() }}
       elementAttr={{ 'data-testid': 'importacionMasivaModalSalida' }}
     >
-      <p>{t('pedidos.importacionMasiva.salidaMensaje')}</p>
-      <div className="importacionMasivaPage__modalActions">
-        <Button
-          text={t('pedidos.importacionMasiva.salidaGrabarTodo')}
-          type="default"
-          onClick={() => onConfirm('grabarTodo')}
-        />
-        <Button
-          text={t('pedidos.importacionMasiva.salidaCancelar')}
-          stylingMode="outlined"
-          onClick={() => onConfirm('cancelar')}
-        />
-        <Button
-          text={t('pedidos.importacionMasiva.salidaRetornar')}
-          stylingMode="text"
-          onClick={() => onConfirm('retornar')}
-        />
+      <div className="pqProcessMessagePopup__body">
+        <p className="pqProcessMessagePopup__message">{t('pedidos.importacionMasiva.salidaMensaje')}</p>
+        <div className="pqProcessMessagePopup__actions">
+          <DialogActionButton
+            text={t('pedidos.importacionMasiva.salidaCancelar')}
+            stylingMode="outlined"
+            onClick={() => onConfirm('cancelar')}
+          />
+          <DialogActionButton
+            text={t('pedidos.importacionMasiva.salidaRetornar')}
+            stylingMode="text"
+            onClick={() => onConfirm('retornar')}
+          />
+          <DialogActionButton
+            text={t('pedidos.importacionMasiva.salidaGrabarTodo')}
+            type="default"
+            stylingMode="contained"
+            onClick={() => onConfirm('grabarTodo')}
+          />
+        </div>
       </div>
     </Popup>
   );

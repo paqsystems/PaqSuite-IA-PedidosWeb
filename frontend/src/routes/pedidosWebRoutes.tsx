@@ -29,6 +29,8 @@ export type PedidosWebRoute = {
 /**
  * Import estático en rutas MVP: en dev, `React.lazy` dejó el Outlet colgado en Suspense
  * (la URL cambiaba y el proceso anterior seguía visible). Smoke y navegación menú requieren montaje fiable.
+ * No compensar con `window.location.assign` / hard reload: remonta AuthProvider y borra el shell.
+ * SoT: SPEC-101-09 § Historial — navegación menú SPA.
  */
 export const pedidosWebRoutes: PedidosWebRoute[] = [
   { path: '/pedidos/carga', element: <PedidosCargaPage /> },

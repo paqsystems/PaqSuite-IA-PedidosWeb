@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { shellHardNavigateIfNeeded } from '../../../app/router/shellHardNavigate';
 import { useTranslation } from 'react-i18next';
 import Button from 'devextreme-react/button';
 import {
@@ -81,7 +80,6 @@ function formatUpdatedAt(isoDate: string | undefined, locale: string): string | 
 
 function goToProcess(navigate: (to: string) => void, path: string) {
   navigate(path);
-  shellHardNavigateIfNeeded(path);
 }
 
 export function DashboardPage() {

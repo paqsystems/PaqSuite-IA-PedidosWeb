@@ -1,6 +1,7 @@
+import { DialogActionButton } from '@paqsuite/react-core';
 import { useTranslation } from 'react-i18next';
-import Button from 'devextreme-react/button';
 import Popup from 'devextreme-react/popup';
+import { pedidosCargaProcessDialogWrapperClass } from '../../components/pedidosCargaProcessDialog';
 
 type ImportacionMasivaEliminarModalProps = {
   visible: boolean;
@@ -23,12 +24,20 @@ export function ImportacionMasivaEliminarModal({
       title={t('pedidos.importacionMasiva.eliminarTitulo')}
       width={420}
       height="auto"
+      wrapperAttr={{ class: pedidosCargaProcessDialogWrapperClass() }}
       elementAttr={{ 'data-testid': 'importacionMasivaModalEliminar' }}
     >
-      <p>{t('pedidos.importacionMasiva.eliminarMensaje')}</p>
-      <div className="importacionMasivaPage__modalActions">
-        <Button text={t('abm.action.delete')} type="danger" onClick={onConfirm} />
-        <Button text={t('abm.cancel')} stylingMode="text" onClick={onCancel} />
+      <div className="pqProcessMessagePopup__body">
+        <p className="pqProcessMessagePopup__message">{t('pedidos.importacionMasiva.eliminarMensaje')}</p>
+        <div className="pqProcessMessagePopup__actions">
+          <DialogActionButton text={t('abm.cancel')} stylingMode="outlined" onClick={onCancel} />
+          <DialogActionButton
+            text={t('abm.action.delete')}
+            type="danger"
+            stylingMode="contained"
+            onClick={onConfirm}
+          />
+        </div>
       </div>
     </Popup>
   );

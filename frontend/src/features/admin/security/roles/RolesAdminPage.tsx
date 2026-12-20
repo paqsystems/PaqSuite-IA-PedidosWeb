@@ -9,7 +9,7 @@ export function RolesAdminPage() {
 
   return (
     <AdminSecurityGate>
-      <div data-testid="adminRolesPage" style={{ padding: 16 }}>
+      <div data-testid="adminRolesPage">
         <SecurityRolesPage
           accessToken={sdk.accessToken}
           platform={sdk.platform}

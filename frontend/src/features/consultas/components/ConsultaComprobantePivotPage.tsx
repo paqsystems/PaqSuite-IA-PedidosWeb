@@ -11,6 +11,7 @@ type BaseRow = Record<string, unknown> & {
 export type ConsultaComprobantePivotPageProps<TRecord extends BaseRow> = {
   pageTestId: string;
   pageTitleKey: string;
+  menuRouteName: string;
   proceso: string;
   gridId: string;
   pivotConsultaId: string;

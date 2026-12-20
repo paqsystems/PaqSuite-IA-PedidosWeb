@@ -144,6 +144,12 @@ final class GridLayoutController extends Controller
             $user
         );
 
-        return ApiResponse::success([], 'gridLayout.activeUpdated');
+        $payload = $this->gridLayoutService->getActiveLayout(
+            $validated['proceso'],
+            $validated['gridId'],
+            $user
+        );
+
+        return ApiResponse::success($payload, 'gridLayout.activeUpdated');
     }
 }

@@ -63,10 +63,13 @@ final class EmpresasController extends Controller
         }
 
         $data = $validator->validated();
+        $requestedUiTheme = null;
         if (array_key_exists('theme', $data)) {
-            $data['theme'] = EmpresaThemeCatalog::normalizeForPersistence(
-                $data['theme'] !== null ? (string) $data['theme'] : null
-            );
+            $rawTheme = $data['theme'] !== null ? (string) $data['theme'] : null;
+            if ($rawTheme !== null && $rawTheme !== '' && str_starts_with($rawTheme, 'paqsuite.')) {
+                $requestedUiTheme = $rawTheme;
+            }
+            $data['theme'] = EmpresaThemeCatalog::normalizeForPersistence($rawTheme);
         }
 
         $item = $this->empresaAdminRepository->update($id, $data);
@@ -75,7 +78,7 @@ final class EmpresasController extends Controller
         }
 
         return ApiResponse::success([
-            'item' => EmpresaThemeCatalog::mapItemThemeForUi($item),
+            'item' => EmpresaThemeCatalog::mapItemThemeForUi($item, $requestedUiTheme),
         ]);
     }
 }

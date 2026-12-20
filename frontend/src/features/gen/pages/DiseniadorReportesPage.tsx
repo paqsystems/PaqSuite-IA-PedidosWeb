@@ -5,7 +5,6 @@ import { useRequiredSessionContext } from '../../auth/AuthProvider';
 import { getStoredToken } from '../../auth/authStorage';
 import { getActiveTenantSync } from '../../../shared/mobile/mobileRuntime';
 import { DxReportDesignerPanel } from '../../emissions/DxReportDesignerPanel';
-
 export function DiseniadorReportesPage() {
   const sessionContext = useRequiredSessionContext();
   const { t } = useTranslation();

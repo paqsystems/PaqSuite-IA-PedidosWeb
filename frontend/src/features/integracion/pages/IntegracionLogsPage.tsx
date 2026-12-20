@@ -1,11 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import Button from 'devextreme-react/button';
 import DateBox from 'devextreme-react/date-box';
 import SelectBox from 'devextreme-react/select-box';
 import { Column } from 'devextreme-react/data-grid';
 import { isNativeApp } from '../../../shared/platform/isNativeApp';
 import { DataGridDx } from '../../../shared/ui/grids';
+import { PedidosWebProcessPageHead } from '../../../shared/ui/process/PedidosWebProcessPageHead';
+import { ProcessFilterField } from '../../../shared/ui/process/ProcessFilterField';
+import { ProcessFilterSearchButton } from '../../../shared/ui/process/ProcessFilterSearchButton';
+import { ProcessFiltersCard } from '../../../shared/ui/process/ProcessFiltersCard';
 import { fetchIntegracionLogs, type IntegracionLogRow } from '../api/integracionApi';
 import { IntegracionLogsMobileView } from './IntegracionLogsMobileView';
 
@@ -24,13 +27,19 @@ export function IntegracionLogsPage() {
 
 function IntegracionLogsWebView() {
   const { t } = useTranslation();
-  const [fechaDesde, setFechaDesde] = useState<Date | null>(null);
-  const [fechaHasta, setFechaHasta] = useState<Date | null>(null);
-  const [severidad, setSeveridad] = useState<string | null>(null);
+  const [draftFechaDesde, setDraftFechaDesde] = useState<Date | null>(null);
+  const [draftFechaHasta, setDraftFechaHasta] = useState<Date | null>(null);
+  const [draftSeveridad, setDraftSeveridad] = useState<string | null>(null);
+  const [appliedFechaDesde, setAppliedFechaDesde] = useState<Date | null>(null);
+  const [appliedFechaHasta, setAppliedFechaHasta] = useState<Date | null>(null);
+  const [appliedSeveridad, setAppliedSeveridad] = useState<string | null>(null);
   const [rows, setRows] = useState<IntegracionLogRow[]>([]);
   const [fechaProceso, setFechaProceso] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [refreshToken, setRefreshToken] = useState(0);
+  const rowsRef = useRef<IntegracionLogRow[]>([]);
+  rowsRef.current = rows;
 
   const severidadDataSource = useMemo(
     () =>
@@ -41,76 +50,120 @@ function IntegracionLogsWebView() {
     [t],
   );
 
-  const loadLogs = useCallback(async () => {
-    setIsLoading(true);
-    setLoadError(null);
-    try {
-      const result = await fetchIntegracionLogs({
-        fechaDesde: fechaDesde ? fechaDesde.toISOString() : null,
-        fechaHasta: fechaHasta ? fechaHasta.toISOString() : null,
-        severidad,
-      });
-      setRows(result.items);
-      setFechaProceso(result.fechaProceso);
-    } catch {
-      setRows([]);
-      setFechaProceso(null);
-      setLoadError(t('grid.error.load'));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [fechaDesde, fechaHasta, severidad, t]);
-
   useEffect(() => {
+    let mounted = true;
+    const showBlockingLoader = rowsRef.current.length === 0;
+
+    const loadLogs = async () => {
+      if (showBlockingLoader) {
+        setIsLoading(true);
+      }
+      setLoadError(null);
+      try {
+        const result = await fetchIntegracionLogs({
+          fechaDesde: appliedFechaDesde ? appliedFechaDesde.toISOString() : null,
+          fechaHasta: appliedFechaHasta ? appliedFechaHasta.toISOString() : null,
+          severidad: appliedSeveridad,
+        });
+        if (!mounted) {
+          return;
+        }
+        setRows(result.items);
+        setFechaProceso(result.fechaProceso);
+      } catch {
+        if (!mounted) {
+          return;
+        }
+        setRows([]);
+        setFechaProceso(null);
+        setLoadError(t('grid.error.load'));
+      } finally {
+        if (mounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
     void loadLogs();
-  }, [loadLogs]);
+
+    return () => {
+      mounted = false;
+    };
+  }, [appliedFechaDesde, appliedFechaHasta, appliedSeveridad, refreshToken, t]);
+
+  const handleSearch = useCallback(() => {
+    if (
+      draftFechaDesde === appliedFechaDesde &&
+      draftFechaHasta === appliedFechaHasta &&
+      draftSeveridad === appliedSeveridad
+    ) {
+      setRefreshToken((value) => value + 1);
+      return;
+    }
+    setAppliedFechaDesde(draftFechaDesde);
+    setAppliedFechaHasta(draftFechaHasta);
+    setAppliedSeveridad(draftSeveridad);
+  }, [
+    appliedFechaDesde,
+    appliedFechaHasta,
+    appliedSeveridad,
+    draftFechaDesde,
+    draftFechaHasta,
+    draftSeveridad,
+  ]);
+
+  const fechaProcesoLabel = useMemo(() => {
+    if (!fechaProceso) {
+      return t('integracion.fechaProcesoSinDato');
+    }
+    return fechaProceso;
+  }, [fechaProceso, t]);
 
   return (
     <section data-testid="page-integracion-logs">
-      <h2>{t('pages.integracionLogs')}</h2>
-      <p>
-        {t('integracion.fechaProceso', {
-          value: fechaProceso ?? t('integracion.fechaProcesoSinDato'),
-        })}
+      <PedidosWebProcessPageHead menuRouteName="/integracion/logs" />
+      <p className="ps-filter-meta" data-testid="logsIntegracionFechaProceso">
+        {t('integracion.fechaProceso', { value: fechaProcesoLabel })}
       </p>
 
-      <div className="integracionLogsPage__filters">
-        <DateBox
-          value={fechaDesde}
-          onValueChanged={(event) => {
-            setFechaDesde((event.value as Date | null) ?? null);
-          }}
-          placeholder={t('integracion.filterDesde')}
-          inputAttr={{ 'data-testid': 'logsIntegracionFilterDesde' }}
+      <ProcessFiltersCard data-testid="logsIntegracionFiltros">
+        <ProcessFilterField label={t('integracion.filterDesde')}>
+          <DateBox
+            value={draftFechaDesde}
+            onValueChanged={(event) => {
+              setDraftFechaDesde((event.value as Date | null) ?? null);
+            }}
+            inputAttr={{ 'data-testid': 'logsIntegracionFilterDesde' }}
+          />
+        </ProcessFilterField>
+        <ProcessFilterField label={t('integracion.filterHasta')}>
+          <DateBox
+            value={draftFechaHasta}
+            onValueChanged={(event) => {
+              setDraftFechaHasta((event.value as Date | null) ?? null);
+            }}
+            inputAttr={{ 'data-testid': 'logsIntegracionFilterHasta' }}
+          />
+        </ProcessFilterField>
+        <ProcessFilterField label={t('integracion.filterSeveridad')}>
+          <SelectBox
+            dataSource={severidadDataSource}
+            valueExpr="value"
+            displayExpr="label"
+            value={draftSeveridad}
+            showClearButton={true}
+            onValueChanged={(event) => {
+              setDraftSeveridad((event.value as string | null) ?? null);
+            }}
+            inputAttr={{ 'data-testid': 'logsIntegracionFilterSeveridad' }}
+          />
+        </ProcessFilterField>
+        <ProcessFilterSearchButton
+          data-testid="logsIntegracionFilterBuscar"
+          hintKey="integracion.aplicarFiltros"
+          onClick={handleSearch}
         />
-        <DateBox
-          value={fechaHasta}
-          onValueChanged={(event) => {
-            setFechaHasta((event.value as Date | null) ?? null);
-          }}
-          placeholder={t('integracion.filterHasta')}
-          inputAttr={{ 'data-testid': 'logsIntegracionFilterHasta' }}
-        />
-        <SelectBox
-          dataSource={severidadDataSource}
-          valueExpr="value"
-          displayExpr="label"
-          value={severidad}
-          showClearButton={true}
-          onValueChanged={(event) => {
-            setSeveridad((event.value as string | null) ?? null);
-          }}
-          placeholder={t('integracion.filterSeveridad')}
-          inputAttr={{ 'data-testid': 'logsIntegracionFilterSeveridad' }}
-        />
-        <Button
-          text={t('integracion.aplicarFiltros')}
-          stylingMode="contained"
-          onClick={() => {
-            void loadLogs();
-          }}
-        />
-      </div>
+      </ProcessFiltersCard>
 
       <div data-testid="logsIntegracionGrid">
         <DataGridDx<IntegracionLogRow>

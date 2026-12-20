@@ -33,6 +33,7 @@ export function ConsultaGrillaPivotShellSdkAdapter({
   const session = useRequiredSessionContext();
   const { accessToken, platform } = useProcessGridSdkProps();
   const pivotRef = useRef<PivotGridBlockHandle>(null);
+  const pivotMetadataPrimedRef = useRef(false);
   const [pivotsEnabled, setPivotsEnabled] = useState(false);
   const [pivotLayoutsEnabled, setPivotLayoutsEnabled] = useState(false);
   const [configLoaded, setConfigLoaded] = useState(false);
@@ -74,14 +75,18 @@ export function ConsultaGrillaPivotShellSdkAdapter({
     }
 
     let cancelled = false;
+    const showBlockingMetadataLoader = !pivotMetadataPrimedRef.current;
 
-    setMetadataLoading(true);
+    if (showBlockingMetadataLoader) {
+      setMetadataLoading(true);
+    }
     setMetadataErrorKey(null);
 
     void fetchPivotMetadata(consultaId)
       .then((result) => {
         if (!cancelled) {
           setMetadata(result);
+          pivotMetadataPrimedRef.current = true;
         }
       })
       .catch(() => {
@@ -100,6 +105,11 @@ export function ConsultaGrillaPivotShellSdkAdapter({
       cancelled = true;
     };
   }, [configLoaded, consultaId, pivotsEnabled, refreshToken]);
+
+  useEffect(() => {
+    pivotMetadataPrimedRef.current = false;
+    setMetadata(null);
+  }, [consultaId]);
 
   const catalog = useMemo(
     () =>
@@ -182,11 +192,35 @@ export function ConsultaGrillaPivotShellSdkAdapter({
   const pivotShellUnavailable =
     configLoaded && pivotsEnabled && !metadataLoading && !catalog;
 
-  if (!configLoaded || !pivotsEnabled || !catalog) {
+  if (!configLoaded) {
+    return (
+      <div
+        className="pwConsultaShellPlaceholder"
+        data-testid="consultaShellBootstrap"
+        aria-busy="true"
+      />
+    );
+  }
+
+  if (!pivotsEnabled) {
+    return <>{renderGridView(null)}</>;
+  }
+
+  if (metadataLoading) {
+    return (
+      <div
+        className="pwConsultaShellPlaceholder"
+        data-testid="consultaPivotMetadataLoading"
+        aria-busy="true"
+      />
+    );
+  }
+
+  if (!catalog) {
     return (
       <>
         {pivotShellUnavailable && metadataErrorKey ? (
-          <div role="status" data-testid="pivotMetadataUnavailable" style={{ marginBottom: 8, opacity: 0.85 }}>
+          <div role="status" data-testid="pivotMetadataUnavailable" className="pwConsultaPivotMetadataNotice">
             {t(metadataErrorKey, { defaultValue: t('grid.error.load') })}
           </div>
         ) : null}
