@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from 'devextreme-react/button';
 import Popup from 'devextreme-react/popup';
@@ -6,6 +6,8 @@ import TextBox from 'devextreme-react/text-box';
 import { ApiClientError } from '../../shared/http/client';
 import {
   getApiBaseUrlOverride,
+  getBuiltinNativeApiBaseUrl,
+  normalizeApiBaseUrl,
   setActiveTenant,
   setApiBaseUrlOverride,
 } from '../../shared/mobile/mobileRuntime';
@@ -21,7 +23,10 @@ type MobileConfigPopupProps = {
 
 export function MobileConfigPopup({ isOpen, onClose, tenantForHealthCheck }: MobileConfigPopupProps) {
   const { t } = useTranslation();
+  const builtinApiUrl = useMemo(() => getBuiltinNativeApiBaseUrl(), []);
   const [apiBaseUrl, setApiBaseUrl] = useState('');
+  /** true = sin override en Preferences; el TextBox muestra la URL embebida del APK. */
+  const [usesBuiltinUrl, setUsesBuiltinUrl] = useState(true);
   const [testMessageKey, setTestMessageKey] = useState<string | null>(null);
   const [isTesting, setIsTesting] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -36,7 +41,13 @@ export function MobileConfigPopup({ isOpen, onClose, tenantForHealthCheck }: Mob
     async function loadOverride() {
       const override = await getApiBaseUrlOverride();
       if (!isCancelled) {
-        setApiBaseUrl(override);
+        if (override.trim().length > 0) {
+          setApiBaseUrl(override);
+          setUsesBuiltinUrl(false);
+        } else {
+          setApiBaseUrl(builtinApiUrl);
+          setUsesBuiltinUrl(true);
+        }
         setTestMessageKey(null);
       }
     }
@@ -46,16 +57,43 @@ export function MobileConfigPopup({ isOpen, onClose, tenantForHealthCheck }: Mob
     return () => {
       isCancelled = true;
     };
-  }, [isOpen]);
+  }, [isOpen, builtinApiUrl]);
+
+  async function persistApiUrlFromField(): Promise<void> {
+    const normalized = normalizeApiBaseUrl(apiBaseUrl);
+    if (usesBuiltinUrl || normalized === builtinApiUrl) {
+      await setApiBaseUrlOverride('');
+      setApiBaseUrl(builtinApiUrl);
+      setUsesBuiltinUrl(true);
+      return;
+    }
+
+    await setApiBaseUrlOverride(normalized);
+    setUsesBuiltinUrl(false);
+  }
 
   async function handleSave() {
     setIsSaving(true);
     setTestMessageKey(null);
 
     try {
-      await setApiBaseUrlOverride(apiBaseUrl);
+      await persistApiUrlFromField();
       setTestMessageKey('mobile.config.saved');
       onClose();
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function handleRestoreBuiltin() {
+    setIsSaving(true);
+    setTestMessageKey(null);
+
+    try {
+      await setApiBaseUrlOverride('');
+      setApiBaseUrl(builtinApiUrl);
+      setUsesBuiltinUrl(true);
+      setTestMessageKey('mobile.config.restoredBuiltin');
     } finally {
       setIsSaving(false);
     }
@@ -77,9 +115,7 @@ export function MobileConfigPopup({ isOpen, onClose, tenantForHealthCheck }: Mob
         await setActiveTenant(normalizedTenant);
       }
 
-      if (apiBaseUrl.trim().length > 0) {
-        await setApiBaseUrlOverride(apiBaseUrl);
-      }
+      await persistApiUrlFromField();
 
       await healthCheckRequest();
       setTestMessageKey('mobile.config.testOk');
@@ -113,12 +149,19 @@ export function MobileConfigPopup({ isOpen, onClose, tenantForHealthCheck }: Mob
             stylingMode="outlined"
             inputAttr={{
               'data-testid': 'mobileConfigApiUrl',
-              placeholder: t('mobile.config.apiUrlPlaceholder'),
+              placeholder: t('mobile.config.apiUrlPlaceholder', { url: builtinApiUrl }),
             }}
             onValueChanged={(event) => {
-              setApiBaseUrl(String(event.value ?? ''));
+              const next = String(event.value ?? '');
+              setApiBaseUrl(next);
+              setUsesBuiltinUrl(normalizeApiBaseUrl(next) === builtinApiUrl);
             }}
           />
+          {usesBuiltinUrl ? (
+            <span className="mobileConfigPopup__hint" data-testid="mobileConfigBuiltinHint">
+              {t('mobile.config.usingBuiltin', { url: builtinApiUrl })}
+            </span>
+          ) : null}
         </label>
 
         {testMessageKey !== null && (
@@ -135,6 +178,15 @@ export function MobileConfigPopup({ isOpen, onClose, tenantForHealthCheck }: Mob
             elementAttr={{ 'data-testid': 'mobileConfigTestConnection' }}
             onClick={() => {
               void handleTestConnection();
+            }}
+          />
+          <Button
+            text={t('mobile.config.restoreBuiltin')}
+            stylingMode="text"
+            disabled={isSaving || usesBuiltinUrl}
+            elementAttr={{ 'data-testid': 'mobileConfigRestoreBuiltin' }}
+            onClick={() => {
+              void handleRestoreBuiltin();
             }}
           />
           <Button

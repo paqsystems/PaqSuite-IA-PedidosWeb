@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "build:mobile": "tsc -b && vite build --mode mobile",
+    "prebuild": "node scripts/write-devextreme-runtime-license.mjs production",
+    "prebuild:mobile": "node scripts/write-devextreme-runtime-license.mjs mobile",
+    "build": "npm run prebuild && tsc -b && vite build",
+    "build:mobile": "npm run prebuild:mobile && tsc -b && vite build --mode mobile",
     "build:release": "vite build --mode production",
     "cap:sync": "cap sync",
     "cap:android": "cap open android",
@@ -14,6 +16,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:cc41": "playwright test tests/e2e/pedidosweb/cc41-apk-forge-pedido-grabar.spec.ts",
     "test:all": "npm run test && npm run test:e2e",
     "postinstall": "patch-package"
   },

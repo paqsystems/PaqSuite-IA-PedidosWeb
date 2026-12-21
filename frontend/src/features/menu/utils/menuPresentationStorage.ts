@@ -44,17 +44,21 @@ export function readMenuPresentationState(userId: number): MenuPresentationState
   if (localStorage.getItem(CC28_OPERATIONAL_MIGRATION_KEY) !== '1') {
     localStorage.setItem(CC28_OPERATIONAL_MIGRATION_KEY, '1');
     localStorage.setItem(displayModeKey, 'operationalOnly');
+    const sidebarVisible =
+      sidebarVisibleRaw === null ? !isNativeApp() : sidebarVisibleRaw === 'true';
     return {
-      sidebarVisible:
-        sidebarVisibleRaw === null ? !isNativeApp() : sidebarVisibleRaw === 'true',
+      sidebarVisible: isNativeApp() ? false : sidebarVisible,
       menuTreeExpanded: menuTreeExpandedRaw === null ? true : menuTreeExpandedRaw === 'true',
       menuDisplayMode: 'operationalOnly',
     };
   }
 
+  const sidebarVisible =
+    sidebarVisibleRaw === null ? !isNativeApp() : sidebarVisibleRaw === 'true';
+
   return {
-    sidebarVisible:
-      sidebarVisibleRaw === null ? !isNativeApp() : sidebarVisibleRaw === 'true',
+    // En Capacitor el menú es drawer (hamburger); el riel colapsado de escritorio tapa el contenido.
+    sidebarVisible: isNativeApp() ? false : sidebarVisible,
     menuTreeExpanded: menuTreeExpandedRaw === null ? true : menuTreeExpandedRaw === 'true',
     menuDisplayMode:
       menuDisplayModeRaw === 'allBranches'

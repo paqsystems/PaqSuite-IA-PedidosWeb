@@ -47,6 +47,7 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 
 | # | Fecha | Estado | Resumen |
 |---|-------|--------|---------|
+| 41 | 20/12/2026 | **Pendiente** | Capacitor prod: URL API divergente (host vs SDK Preferences), licencia DevExtreme en WebView, menú lateral vacío · [CC #41](#control-de-calidad-41) |
 | 40 | 15/12/2026 | **Pendiente** | Consultas planas: retirar fork `ConsultaGridPage` + `features/gridLayouts` → `ProcessDataGrid` + `useProcessGridSdkProps` (GEN-11) · [CC #40](#control-de-calidad-40) |
 | 39 | 06/12/2026 | **Pendiente** | Deuda E2E Playwright tras adopción SDK (grillas, export, avatar, pivot, mocks) · [CC #39](#control-de-calidad-39) |
 | 38 | 01/12/2026 | **Finalizado** (Parte I 04/12/2026 — oleada 1 PEDIDO_INDIVIDUAL) | Importación Excel GEN-14 en carga · [CC #38](#control-de-calidad-38) · [PIAPEDWEB-77](https://paqsystems.atlassian.net/browse/PIAPEDWEB-77) |
@@ -87,6 +88,67 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 1 | 04/06/2026 | Finalizado (Parte I) | 10 familias HU — CC PQ; updates unificados 09/06/2026 |
 | 2 | 05/06/2026 | Finalizado (Parte I) | GEN-03 layouts/export Excel formateado — CC PQ #2; unificado 09/06/2026 |
 | 3 | 09/06/2026 | Finalizado (Parte I) | Cartel cargando, layouts totales, performance carga, parámetros — unificado 09/06/2026 |
+
+---
+
+## Control de Calidad #41 — Capacitor APK producción Forge (URL, licencia DX, menú)
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 20/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** |
+| **Tipo** | Mobile Capacitor · **GEN-22** (platform config) · **GEN-07** (menú) · **GEN-02** (licencia DX en build) |
+| **Proyecto de ejecución** | **PedidosWeb** (`PaqSuite-IA-PedidosWeb`) |
+| **Origen** | Distribución manual APK contra backend **`https://pedidosweb-paqsystems.on-forge.com/api/v1`**; smoke en emulador y dispositivo físico (diciembre 2026) |
+| **Antecedente** | [SPEC-101-17](../05-open-spec/101-PedidosWeb/SPEC-101-17-mobile-capacitor-pedidosweb.md) (v1–v3 **Finalizado**); [CC #28](#control-de-calidad-28) (shell/menú SDK); runbook [`05-runbook-primera-prueba-android-emulador.md`](../_base/01-mobile/05-runbook-primera-prueba-android-emulador.md) |
+| **SoT** | Contrato GEN-22 (`paqMobile.apiBaseUrlOverride`, `bootstrapApiBaseUrl`, `hydrateApiBaseUrlCache` en `@paqsuite/react-core`); menú `MenuSidebar` GEN-07; licencia DX vía `VITE_DEVEXPRESS_LICENSE_KEY` + `init-devextreme-license.ts` |
+| **Comando G** | `Corrige los errores del 20/12/2026 de PQ` |
+| **Jira** | [PIAPEDWEB-93](https://paqsystems.atlassian.net/browse/PIAPEDWEB-93) (Epic SPEC-update · Parte A 20/12/2026) |
+
+### Alcance solicitado
+
+Corregir de forma **trazable y verificable** el APK de producción/lab apuntando a Forge, sin iteraciones ad hoc: URL efectiva única, licencia DevExtreme válida en WebView, y menú lateral operativo en native conforme a `pedidosWebMobilePolicy` v3.
+
+### Ítems registrados (hallazgo PQ)
+
+| ID | Síntoma observado | Hipótesis técnica (análisis) |
+|----|-------------------|------------------------------|
+| **CC41-01** | La app sigue llamando a **`backankas.on-forge.com`** aunque el build debería embeber Forge | Dos vías de URL: host (`pedidosweb.mobile.*`) vs SDK (`paqMobile.apiBaseUrlOverride`); `MenuSidebar` usa **SDK** `apiRequest`. Override de lab persistido en Preferences del dispositivo. |
+| **CC41-02** | Banner naranja **evaluación** DevExtreme (W0021) con clave en `frontend/.env.mobile` | Web OK en dominio desplegado; en Capacitor el origen WebView suele ser **`https://localhost`**, distinto del dominio licenciado. Orden de carga de `config({ licenseKey })` vs imports DX. |
+| **CC41-03** | Drawer menú **sin ítems** (panel azul vacío) | Menú depende de `GET` menú vía SDK → URL incorrecta (CC41-01) o fallo silencioso; además layout native drawer (ancho/`max-content`) puede ocultar TreeView sin datos. |
+
+### Evidencia (referencia)
+
+- Capturas PQ 20/12/2026: configuración API con `backankas`; shell con banner DX; menú lateral vacío sobre consulta stock.
+- Build esperado: `npm run build:mobile` + `npx cap sync android` + `assembleDebug`, variables en [`frontend/.env.mobile`](../frontend/.env.mobile.example) (`VITE_MOBILE_API_BASE_URL`, `VITE_DEVEXPRESS_LICENSE_KEY`).
+- Documentación operativa: [`MANUAL-DEL-PROGRAMADOR.md`](../../MANUAL-DEL-PROGRAMADOR.md) §1.12–§1.14 (distinguir URL embebida vs override engranaje).
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-41-01** Sin override en Preferences: todas las llamadas SDK/host usan `https://pedidosweb-paqsystems.on-forge.com/api/v1` (health, login, menú).
+- [ ] **CA-41-02** Actualización sobre instalación con `backankas`: migración o purga automática de override obsoleto; no requiere «borrar datos» manual salvo casos documentados.
+- [ ] **CA-41-03** Post-login en native: **sin** banner naranja DevExtreme (licencia verificada).
+- [ ] **CA-41-04** Menú ☰: árbol con procesos permitidos en mobile v3 (consultas kardex, carga, etc.); navegación in-app.
+- [ ] **CA-41-05** Engranaje (`MobileConfigPopup`): lee/escribe la **misma** clave de override que GEN-22; «Restaurar URL de producción» vuelve a la URL embebida en el APK.
+
+### Derivación SDD (volcado CC — sin implementación cerrada)
+
+| Artefacto | Ruta |
+|-----------|------|
+| **SPEC-update** | [SPEC-101-17-update-cc-pq-41-2026-12-20-apk-produccion-forge.md](../05-open-spec/101-PedidosWeb/SPEC-101-17-update-cc-pq-41-2026-12-20-apk-produccion-forge.md) |
+| **HU** | [HU-101-073-mobile-apk-produccion-cc41.md](../03-historias-usuario/101-PedidosWeb/HU-101-073-mobile-apk-produccion-cc41.md) |
+| **TR** | [TR-SPEC-101-17-cc41-mobile-apk-produccion.md](../04-tareas/101-PedidosWeb/TR-SPEC-101-17-cc41-mobile-apk-produccion.md) |
+| **D1 (plan)** | [D1-PLAN-CC-PQ-41.md](../04-tareas/updates/101-PedidosWeb/D1-PLAN-CC-PQ-41.md) |
+
+**Ciclo pendiente:** **A**–**D1** **cerrados** 20/12/2026 → **D** → **E** → **F1** → **F** → smoke/APK ([D1-PLAN-CC-PQ-41](../04-tareas/updates/101-PedidosWeb/D1-PLAN-CC-PQ-41.md)). Parte **G** al ejecutar el comando G citado arriba.
+
+### Notas de producto
+
+- No reabrir alcance v1–v3 mobile (kardex, policy); este CC es **hardening** del APK Forge + cableado GEN-22/07/02.
+- Framework: si el contrato GEN-22 en host debe ser único, documentar en TR adopción explícita (`writeApiBaseUrlOverride` del SDK) y prohibir claves Preferences paralelas en hosts nuevos.
 
 ---
 

@@ -1,4 +1,11 @@
 import { StatusBar } from '@capacitor/status-bar';
+import {
+  clearApiBaseUrlOverride,
+  getCachedResolvedApiBaseUrl,
+  hydrateApiBaseUrlCache,
+  readApiBaseUrlOverride,
+  writeApiBaseUrlOverride,
+} from '@paqsuite/react-core';
 import { isNativeApp } from '../platform/isNativeApp';
 import {
   mobilePreferenceKeys,
@@ -11,55 +18,82 @@ import { normalizeTenant } from './normalizeTenant';
 const defaultWebApiBaseUrl = String(import.meta.env.VITE_API_BASE_URL ?? '/api/v1');
 const defaultWebTenant = String(import.meta.env.VITE_TENANT_DEFAULT_CLIENT ?? 'desarrollo');
 const defaultNativeApiBaseUrl = String(
-  import.meta.env.VITE_MOBILE_API_BASE_URL ?? 'https://backend.pedidosweb.paqsystems.com/api/v1'
+  import.meta.env.VITE_MOBILE_API_BASE_URL ??
+    import.meta.env.VITE_API_BASE_URL ??
+    'https://pedidosweb-paqsystems.on-forge.com/api/v1',
 );
 
-let cachedApiBaseUrl: string | null = null;
-let cachedTenant: string | null = null;
+/** URL embebida en el APK (sin override en Preferences). */
+export function getBuiltinNativeApiBaseUrl(): string {
+  return normalizeApiBaseUrl(defaultNativeApiBaseUrl);
+}
+
+function resolveNativeEnvBaseUrl(): string {
+  const fromMobile = String(import.meta.env.VITE_MOBILE_API_BASE_URL ?? '').trim();
+  if (fromMobile.length > 0) {
+    return fromMobile;
+  }
+
+  const fromEnv = String(import.meta.env.VITE_API_BASE_URL ?? '').trim();
+  if (/^https?:\/\//i.test(fromEnv)) {
+    return fromEnv;
+  }
+
+  return getBuiltinNativeApiBaseUrl();
+}
 
 /** Barras normales en URL; en Windows a veces se pegan backslashes por error. */
 export function normalizeApiBaseUrl(apiBaseUrl: string): string {
   return apiBaseUrl
     .trim()
     .replace(/\\/g, '/')
-    .replace(/^(https?):\/(?!\/)/, '$1://')
+    .replace(/^(https?):\/(?!\/)/i, '$1://')
     .replace(/\/+$/, '');
 }
 
-function resolveApiBaseUrl(apiOverride: string | null): string {
-  if (apiOverride && apiOverride.trim().length > 0) {
-    return normalizeApiBaseUrl(apiOverride);
-  }
-
-  if (isNativeApp()) {
-    return defaultNativeApiBaseUrl.replace(/\/+$/, '');
-  }
-
-  return defaultWebApiBaseUrl.replace(/\/+$/, '');
+function syncCachedApiBaseFromSdk(): void {
+  cachedApiBaseUrl =
+    getCachedResolvedApiBaseUrl() ??
+    (isNativeApp() ? getBuiltinNativeApiBaseUrl() : defaultWebApiBaseUrl.replace(/\/+$/, ''));
 }
+
+let cachedApiBaseUrl: string | null = null;
+let cachedTenant: string | null = null;
 
 export async function bootstrapMobileRuntime(): Promise<void> {
   if (!isNativeApp()) {
-    cachedApiBaseUrl = resolveApiBaseUrl(null);
+    syncCachedApiBaseFromSdk();
     if (cachedTenant === null) {
       cachedTenant = defaultWebTenant;
     }
     return;
   }
 
+  // Migración GEN-22: `main.tsx` antes de bootstrapPedidosWebApiBase (CC41).
+  await hydrateApiBaseUrlCache({
+    envBaseUrl: resolveNativeEnvBaseUrl(),
+    projectSlug: 'pedidosweb',
+  });
+  syncCachedApiBaseFromSdk();
+
   const snapshot = await readMobilePreferences();
   cachedTenant = snapshot.activeTenant ?? snapshot.lastTenant ?? null;
-  cachedApiBaseUrl = resolveApiBaseUrl(snapshot.apiBaseUrlOverride);
 
   try {
     await StatusBar.setOverlaysWebView({ overlay: false });
   } catch {
     // StatusBar no disponible fuera de plataforma nativa
   }
+
+  document.documentElement.classList.add('pedidosWebNativeShell');
 }
 
 export function getApiBaseUrlSync(): string {
-  return cachedApiBaseUrl ?? resolveApiBaseUrl(null);
+  if (cachedApiBaseUrl === null) {
+    syncCachedApiBaseFromSdk();
+  }
+
+  return cachedApiBaseUrl ?? getBuiltinNativeApiBaseUrl();
 }
 
 export function getActiveTenantSync(): string {
@@ -118,20 +152,25 @@ export async function getLastTenantForLogin(): Promise<string> {
 }
 
 export async function setApiBaseUrlOverride(apiBaseUrl: string): Promise<void> {
-  const trimmedUrl = normalizeApiBaseUrl(apiBaseUrl);
-
   if (!isNativeApp()) {
     return;
   }
 
+  const trimmedUrl = normalizeApiBaseUrl(apiBaseUrl);
+
   if (trimmedUrl.length === 0) {
+    await clearApiBaseUrlOverride();
     await removeMobilePreference(mobilePreferenceKeys.apiBaseUrlOverride);
-    cachedApiBaseUrl = resolveApiBaseUrl(null);
-    return;
+  } else {
+    await writeApiBaseUrlOverride(trimmedUrl);
+    await removeMobilePreference(mobilePreferenceKeys.apiBaseUrlOverride);
   }
 
-  await writeMobilePreference(mobilePreferenceKeys.apiBaseUrlOverride, trimmedUrl);
-  cachedApiBaseUrl = trimmedUrl;
+  await hydrateApiBaseUrlCache({
+    envBaseUrl: resolveNativeEnvBaseUrl(),
+    projectSlug: 'pedidosweb',
+  });
+  syncCachedApiBaseFromSdk();
 }
 
 export async function getApiBaseUrlOverride(): Promise<string> {
@@ -139,6 +178,5 @@ export async function getApiBaseUrlOverride(): Promise<string> {
     return '';
   }
 
-  const snapshot = await readMobilePreferences();
-  return snapshot.apiBaseUrlOverride ?? '';
+  return (await readApiBaseUrlOverride()) ?? '';
 }

@@ -75,3 +75,59 @@
 .pqShellAside .paqMenuSidebarScroll .dx-treeview-node-container {
   overflow: hidden;
 }
+
+/*
+ * Capacitor: menú solo como drawer (pqShellMenuOpen). Sin riel colapsado de escritorio
+ * ni aside con max-content que ocupe una franja sobre la consulta.
+ */
+.pedidosWebNativeShell .pqShell {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'header'
+    'main'
+    'footer';
+}
+
+.pedidosWebNativeShell .pqShell.pqShellSidebarCollapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pedidosWebNativeShell .pqShell .pqShellAside {
+  display: none;
+  position: fixed;
+  top: var(--pq-shell-header-height);
+  left: 0;
+  bottom: var(--pq-shell-footer-height);
+  width: min(85vw, 18rem);
+  min-width: 0;
+  max-width: none;
+  z-index: 20;
+  box-shadow: 0 0.5rem 1.5rem rgba(15, 23, 42, 0.18);
+}
+
+.pedidosWebNativeShell .pqShell.pqShellMenuOpen .pqShellAside {
+  display: flex;
+}
+
+.pedidosWebNativeShell .pqShell.pqShellSidebarCollapsed .pqShellAside {
+  width: min(85vw, 18rem);
+  min-width: 0;
+  max-width: none;
+}
+
+.pedidosWebNativeShell .pqShellMenuToggle {
+  display: inline-flex;
+}
+
+.pedidosWebNativeShell .pqShellAside .pedidosWebMenuNavigateBridge,
+.pedidosWebNativeShell .pqShellAside .paqMenuSidebar {
+  width: 100%;
+  min-width: 0;
+}
+
+.pedidosWebNativeShell .pqShell.pqShellMenuOpen .pqShellAside .paqMenuSidebarScroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}

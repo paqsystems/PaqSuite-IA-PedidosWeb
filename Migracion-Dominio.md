@@ -1,99 +1,165 @@
 # Migración de dominio — PedidosWeb
 
-Los **cuatro dominios productivos** que el relevamiento marca como protegidos siguen siendo invariantes durante todas las etapas: si una acción puede cambiar su versión o su funcionamiento, se detiene antes de aplicarla.
+Los **cuatro dominios / flujos productivos** del relevamiento siguen siendo invariantes hasta validar cada corte: si una acción puede cambiar versión o comportamiento sin rollback claro, **no se aplica**.
 
-**Relevamiento (Google Drive):** [PEDIDOS WEB - MIGRACION](https://docs.google.com/document/d/1omfn0-GXI8pU9GXVaLHwQjziaOKaKCHyUtA9Y_B0O7k/edit?tab=t.0)
+**Relevamiento (Google Drive):** [PEDIDOS WEB - MIGRACION](https://docs.google.com/document/d/1omfn0-GXI9pU9GXVaLHwQjziaOKaKCHyUtA9Y_B0O7k/edit?tab=t.0)
+
+**Patrón FE unificado (GEN-19):** el tenant viaja en **`?cliente={slug}`** en la raíz del host canónico (no depender solo del subdominio en Vercel). Redirect de entrada → **`https://{host-canónico}/?cliente={slug}`** (idealmente **307**; en login conservar query al ir a `/login`).
 
 ---
 
-## Inventario actual (2026-12-20)
-
-Verificado vía Forge / Vercel (sin copiar secretos).
+## Estado de referencia (2026-12-20)
 
 ### Forge — `PaqSuite-IA-PedidosWeb`
 
-| Sitio | ID | Host | Rama Git | Push deploy |
-|------|-----|------|----------|-------------|
-| Prod | **3525379** | `pedidosweb-paqsystems.on-forge.com` | **`main`** | manual (`quick_deploy: false`) |
-| Preview | **3525380** | `pedidosweb-paqsystems-dev.on-forge.com` | **`develop`** | activo (`quick_deploy: true`) |
+| Sitio | ID | Host | Rama Git |
+|------|-----|------|----------|
+| Prod | **3525379** | `pedidosweb-paqsystems.on-forge.com` | **`main`** |
+| Preview | **3525380** | `pedidosweb-paqsystems-dev.on-forge.com` | **`develop`** |
 
-Health: `GET …/api/v1/health` en ambos hosts.
+Health: `GET …/api/v1/health`.
 
-### Vercel — proyectos relevantes
+### Vercel
 
-| Proyecto | Rol hoy | Dominios custom (principales) | Rama preview / prod |
-|----------|---------|------------------------------|---------------------|
-| **`paq-suite-ia-pedidos-web-nw25`** | FE legado (sigue teniendo los dominios `paqsystems.com`) | `pedidosweb.paqsystems.com`, **`pedidosweb-dev.paqsystems.com`** (`gitBranch`: **`develop`**) | prod según config proyecto |
-| **`pedidosweb-paqsystems.com`** | FE candidato unificado (Parte R / 2026) | aún **sin** `pedidosweb*.paqsystems.com`; previews Git por rama | prod Git: **`main`**; preview = ramas ≠ `main` |
+| Proyecto | Rol | Hosts custom relevantes |
+|----------|-----|------------------------|
+| **`pedidosweb-paqsystems.com`** | Candidato **único** (Parte R) | `*.vercel.app`; **pendiente** corte `pedidosweb.paqsystems.com` / traspaso desde nw25 |
+| **`paq-suite-ia-pedidos-web-nw25`** | Legado operativo hoy | `pedidosweb.paqsystems.com`, `pedidosweb-dev.paqsystems.com` (`develop`), `demo.pedidosweb2026…` |
 
-URLs útiles del candidato (sin dominio custom aún):
+**Verificado:** preview **develop** + dominios dev (p. ej. login Quento en `pedidosweb-dev.paqsystems.com?cliente=quento`) OK con Forge preview y `TENANT_ALLOWED_CLIENTS` acorde.
 
-- Preview estable por rama: `pedidosweb-paqsystemscom-git-develop-paqsystems-projects.vercel.app`
-- API preview (Forge): `https://pedidosweb-paqsystems-dev.on-forge.com/api/v1`
-
-### Alineación `develop` (dic-2026)
-
-- Preview **Forge** y **Git** deben publicar desde **`develop`** (no `v1.4.0`).
-- **PR [#94](https://github.com/paqsystems/PaqSuite-IA-PedidosWeb/pull/94)** (`v1.4.0` → `develop`): corrige pins SDK / patch `react-core` y `tsc` en CI para que **Vercel + CI** puedan construir `develop`. Checks principales del PR: CI backend/frontend y deploy **`pedidosweb-paqsystems.com`** en verde.
-- **2026-12-20:** se eliminó el **alias manual** de emergencia que apuntaba `pedidosweb-dev.paqsystems.com` a un deploy CLI local (`vercel deploy` / contenido `v1.4.0` fuera del flujo Git). El dominio vuelve a depender del proyecto **nw25** y del último preview **READY** de **`develop`**.
-- Tras quitar ese alias, `https://pedidosweb-dev.paqsystems.com` puede responder **404** hasta que exista un preview **READY** de `develop` en nw25 (normal hasta merge #94 + deploy automático).
-
-### Artefacto local (resuelto 2026-12-20)
-
-| Artefacto | Qué pasó |
-|-----------|----------|
-| Proyecto Vercel **`.deploy-worktree-develop`** | Creado por error al hacer `vercel deploy` desde worktree local (`MISSING_SERVICES`). **Proyecto eliminado** en Vercel; carpeta en **`.gitignore`**; no forma parte del pipeline. |
-
-### Backends ERP / clientes (Forge)
-
-Los hosts `backankas`, `backquentopedidosweb`, `lacapolpedidosweb`, `expcolorpedidosweb`, etc. siguen en **`main`** del mismo repo. Los frontends actuales en producción podrían seguir llamándolos; **confirmar dependencias** antes de desafectar cualquier dominio backend.
+**Renombrar el proyecto Vercel nw25:** posible en dashboard/API (solo etiqueta); **fuera de alcance** de esta migración por ahora.
 
 ---
 
-## Hallazgos que afectan el orden (actualizados)
+## Estrategia acordada (3 fases + cierre)
 
-1. **`pedidosweb.paqsystems.com` y `pedidosweb-dev.paqsystems.com`** siguen en el proyecto Vercel **`paq-suite-ia-pedidos-web-nw25`**. El proyecto **`pedidosweb-paqsystems.com`** no puede recibirlos sin **transferir** la asignación en Vercel (y validar DNS/verificación).
-2. **Preview Forge** (`pedidosweb-paqsystems-dev`) está en **`develop`** (no en `v1.4.0`). Prod Forge en **`main`**.
-3. **`pedidosweb-dev`** en nw25 está configurado con **`gitBranch: develop`**; no debe volver a enlazarse a `v1.4.0` ni a deploys CLI salvo emergencia documentada y revertida.
-4. Migración futura a dominios **pedidosweb2026** (Parte R) es un corte distinto; ver `docs/06-operacion/parte-r-pedidosweb2026-matriz-despliegue.md`.
+Convive **backup** con **entrada nueva** durante un período de observación; el cierre legacy va **después de unos días** de smoke estable.
 
----
+```mermaid
+flowchart LR
+  subgraph hoy["Hoy (operativo)"]
+    E1["{cliente}.pedidosweb…\n(redirect actual)"]
+    FE0["FE legacy / dev según entorno"]
+    E1 --> FE0
+  end
+  subgraph fase1["Fase 1 — backup"]
+    B1["{cliente}.pedidosweb2026.paqsystems.com"]
+    B1 --> FE0
+  end
+  subgraph fase2["Fase 2 — entrada nueva"]
+    N1["{cliente}.pedidosweb.paqsystems.com"]
+    CAN["pedidosweb.paqsystems.com\n?cliente={cliente}"]
+    N1 --> CAN
+  end
+  E1 -.->|"renombrar reglas DNS/ISPConfig"| B1
+  N1 --> CAN
+```
 
-## Plan propuesto
+### Convención de nombres
 
-1. **Registrar el estado actual.** Mantener este inventario al día (proyectos, dominios, ramas, último deploy OK, scripts Forge). No cambiar configs ni copiar secretos en el doc.
+| Patrón | Ejemplo | Uso |
+|--------|---------|-----|
+| **Backup (Fase 1)** | `quento.pedidosweb2026.paqsystems.com` | Misma ruta que el redirect **actual** que hoy funciona; hostname con sufijo **`pedidosweb2026`** (Parte R) para rollback operativo. |
+| **Entrada nueva (Fase 2)** | `quento.pedidosweb.paqsystems.com` | **Nuevo** redirect → host canónico con query. |
+| **Host canónico prod** | `https://pedidosweb.paqsystems.com/?cliente=quento` | Tras Fase 2 + asignación Vercel al proyecto unificado (`main`). |
+| **Host canónico preview** | `https://pedidosweb-dev.paqsystems.com/?cliente=quento` | Misma idea en **develop** (proyecto unificado, rama `develop`). |
 
-2. **Mapear el tráfico de los cuatro sitios protegidos.** Comprobar a qué backend y API llama cada frontend, redirecciones (ISPConfig incluido), cookies y CORS. Guardar referencia funcional por URL.
+`{cliente}` en URL = **slug** (`quento`, `dev`, `demo`, …). El backend usa **`X-Paq-Cliente`** en mayúsculas según `EMPRESAS_CONEXION` (`QUENTO`, `DEV`, …). Ver `docs/06-operacion/pedidosweb-cc29-actualizacion-bd-multi-instalacion.md`.
 
-3. **Definir “un solo deploy”.** Mismo patrón que Partes/Tango: Vercel construye FE; Forge despliega BE; ramas `develop` / `main`. Cerrar diseño antes de mover dominios `paqsystems.com`.
-
-4. **Validar candidato sin dominios productivos.** Probar `main` y `develop` en **`pedidosweb-paqsystems.com`** + Forge 3525379/3525380 vía URLs `.vercel.app` y `on-forge.com`, sin tocar los cuatro sitios legacy.
-
-5. **Preview con dominio dev.** Tras merge #94 y preview **READY** de `develop`: smoke en `pedidosweb-dev.paqsystems.com` (nw25) o, cuando corresponda, **transferir** el dominio al proyecto **`pedidosweb-paqsystems.com`** con `gitBranch: develop`. Registrar asignación anterior para rollback.
-
-6. **Dominio principal.** Solo con candidato validado: mover `pedidosweb.paqsystems.com` de nw25 → **`pedidosweb-paqsystems.com`** (`main`). Procedimiento de reversión definido antes del corte.
-
-7. **Desvincular proyectos antiguos al final.** Verificar las cuatro URLs protegidas; luego pausar/auto-deploy legacy en nw25 **sin** borrar dominios ni deploys vigentes.
-
-8. **Backends Forge por cliente.** Retirar solo si ningún FE legacy los usa.
-
-9. **Verificación final.** Comparar versión y comportamiento con el registro inicial; ante duda, revertir.
-
-La etapa más delicada es **`pedidosweb.paqsystems.com`**; la más incierta, retirar backends por cliente. Ninguna debe adelantarse a pruebas de dependencias y reversión.
-
----
-
-## Pendientes operativos (cerca del corte dev)
-
-- [x] Merge **PR #94** (`v1.4.0` → `develop`, SDK + Vercel preview).
-- [x] Eliminar proyecto Vercel **`.deploy-worktree-develop`** + ignorar carpeta local.
-- [x] Quitar alias manual de emergencia en `pedidosweb-dev.paqsystems.com` (volver a flujo Git `develop`).
-- [ ] Confirmar preview **READY** de `develop` en Vercel (nw25 y/o `pedidosweb-paqsystems.com`).
-- [ ] Smoke: `pedidosweb-dev.paqsystems.com` + login + `pedidosweb-paqsystems-dev.on-forge.com/api/v1/health`.
-- [ ] No repetir `vercel deploy` + alias manual sobre `pedidosweb-dev` como sustituto del pipeline Git.
+**Implementación de redirects:** ISPConfig / Route 53 / reglas en Forge o reverse proxy — **no** sustituyen el traspaso de dominios en Vercel cuando el FE unificado deba servir el HTML.
 
 ---
 
-## Documento de relevamiento del plan
+## Fase 1 — Renombrar redirects actuales a `*.pedidosweb2026.*` (backups)
 
-https://docs.google.com/document/d/1omfn0-GXI8pU9GXVaLHwQjziaOKaKCHyUtA9Y_B0O7k/edit?tab=t.0
+**Objetivo:** dejar los caminos que **hoy** usan usuarios y clientes, pero bajo un nombre que libera `{cliente}.pedidosweb.paqsystems.com` para la Fase 2.
+
+Por cada cliente/entorno con redirect operativo documentado en el relevamiento:
+
+1. Inventariar regla actual: origen, destino, 301/302, cookies, si apunta a nw25 u otro FE.
+2. Crear hostname backup: **`{cliente}.pedidosweb2026.paqsystems.com`** (DNS + certificado). Preview/dev: **`{cliente}.pedidosweb2026-dev.paqsystems.com`** o `pedidosweb2026-dev.paqsystems.com` según relevamiento.
+3. **Copiar** la misma lógica de redirect del hostname viejo al backup **`pedidosweb2026`** y **validar** (login, tenant, API).
+4. Mantener el backup **sin cambios de destino** durante el período de observación (solo el nombre de entrada cambió).
+
+**Rollback Fase 1:** volver a usar el hostname de entrada anterior o apuntar usuarios al `*.pedidosweb2026.*` ya probado.
+
+---
+
+## Fase 2 — Nuevos redirects `{cliente}.pedidosweb…` → canónico `?cliente=`
+
+**Objetivo:** una sola SPA prod (y otra preview) con puente de tenant en query.
+
+Por cada `{cliente}` activo:
+
+1. Redirect (**307** recomendado):  
+   `https://{cliente}.pedidosweb.paqsystems.com` → `https://pedidosweb.paqsystems.com/?cliente={cliente}`  
+   (preview análogo: `…` → `https://pedidosweb-dev.paqsystems.com/?cliente={cliente}` si aplica entorno dev).
+2. No redirigir a `/login` sin query (rompe GEN-19). Si el usuario termina en login, la app debe preservar `?cliente=` (ver regla `34-cliente-bridge-spa` en `.cursor/rules/base`).
+3. **Vercel (punto técnico 6):** asignar dominios al proyecto **`pedidosweb-paqsystems.com`**:
+   - `pedidosweb.paqsystems.com` → producción, rama **`main`** (requiere deploy **READY** de `main` en ese proyecto).
+   - `pedidosweb-dev.paqsystems.com` → preview, rama **`develop`** (deploy **READY** ya validado en candidato).
+   - Quitar dominio del proyecto **nw25** solo **después** de smoke en destino (API `409` si sigue en nw25).
+4. Smoke por cliente: entrada nueva → login → `POST /api/v1/auth/login` con `X-Paq-Cliente` correcto; comparar con registro Fase 1 (`*.pedidosweb2026.*`).
+
+**Nota `main`:** hasta que `main` incorpore el mismo stack que `develop` (p. ej. merge `develop` → `main`), el corte de **`pedidosweb.paqsystems.com`** en Vercel puede fallar o regredir versión. Coordinar merge/release **antes** del paso 6 prod o usar ventana acordada.
+
+**Rollback Fase 2:** revertir DNS/ISPConfig al destino de Fase 1 (`{cliente}.pedidosweb2026…`) o reasignar dominios en Vercel a **nw25** (anotar `gitBranch` y proyecto).
+
+---
+
+## Fase 3 — Tras unos días estables (ex puntos 7 y 8)
+
+Solo cuando prod + preview nuevos y redirects Fase 2 lleven **varios días** sin incidentes (definir ventana en el relevamiento, p. ej. 7–14 días):
+
+### 7 — Desvincular legacy (sin borrar backups)
+
+- Confirmar de nuevo los cuatro sitios / flujos protegidos del relevamiento.
+- **Pausar** auto-deploy en **nw25** (y otros proyectos Vercel legacy si aplica); **no** eliminar proyectos ni deploys ni hostnames **`pedidosweb2026`**.
+- Documentar quién puede reactivar nw25 en emergencia.
+
+### 8 — Backends Forge por cliente
+
+- Retirar dominios backend legacy (`backankas…`, `backquentopedidosweb…`, etc.) **solo** si ningún FE (incluidos backups `pedidosweb2026`) los sigue llamando.
+- Si duda → mantener en paralelo.
+
+### 9 — Verificación final
+
+- Comparar comportamiento y versión con el registro del inicio del plan.
+- Cerrar migración o revertir la fase en curso.
+
+---
+
+## Checklist operativo (vivo)
+
+### Hecho
+
+- [x] `develop` alineado con stack v1.4.0 (#94) y preview buildable.
+- [x] Smoke dev (`pedidosweb-dev` + tenant, p. ej. Quento).
+- [x] Proyecto Vercel fantasma `.deploy-worktree-develop` eliminado; carpeta en `.gitignore`.
+- [x] Sin alias manual `vercel deploy` sobre dominios Git.
+
+### Fase 1
+
+- [x] Inventario redirects actuales por `{cliente}` (origen → destino).
+- [x] DNS/cert `{cliente}.pedidosweb2026.paqsystems.com` por cliente (y dev si aplica).
+- [x] Smoke backup igual al flujo previo.
+
+### Fase 2
+
+- [x] Redirects `{cliente}.pedidosweb…` → `pedidosweb.paqsystems.com?cliente=…` (y dev si corresponde).
+- [x] Traspaso dominios Vercel nw25 → **`pedidosweb-paqsystems.com`** (prod + dev).
+- [x] Smoke login/API por cliente en entrada **nueva**.
+
+### Fase 3 (post observación)
+
+- [ ] Pausar nw25 / legacy Vercel.
+- [ ] Revisar retiro backends Forge por cliente (solo sin dependencias).
+
+---
+
+## Referencias
+
+- Matriz deploy 2026: `docs/06-operacion/parte-r-pedidosweb2026-matriz-despliegue.md`
+- Multi-instalación / tenants: `docs/06-operacion/pedidosweb-cc29-actualizacion-bd-multi-instalacion.md`
+- SPEC deploy único: `docs/05-open-spec/101-PedidosWeb/SPEC-101-26-deploy-unico-pedidosweb2026.md`
