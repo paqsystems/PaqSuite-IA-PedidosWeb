@@ -1,8 +1,4 @@
-import {
-  preferenceGet,
-  preferenceRemove,
-  preferenceSet,
-} from '../../../shared/mobile/webPreferencesStorage';
+import { preferenceGet, preferenceSet } from '../../../shared/mobile/webPreferencesStorage';
 import {
   buildMenuPresentationStorageKey,
   defaultMenuPresentationState,
