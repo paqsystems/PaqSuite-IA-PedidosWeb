@@ -26,5 +26,11 @@ export default defineConfig({
         command: `npm run dev -- --port ${devPort} --host 127.0.0.1`,
         url: devBaseUrl,
         reuseExistingServer: !process.env.CI,
+        env: {
+          ...process.env,
+          VITE_E2E_FORCE_NATIVE: process.env.VITE_E2E_FORCE_NATIVE ?? '',
+          VITE_API_BASE_URL: process.env.VITE_API_BASE_URL ?? process.env.VITE_MOBILE_API_BASE_URL ?? '',
+          VITE_MOBILE_API_BASE_URL: process.env.VITE_MOBILE_API_BASE_URL ?? process.env.VITE_API_BASE_URL ?? '',
+        },
       },
 });

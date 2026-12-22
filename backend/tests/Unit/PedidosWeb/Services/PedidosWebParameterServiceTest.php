@@ -140,6 +140,28 @@ final class PedidosWebParameterServiceTest extends TestCase
     }
 
     #[Test]
+    public function getArticulosCargaBusquedaRemotaDefaultFalse(): void
+    {
+        config()->set('paqsuite_pedidosweb.readFromErp', false);
+        config()->set('paqsuite_pedidosweb.defaults.ArticulosCargaBusquedaRemota', 0);
+
+        $service = new PedidosWebParameterService();
+
+        $this->assertFalse($service->getArticulosCargaBusquedaRemota());
+    }
+
+    #[Test]
+    public function getArticulosCargaBusquedaRemotaLeeConfigCuandoErpDeshabilitado(): void
+    {
+        config()->set('paqsuite_pedidosweb.readFromErp', false);
+        config()->set('paqsuite_pedidosweb.defaults.ArticulosCargaBusquedaRemota', 1);
+
+        $service = new PedidosWebParameterService();
+
+        $this->assertTrue($service->getArticulosCargaBusquedaRemota());
+    }
+
+    #[Test]
     public function getArticulosSinPrecioPrefiereClaveCanonicaSobreLegacy(): void
     {
         config()->set('paqsuite_pedidosweb.readFromErp', true);

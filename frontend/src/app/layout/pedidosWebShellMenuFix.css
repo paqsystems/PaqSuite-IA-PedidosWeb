@@ -75,3 +75,99 @@
 .pqShellAside .paqMenuSidebarScroll .dx-treeview-node-container {
   overflow: hidden;
 }
+
+/*
+ * Capacitor: menú solo como drawer (pqShellMenuOpen). Sin riel colapsado de escritorio
+ * ni aside con max-content que ocupe una franja sobre la consulta.
+ */
+.pedidosWebNativeShell .pqShell {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'header'
+    'main'
+    'footer';
+}
+
+.pedidosWebNativeShell .pqShell.pqShellSidebarCollapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pedidosWebNativeShell .pqShell .pqShellAside {
+  display: none;
+  position: fixed;
+  top: var(--pq-shell-header-height);
+  left: 0;
+  bottom: var(--pq-shell-footer-height);
+  width: min(85vw, 18rem);
+  min-width: 0;
+  max-width: none;
+  z-index: 20;
+  box-shadow: 0 0.5rem 1.5rem rgba(15, 23, 42, 0.18);
+}
+
+.pedidosWebNativeShell .pqShell.pqShellMenuOpen .pqShellAside {
+  display: flex;
+}
+
+.pedidosWebNativeShell .pqShell.pqShellSidebarCollapsed .pqShellAside {
+  width: min(85vw, 18rem);
+  min-width: 0;
+  max-width: none;
+}
+
+.pedidosWebNativeShell .pqShellMenuToggle {
+  display: inline-flex;
+}
+
+.pedidosWebNativeShell .pqShellAside .pedidosWebMenuNavigateBridge,
+.pedidosWebNativeShell .pqShellAside .paqMenuSidebar {
+  width: 100%;
+  min-width: 0;
+}
+
+.pedidosWebNativeShell .pqShell.pqShellMenuOpen .pqShellAside .paqMenuSidebarScroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/*
+ * Topbar native: dejar visibles engranaje, idioma y avatar (CC #42 smoke O1).
+ * Sin esto, marca + crumb + chip empresa + nombre en avatar desplazan el menú fuera de pantalla.
+ */
+.pedidosWebNativeShell .pqShellHeader {
+  gap: 0.35rem;
+  padding-inline: max(0.35rem, env(safe-area-inset-left)) max(0.35rem, env(safe-area-inset-right));
+  overflow: hidden;
+  min-width: 0;
+}
+
+.pedidosWebNativeShell .pqShellHeaderStart {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 35%;
+}
+
+.pedidosWebNativeShell .pqShellHeaderEnd {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-end;
+}
+
+.pedidosWebNativeShell .pqShellHeader .ps-avatar-who {
+  display: none;
+}
+
+.pedidosWebNativeShell .pqShellHeader .ps-avatar-button .dx-dropdownbutton-action.dx-button {
+  min-width: 0;
+}
+
+.pedidosWebNativeShell .pqShellHeader .ps-avatar {
+  flex-shrink: 0;
+}
+
+.pedidosWebNativeShell .pqShellHeader .pqShellLanguageField,
+.pedidosWebNativeShell .pqShellHeader .pqShellLanguageSelect {
+  max-width: 5.25rem;
+}

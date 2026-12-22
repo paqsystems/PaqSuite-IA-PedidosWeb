@@ -472,7 +472,8 @@ namespace App\OpenApi;
  *     @OA\Property(property="noEliminaPedido", type="boolean", example=false),
  *     @OA\Property(property="noModificaPedido", type="boolean", example=false),
  *     @OA\Property(property="cargaRecurrente", type="boolean", example=false),
- *     @OA\Property(property="cargaUnidadesVenta", type="boolean", example=false)
+ *     @OA\Property(property="cargaUnidadesVenta", type="boolean", example=false),
+ *     @OA\Property(property="articulosCargaBusquedaRemota", type="boolean", example=false)
  * )
  *
  * @OA\Schema(

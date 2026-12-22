@@ -5,6 +5,7 @@
  */
 import ace from 'ace-builds/src-noconflict/ace';
 import config from 'devextreme/core/config';
+import { getDevExtremeRuntimeLicenseKeyForConfig } from '../../shared/devextreme/applyDevExtremeLicense';
 import $ from 'jquery';
 import * as ko from 'knockout';
 
@@ -16,7 +17,10 @@ if (typeof $.Deferred !== 'function') {
   throw new Error('jQuery Deferred is not a function');
 }
 
-config({ useJQuery: true } as Parameters<typeof config>[0]);
+config({
+  useJQuery: true,
+  licenseKey: getDevExtremeRuntimeLicenseKeyForConfig(),
+} as Parameters<typeof config>[0]);
 
 type ReportingGlobals = typeof globalThis & {
   ko?: typeof ko;

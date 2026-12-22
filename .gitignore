@@ -14,6 +14,12 @@ frontend/.vendor-patch/
 backend/.env
 backend/.env.anterior
 frontend/.env
+frontend/.env.mobile
+frontend/.env.vercel.preview
+frontend/src/generated/devextremeRuntimeLicense.ts
+frontend/dist-apk/
+frontend/.vite-cache/
+/agent-tools*
 
 # PHPUnit / caches locales
 backend/.phpunit.result.cache

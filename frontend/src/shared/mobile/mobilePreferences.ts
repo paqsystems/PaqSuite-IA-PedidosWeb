@@ -1,4 +1,4 @@
-import { Preferences } from '@capacitor/preferences';
+import { preferenceGet, preferenceRemove, preferenceSet } from './webPreferencesStorage';
 
 const storagePrefix = 'pedidosweb.mobile';
 
@@ -16,22 +16,22 @@ export type MobilePreferenceSnapshot = {
 
 export async function readMobilePreferences(): Promise<MobilePreferenceSnapshot> {
   const [activeTenant, lastTenant, apiBaseUrlOverride] = await Promise.all([
-    Preferences.get({ key: mobilePreferenceKeys.activeTenant }),
-    Preferences.get({ key: mobilePreferenceKeys.lastTenant }),
-    Preferences.get({ key: mobilePreferenceKeys.apiBaseUrlOverride }),
+    preferenceGet(mobilePreferenceKeys.activeTenant),
+    preferenceGet(mobilePreferenceKeys.lastTenant),
+    preferenceGet(mobilePreferenceKeys.apiBaseUrlOverride),
   ]);
 
   return {
-    activeTenant: activeTenant.value ?? null,
-    lastTenant: lastTenant.value ?? null,
-    apiBaseUrlOverride: apiBaseUrlOverride.value ?? null,
+    activeTenant: activeTenant ?? null,
+    lastTenant: lastTenant ?? null,
+    apiBaseUrlOverride: apiBaseUrlOverride ?? null,
   };
 }
 
 export async function writeMobilePreference(key: string, value: string): Promise<void> {
-  await Preferences.set({ key, value });
+  await preferenceSet(key, value);
 }
 
 export async function removeMobilePreference(key: string): Promise<void> {
-  await Preferences.remove({ key });
+  await preferenceRemove(key);
 }
