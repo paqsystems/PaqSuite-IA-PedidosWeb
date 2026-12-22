@@ -8,7 +8,7 @@
 
 $booleanas = [
     'ArticulosPrecioCero', 'ArticulosSinPrecio', 'ActualizarPrecioCopia',
-    'CargaUnidadesVenta', 'IncluyeArticulosNoStockeables', 'CargaRecurrente',
+    'ArticulosCargaBusquedaRemota', 'CargaUnidadesVenta', 'IncluyeArticulosNoStockeables', 'CargaRecurrente',
     'ClienteLeyenda1', 'ClienteLeyenda2', 'ClienteLeyenda3', 'ClienteLeyenda4',
     'ClienteLeyenda5', 'ClientesInhabilitados', 'DetallePorMail',
     'ModificaBonArtS', 'ModificaBonArtV', 'ModificaBonCliS', 'ModificaBonCliV',

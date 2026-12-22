@@ -32,6 +32,10 @@ import { useCurrentLocale } from '../../features/i18n/hooks/useCurrentLocale';
 import { isSupportedLocale } from '../../features/i18n/model/supportedLocales';
 import { useUserPreferences } from '../../features/preferences/useUserPreferences';
 import { isNativeApp } from '../../shared/platform/isNativeApp';
+import {
+  closeNativeShellMenuDrawerIfOpen,
+  toggleNativeShellMenuDrawer,
+} from '../../shared/mobile/closeNativeShellMenuDrawer';
 import { getActiveTenantSync } from '../../shared/mobile/mobileRuntime';
 import { appVersion } from '../../shared/config/appVersion';
 import { openShellProcess } from '../../shared/navigation/openShellProcess';
@@ -62,6 +66,7 @@ export function ShellLayout() {
     sidebarVisible: menuSidebarVisible,
     menuTreeExpanded,
     menuDisplayMode,
+    menuPresentationHydrated,
     toggleSidebarVisible: toggleMenuSidebarVisible,
     toggleMenuTreeExpanded: toggleMenuTreeExpandedBase,
     toggleMenuDisplayMode,
@@ -92,6 +97,14 @@ export function ShellLayout() {
       toggleMenuTreeExpandedBase,
     ],
   );
+
+  const handleToggleSidebarVisible = useCallback(() => {
+    if (nativeApp) {
+      toggleNativeShellMenuDrawer();
+      return;
+    }
+    menuPresentation.toggleSidebarVisible();
+  }, [nativeApp, menuPresentation]);
 
   const menuT = useCallback(
     (key: string) => t(key),
@@ -189,6 +202,7 @@ export function ShellLayout() {
 
   const navigateToMenuProcess = useCallback(
     (routeName: string) => {
+      closeNativeShellMenuDrawerIfOpen();
       openShellProcess(routeName, {
         openInNewTab: effectiveOpenInNewTab,
         navigate: (to) => navigate(to),
@@ -200,6 +214,10 @@ export function ShellLayout() {
     },
     [effectiveOpenInNewTab, location.search, navigate],
   );
+
+  useEffect(() => {
+    closeNativeShellMenuDrawerIfOpen();
+  }, [location.pathname, nativeApp]);
 
   /**
    * Puente GEN-07: DevExtreme TreeView (DX 26) a veces no entrega `routeName`/`nodeType` en
@@ -236,9 +254,11 @@ export function ShellLayout() {
   return (
     <MenuAuthProvider value={{ items: menuItems, setItems: setMenuItems }}>
       <SdkShellLayout
-        brand={t('app.title')}
+        brand={nativeApp ? '' : t('app.title')}
         navigationCrumb={
-          shellHeaderCrumb ? <ShellHeaderCrumb>{shellHeaderCrumb}</ShellHeaderCrumb> : null
+          nativeApp || !shellHeaderCrumb ? null : (
+            <ShellHeaderCrumb>{shellHeaderCrumb}</ShellHeaderCrumb>
+          )
         }
         headerToolbarSlot={
           nativeApp ? null : (
@@ -265,12 +285,14 @@ export function ShellLayout() {
           )
         }
         empresaSlot={
-          <ShellEmpresaChip
-            label={sessionContext.installationName ?? getActiveTenantSync()}
-          />
+          nativeApp ? null : (
+            <ShellEmpresaChip
+              label={sessionContext.installationName ?? getActiveTenantSync()}
+            />
+          )
         }
-        sidebarVisible={menuPresentation.sidebarVisible}
-        onToggleSidebarVisible={menuPresentation.toggleSidebarVisible}
+        sidebarVisible={nativeApp ? false : menuPresentation.sidebarVisible}
+        onToggleSidebarVisible={handleToggleSidebarVisible}
         languageSlot={
           <>
             {nativeApp ? <MobileConfigButton /> : null}
@@ -327,24 +349,26 @@ export function ShellLayout() {
           />
         }
         menuSlot={
-          <div className="pedidosWebMenuNavigateBridge" onClickCapture={handleMenuNavigateCapture}>
-            <MenuSidebar
-              platform={platform}
-              accessToken={accessToken}
-              userId={sessionContext.user.id}
-              storageAppId="pedidosweb"
-              presentation={menuPresentation}
-              locale={i18n.language}
-              t={menuT}
-              labels={menuSidebarLabels}
-              openInNewTab={false}
-              isNativeApp={nativeApp}
-              transformItems={transformMenuItems}
-              onItemsLoaded={handleMenuItemsLoaded}
-              activeRouteName={location.pathname}
-              onNavigate={navigateToMenuProcess}
-            />
-          </div>
+          nativeApp && !menuPresentationHydrated ? null : (
+            <div className="pedidosWebMenuNavigateBridge" onClickCapture={handleMenuNavigateCapture}>
+              <MenuSidebar
+                platform={platform}
+                accessToken={accessToken}
+                userId={sessionContext.user.id}
+                storageAppId="pedidosweb"
+                presentation={menuPresentation}
+                locale={i18n.language}
+                t={menuT}
+                labels={menuSidebarLabels}
+                openInNewTab={false}
+                isNativeApp={nativeApp}
+                transformItems={transformMenuItems}
+                onItemsLoaded={handleMenuItemsLoaded}
+                activeRouteName={location.pathname}
+                onNavigate={navigateToMenuProcess}
+              />
+            </div>
+          )
         }
         footer={{
           brandLabel: t('shell.footer.brand'),

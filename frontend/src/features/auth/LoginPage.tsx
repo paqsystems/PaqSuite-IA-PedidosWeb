@@ -9,7 +9,12 @@ import { appVersion } from '../../shared/config/appVersion';
 import { resolveAuthClienteLogoUrl } from './authClienteLogo';
 import { ApiClientError } from '../../shared/http/client';
 import { isNativeApp } from '../../shared/platform/isNativeApp';
-import { getLastTenantForLogin, setActiveTenant } from '../../shared/mobile/mobileRuntime';
+import {
+  commitTenantAfterSuccessfulLogin,
+  getLastTenantForLogin,
+  setActiveTenant,
+  setEphemeralTenantForApi,
+} from '../../shared/mobile/mobileRuntime';
 import { isValidTenantSlug, normalizeTenant } from '../../shared/mobile/normalizeTenant';
 import { getAuthenticatedHomePath } from '../mobile/mobileNavigation';
 import { MobileConfigButton } from '../mobile/MobileConfigButton';
@@ -68,7 +73,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
 
     async function preloadTenant() {
       const lastTenant = await getLastTenantForLogin();
-      if (!isCancelled && lastTenant) {
+      if (!isCancelled) {
         setTenant(lastTenant);
       }
     }
@@ -114,7 +119,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
         return;
       }
 
-      await setActiveTenant(normalizedTenant);
+      setEphemeralTenantForApi(normalizedTenant);
     }
 
     setIsSubmitting(true);
@@ -131,6 +136,10 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
 
       clearClientesCache();
       await persistAuthSession(token, envelope.resultado);
+
+      if (nativeApp) {
+        await commitTenantAfterSuccessfulLogin(normalizeTenant(tenant));
+      }
 
       onLoginSuccess(envelope.resultado);
 

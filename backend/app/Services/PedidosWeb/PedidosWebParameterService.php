@@ -50,6 +50,11 @@ final class PedidosWebParameterService
         return $this->getBool('CargaUnidadesVenta', false);
     }
 
+    public function getArticulosCargaBusquedaRemota(): bool
+    {
+        return $this->getBool('ArticulosCargaBusquedaRemota', false);
+    }
+
     public function getDetallePorMail(): bool
     {
         return $this->getBool('DetallePorMail', true);

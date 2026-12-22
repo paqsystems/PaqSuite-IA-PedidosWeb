@@ -1,0 +1,63 @@
+/**
+ * PedidosWeb — GEN-16 popup alta/edición credencial LLM.
+ * Neutraliza título y botones del tema DevExtreme stock hasta bump react-core con el fix en paqsuite-framework.css.
+ * Deuda: quitar al pin ≥ oleada que incluya las reglas `.pqLlmFormPopup` en el SDK.
+ */
+
+html[data-ps-theme] .pqLlmFormPopup.dx-popup-wrapper > .dx-overlay-content {
+  background: var(--ps-surface);
+  color: var(--ps-text);
+  border-radius: 14px;
+}
+
+html[data-ps-theme] .pqLlmFormPopup .dx-popup-title {
+  background: var(--ps-surface) !important;
+  color: var(--ps-text) !important;
+  border-bottom: 1px solid var(--ps-border) !important;
+}
+
+body:has(.pqShell) .pqLlmFormPopup.dx-popup-wrapper:not(.dx-dropdowneditor-overlay) .dx-popup-title,
+body:has(.pqShell) .pqLlmFormPopup.dx-popup-wrapper:not(.dx-dropdowneditor-overlay) > .dx-overlay-content {
+  background-color: var(--pq-shell-panel) !important;
+  color: var(--pq-shell-text);
+  border-color: var(--pq-shell-border) !important;
+}
+
+html[data-ps-theme] .pqLlmFormPopup .dx-popup-title .dx-closebutton .dx-icon {
+  color: var(--ps-muted);
+}
+
+html[data-ps-theme] .pqLlmFormPopup .dx-popup-content {
+  background: var(--ps-surface);
+  color: var(--ps-text);
+}
+
+html[data-ps-theme] .pqLlmFormPopup .pqLlmFormActions .pqDialogAction {
+  min-width: 7.5rem;
+  height: var(--ps-ctrl-h);
+  font-weight: 600;
+  border-radius: var(--ps-r-ctrl);
+}
+
+html[data-ps-theme] .pqLlmFormPopup .pqLlmFormActions .pqDialogAction.dx-button-mode-outlined.dx-button-normal {
+  background: var(--ps-surface) !important;
+  border: 1.5px solid var(--ps-border) !important;
+  color: var(--ps-text) !important;
+}
+
+html[data-ps-theme] .pqLlmFormPopup .pqLlmFormActions .pqDialogAction.dx-button-mode-outlined.dx-button-normal.dx-state-hover {
+  background: var(--ps-primary-soft) !important;
+  border-color: color-mix(in srgb, var(--ps-primary) 45%, var(--ps-border)) !important;
+  color: var(--ps-primary) !important;
+}
+
+html[data-ps-theme] .pqLlmFormPopup .pqLlmFormActions .pqDialogAction.dx-button-mode-contained.dx-button-default {
+  background: var(--ps-primary) !important;
+  border-color: var(--ps-primary) !important;
+  color: var(--ps-primary-text) !important;
+}
+
+html[data-ps-theme] .pqLlmFormPopup .pqLlmFormActions .pqDialogAction.dx-button-mode-contained.dx-button-default.dx-state-hover {
+  background: var(--ps-primary-hover) !important;
+  border-color: var(--ps-primary-hover) !important;
+}

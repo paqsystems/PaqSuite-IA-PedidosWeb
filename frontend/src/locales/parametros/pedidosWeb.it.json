@@ -7,6 +7,8 @@
   "parametros.pedidosWeb.ActualizarPrecioCopia.tooltip": "Se attivo, copiando un ordine o un preventivo i prezzi delle righe vengono risolti dal listino vigente del documento di origine. Se inattivo, conserva i prezzi del dettaglio origine validandoli secondo i parametri articoli a prezzo zero o senza prezzo.",
   "parametros.pedidosWeb.CargaUnidadesVenta.caption": "Caricamento ordini per unità di vendita",
   "parametros.pedidosWeb.CargaUnidadesVenta.tooltip": "Se attivo, la quantità in riga, Excel o assistente è in unità di vendita. Se inattivo, è in unità di stock/prezzo. Gli importi usano sempre quantità stock.",
+  "parametros.pedidosWeb.ArticulosCargaBusquedaRemota.caption": "Ricerca remota articoli in caricamento ordini",
+  "parametros.pedidosWeb.ArticulosCargaBusquedaRemota.tooltip": "Se attivo, il catalogo completo non viene precaricato: l'operatore cerca con almeno 4 caratteri e conferma con Invio, Tab o frecce. Consigliato per cataloghi molto grandi.",
   "parametros.pedidosWeb.IncluyeArticulosNoStockeables.caption": "Include articoli non stoccabili",
   "parametros.pedidosWeb.IncluyeArticulosNoStockeables.tooltip": "Indica se il catalogo include articoli non stoccabili. Solo informativo in PedidosWeb.",
   "parametros.pedidosWeb.CargaRecurrente.caption": "Caricamento ricorrente dopo salvataggio",

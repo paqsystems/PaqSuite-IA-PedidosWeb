@@ -6,11 +6,13 @@ name: CI
 on:
   push:
     branches:
+      - develop
       - main
       - 'v*.*.*'
       - 'v*.*.*-*'
   pull_request:
     branches:
+      - develop
       - main
       - 'v*.*.*'
       - 'v*.*.*-*'
@@ -89,10 +91,12 @@ jobs:
         env:
           CLOUDSMITH_READ_TOKEN: ${{ secrets.CLOUDSMITH_READ_TOKEN }}
           VITE_DEVEXTREME_LICENSE: ${{ secrets.VITE_DEVEXTREME_LICENSE }}
+          VITE_DEVEXPRESS_LICENSE_KEY: ${{ secrets.VITE_DEVEXPRESS_LICENSE_KEY || secrets.VITE_DEVEXTREME_LICENSE }}
         run: npm run build
 
       - name: Unit tests
         env:
           CLOUDSMITH_READ_TOKEN: ${{ secrets.CLOUDSMITH_READ_TOKEN }}
           VITE_DEVEXTREME_LICENSE: ${{ secrets.VITE_DEVEXTREME_LICENSE }}
+          VITE_DEVEXPRESS_LICENSE_KEY: ${{ secrets.VITE_DEVEXPRESS_LICENSE_KEY || secrets.VITE_DEVEXTREME_LICENSE }}
         run: npm run test

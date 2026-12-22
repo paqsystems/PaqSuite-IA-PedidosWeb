@@ -70,9 +70,27 @@ export function installApiAuthFetch(): void {
   flaggedWindow.__paqPedidosWebApiAuthFetch = true;
 }
 
+function resolveBootstrapEnvBaseUrl(): string {
+  if (isNativeApp()) {
+    const mobile = String(import.meta.env.VITE_MOBILE_API_BASE_URL ?? '').trim();
+    if (mobile.length > 0) {
+      return mobile;
+    }
+
+    const env = String(import.meta.env.VITE_API_BASE_URL ?? '').trim();
+    if (/^https?:\/\//i.test(env)) {
+      return env;
+    }
+
+    return 'https://pedidosweb-paqsystems.on-forge.com/api/v1';
+  }
+
+  return import.meta.env.VITE_API_BASE_URL ?? '/api/v1';
+}
+
 export async function bootstrapPedidosWebApiBase(): Promise<void> {
   await bootstrapApiBaseUrl({
-    envBaseUrl: import.meta.env.VITE_API_BASE_URL ?? '/api/v1',
+    envBaseUrl: resolveBootstrapEnvBaseUrl(),
     projectSlug: 'pedidosweb',
     isNative: isNativeApp(),
   });

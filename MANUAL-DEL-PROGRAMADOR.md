@@ -392,10 +392,11 @@ Vite carga, en modo `mobile`, el archivo `frontend/.env.mobile` (plantilla: `fro
 
 | Variable | ¿Afecta al APK native? | Uso |
 |----------|------------------------|-----|
-| **`VITE_MOBILE_API_BASE_URL`** | **Sí — principal** | URL por defecto de la API en la app instalada. Si falta, el código usa `https://backend.pedidosweb.paqsystems.com/api/v1` (`mobileRuntime.ts`). |
-| `VITE_DEVEXTREME_LICENSE` | Sí (build) | Obligatoria para compilar; no define lab vs prod. Copiar de `frontend/.env`. |
+| **`VITE_MOBILE_API_BASE_URL`** | **Sí — principal** | URL por defecto de la API en el APK (`https://…/api/v1` absoluta). Fallback en código: Forge productivo (`mobileRuntime.ts`). |
+| **`VITE_DEVEXPRESS_LICENSE_KEY`** | Sí (build) | Clave **LCP** DX 26.1; obligatoria en `npm run build:mobile` (ver `init-devextreme-license.ts`). |
+| `VITE_DEVEXTREME_LICENSE` | Legado | JWT 25.x; no usar en builds nuevos si tenés `VITE_DEVEXPRESS_LICENSE_KEY`. |
 | `VITE_TENANT_DEFAULT_CLIENT` | Casi no en native | Fallback web; en mobile el tenant lo elige el usuario en login. |
-| `VITE_API_BASE_URL` | No en native | Solo web (`/api/v1` con proxy Vite). **No** sustituye a `VITE_MOBILE_API_BASE_URL` en Capacitor. |
+| `VITE_API_BASE_URL` | Modo `mobile` | En build Capacitor debe ser **absoluta** y coherente con `VITE_MOBILE_API_BASE_URL`. En web dev sigue siendo `/api/v1` con proxy Vite. |
 
 **Valores típicos de `VITE_MOBILE_API_BASE_URL`:**
 
@@ -410,7 +411,9 @@ El header `X-Paq-Cliente` lo envía el cliente HTTP con el **tenant del login**;
 
 ### Override en el dispositivo (sin recompilar)
 
-Desde el engranaje de login (`MobileConfigPopup`): el usuario puede guardar otra **URL base API** y probar conexión (`GET /api/v1/health`). Ese valor vive en `@capacitor/preferences` y **tiene prioridad** sobre `VITE_MOBILE_API_BASE_URL`. Sirve para apuntar un APK de producción a un backend de lab puntual, o al revés, sin generar otro APK.
+Desde el engranaje de login (`MobileConfigPopup`): el usuario puede guardar otra **URL base API** y probar conexión (`GET /api/v1/health`). El override persiste en **GEN-22** — clave SDK `paqMobile.apiBaseUrlOverride` (`@capacitor/preferences`) y **tiene prioridad** sobre la URL embebida en el APK. «Restaurar URL de producción» elimina ese override. No usar claves Preferences paralelas en el host. Sirve para apuntar un APK de producción a un backend de lab puntual sin recompilar.
+
+Al abrir una versión nueva del APK, la app migra overrides **obsoletos** (p. ej. `backankas.on-forge.com`) y copia valores legacy de `pedidosweb.mobile.apiBaseUrlOverride` a GEN-22 una sola vez.
 
 ### Tipo de build Gradle (debug vs release)
 
@@ -430,8 +433,8 @@ cd frontend
 
 # 1) Definir entorno (ejemplo producción)
 #    Crear/editar .env.mobile o exportar variables:
-$env:VITE_MOBILE_API_BASE_URL = "https://backend.pedidosweb.paqsystems.com/api/v1"
-$env:VITE_DEVEXTREME_LICENSE = "<valor de frontend/.env>"
+$env:VITE_MOBILE_API_BASE_URL = "https://pedidosweb-paqsystems.on-forge.com/api/v1"
+$env:VITE_DEVEXPRESS_LICENSE_KEY = "<LCP en .env.mobile local — no commitear>"
 
 # 2) Compilar web para Capacitor
 npm run build:mobile

@@ -19,6 +19,7 @@ Ver también [docs/Migraciones-en-forge.md](../../../docs/Migraciones-en-forge.m
 | 9 | `alter-pq-pedidosweb-clientesde-habitual-char1.sql` | `clientesde.habitual` → **char(1)** (`S`/`N`) |
 | 10 | `alter-pq-pedidosweb-pedidosdetalle-bonificacion.sql` | `pedidosdetalle.bonificacion` → **decimal(6,2)** |
 | 11 | `alter-pq-pedidosweb-articulos-especial.sql` | Solo si falta `especial` (CC PQ #17) |
+| 12 | `alter-pq-pedidosweb-articulos-carga-busqueda-remota.sql` | Parámetro **Búsqueda remota de artículos en carga de pedidos** (CC #43; valor inicial **No**) |
 
 ## Artículos — tipos canónicos (no sustituir)
 
