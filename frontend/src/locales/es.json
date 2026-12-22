@@ -724,6 +724,7 @@
     "pedidos.carga.articuloDisplayConBase": "{{codigo}} - {{descripcion}} — Disp. {{disponible}} ({{disponibleBase}})",
     "pedidos.carga.articuloDuplicado": "El artículo ya está en el comprobante.",
     "pedidos.carga.articuloPlaceholder": "Buscar artículo",
+    "pedidos.carga.articulosBusquedaRemotaHint": "Escriba al menos 4 caracteres y pulse Enter, Tab o flechas para buscar",
     "pedidos.carga.articulosTitle": "Artículos",
     "pedidos.carga.articulosStockLoadTitulo": "Cargando artículos",
     "pedidos.carga.articulosCargando": "Leyendo stock y disponibilidad del catálogo…",

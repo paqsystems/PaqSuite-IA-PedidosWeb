@@ -36,6 +36,7 @@ final class ParametrosCargaServiceTest extends TestCase
         $this->assertFalse($resultado['noModificaPedido']);
         $this->assertSame(7, $resultado['codMotivoCierreExitoso']);
         $this->assertTrue($resultado['cargaRecurrente']);
+        $this->assertFalse($resultado['articulosCargaBusquedaRemota']);
     }
 
     private function buildUser(): User

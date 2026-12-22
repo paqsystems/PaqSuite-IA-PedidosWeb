@@ -1,5 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useLayoutEffect, useState } from 'react';
 import { isNativeApp } from '../../../shared/platform/isNativeApp';
+import {
+  readMenuPresentationNative,
+  writeMenuPresentationNative,
+} from '../utils/menuNativePresentationStorage';
 import {
   defaultMenuPresentationState,
   readMenuPresentationState,
@@ -16,23 +20,59 @@ function resolveInitialMenuState(userId: number | null): MenuPresentationState {
     };
   }
 
+  if (isNativeApp()) {
+    return {
+      ...defaultMenuPresentationState,
+      sidebarVisible: false,
+    };
+  }
+
   return readMenuPresentationState(userId);
 }
 
 export function useMenuPresentation(userId: number | null) {
+  const nativeApp = isNativeApp();
   const [state, setState] = useState<MenuPresentationState>(() => resolveInitialMenuState(userId));
+  const [menuPresentationHydrated, setMenuPresentationHydrated] = useState(
+    () => !nativeApp || userId === null,
+  );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (userId === null) {
       setState({
         ...defaultMenuPresentationState,
-        sidebarVisible: !isNativeApp(),
+        sidebarVisible: !nativeApp,
       });
+      setMenuPresentationHydrated(true);
       return;
     }
 
-    setState(readMenuPresentationState(userId));
-  }, [userId]);
+    if (!nativeApp) {
+      setState(readMenuPresentationState(userId));
+      setMenuPresentationHydrated(true);
+      return;
+    }
+
+    let cancelled = false;
+    setMenuPresentationHydrated(false);
+
+    void readMenuPresentationNative(userId).then((persisted) => {
+      if (cancelled) {
+        return;
+      }
+
+      setState({
+        sidebarVisible: false,
+        menuTreeExpanded: persisted.menuTreeExpanded,
+        menuDisplayMode: persisted.menuDisplayMode,
+      });
+      setMenuPresentationHydrated(true);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, nativeApp]);
 
   const persistState = useCallback(
     (updater: MenuPresentationState | ((current: MenuPresentationState) => MenuPresentationState)) => {
@@ -40,13 +80,20 @@ export function useMenuPresentation(userId: number | null) {
         const nextState = typeof updater === 'function' ? updater(current) : updater;
 
         if (userId !== null) {
-          writeMenuPresentationState(userId, nextState);
+          if (nativeApp) {
+            void writeMenuPresentationNative(userId, {
+              menuDisplayMode: nextState.menuDisplayMode,
+              menuTreeExpanded: nextState.menuTreeExpanded,
+            });
+          } else {
+            writeMenuPresentationState(userId, nextState);
+          }
         }
 
         return nextState;
       });
     },
-    [userId],
+    [nativeApp, userId],
   );
 
   const toggleSidebarVisible = useCallback(() => {
@@ -92,6 +139,7 @@ export function useMenuPresentation(userId: number | null) {
     sidebarVisible: state.sidebarVisible,
     menuTreeExpanded: state.menuTreeExpanded,
     menuDisplayMode: state.menuDisplayMode,
+    menuPresentationHydrated,
     toggleSidebarVisible,
     closeSidebarVisible,
     toggleMenuTreeExpanded,

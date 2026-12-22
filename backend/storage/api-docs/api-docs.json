@@ -8351,6 +8351,10 @@
                     "cargaUnidadesVenta": {
                         "type": "boolean",
                         "example": false
+                    },
+                    "articulosCargaBusquedaRemota": {
+                        "type": "boolean",
+                        "example": false
                     }
                 },
                 "type": "object"

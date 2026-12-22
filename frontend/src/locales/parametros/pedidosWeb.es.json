@@ -7,6 +7,8 @@
   "parametros.pedidosWeb.ActualizarPrecioCopia.tooltip": "Si está activo, al copiar un pedido o presupuesto los precios de los renglones se resuelven desde la lista de precios vigente del comprobante origen. Si está inactivo, se conservan los precios del detalle origen, validando según los parámetros de artículos con precio cero o sin precio.",
   "parametros.pedidosWeb.CargaUnidadesVenta.caption": "Carga de pedidos por unidades de venta",
   "parametros.pedidosWeb.CargaUnidadesVenta.tooltip": "Si está activo, la cantidad ingresada en renglón, Excel o asistente se interpreta como unidades de venta (cantidad_venta). Si está inactivo, se interpreta como unidades de stock/precio (cantidad). Los importes se calculan siempre sobre cantidad.",
+  "parametros.pedidosWeb.ArticulosCargaBusquedaRemota.caption": "Búsqueda remota de artículos en carga de pedidos",
+  "parametros.pedidosWeb.ArticulosCargaBusquedaRemota.tooltip": "Si está activo, el catálogo no se precarga completo: el operador busca con al menos 4 caracteres y confirma con Enter, Tab o flechas. Recomendado en catálogos muy grandes.",
   "parametros.pedidosWeb.IncluyeArticulosNoStockeables.caption": "Incluye artículos no stockeables",
   "parametros.pedidosWeb.IncluyeArticulosNoStockeables.tooltip": "Indica si el origen de artículos incluye ítems no stockeables. En PedidosWeb es solo informativo.",
   "parametros.pedidosWeb.CargaRecurrente.caption": "Carga recurrente post grabación",

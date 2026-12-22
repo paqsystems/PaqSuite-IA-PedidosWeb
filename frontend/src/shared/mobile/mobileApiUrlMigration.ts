@@ -3,8 +3,8 @@ import {
   readApiBaseUrlOverride,
   writeApiBaseUrlOverride,
 } from '@paqsuite/react-core';
-import { Preferences } from '@capacitor/preferences';
 import { mobilePreferenceKeys } from './mobilePreferences';
+import { preferenceGet, preferenceRemove, preferenceSet } from './webPreferencesStorage';
 
 const unifiedMigrationKey = 'pedidosweb.mobile.sdkApiUrlUnified.v1';
 
@@ -28,26 +28,26 @@ export function isStaleApiOverrideUrl(apiBaseUrl: string): boolean {
  */
 export async function migrateNativeApiUrlPreferences(): Promise<void> {
   const [legacyOverride, sdkOverride, migrationDone] = await Promise.all([
-    Preferences.get({ key: mobilePreferenceKeys.apiBaseUrlOverride }),
+    preferenceGet(mobilePreferenceKeys.apiBaseUrlOverride),
     readApiBaseUrlOverride(),
-    Preferences.get({ key: unifiedMigrationKey }),
+    preferenceGet(unifiedMigrationKey),
   ]);
 
-  const legacyValue = legacyOverride.value?.trim() ?? '';
+  const legacyValue = legacyOverride?.trim() ?? '';
   const sdkValue = sdkOverride?.trim() ?? '';
 
   if (legacyValue.length > 0 && sdkValue.length === 0) {
     await writeApiBaseUrlOverride(legacyValue);
-    await Preferences.remove({ key: mobilePreferenceKeys.apiBaseUrlOverride });
+    await preferenceRemove(mobilePreferenceKeys.apiBaseUrlOverride);
   }
 
   const effective = (await readApiBaseUrlOverride())?.trim() ?? legacyValue;
   if (effective.length > 0 && isStaleApiOverrideUrl(effective)) {
     await clearApiBaseUrlOverride();
-    await Preferences.remove({ key: mobilePreferenceKeys.apiBaseUrlOverride });
+    await preferenceRemove(mobilePreferenceKeys.apiBaseUrlOverride);
   }
 
-  if (migrationDone.value !== '1') {
-    await Preferences.set({ key: unifiedMigrationKey, value: '1' });
+  if (migrationDone !== '1') {
+    await preferenceSet(unifiedMigrationKey, '1');
   }
 }

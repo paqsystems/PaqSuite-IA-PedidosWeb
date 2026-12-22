@@ -33,6 +33,8 @@ import { ComprobanteCabeceraForm } from '../components/ComprobanteCabeceraForm';
 import { ComprobanteLeyendasPie } from '../components/ComprobanteLeyendasPie';
 import TextArea from 'devextreme-react/text-area';
 import { PedidosCargaArticulosStockLoadPanel } from '../components/PedidosCargaArticulosStockLoadPanel';
+import { PedidosCargaArticuloSelectPrecarga } from '../components/PedidosCargaArticuloSelectPrecarga';
+import { PedidosCargaArticuloSelectRemoto } from '../components/PedidosCargaArticuloSelectRemoto';
 import { PedidosCargaConfirmacionDialog } from '../components/PedidosCargaConfirmacionDialog';
 import { PedidosCargaErroresGrabacionDialog } from '../components/PedidosCargaErroresGrabacionDialog';
 import { PedidosCargaRenglonesGrid } from '../components/PedidosCargaRenglonesGrid';
@@ -45,10 +47,15 @@ import {
 import {
   type ClienteSortField,
   etiquetaCliente,
-  etiquetaArticulo,
   ordenarArticulosPorDescripcion,
   ordenarClientes,
 } from '../utils/cargaCatalogos';
+import {
+  shouldBloquearClientePorPrecargaStock,
+  shouldMostrarPanelPrecargaStock,
+  shouldPrecargarArticulosPreciosPorLista,
+  shouldPrecargarArticulosStockEnMount,
+} from '../utils/pedidosCargaCatalogoMountPolicy';
 import { actualizarPreciosRenglonesPorLista } from '../utils/actualizarPreciosRenglones';
 import { mergeArticulosStockPrecios } from '../utils/mergeArticulosStockPrecios';
 import { EXCEL_PROCESO_PEDIDO_INDIVIDUAL } from '../constants/excelImportCarga';
@@ -141,6 +148,8 @@ function PedidosCargaWebPage() {
   const [catalogos, setCatalogos] = useState<CabeceraCatalogos>(emptyCatalogos);
   const [parametrosCarga, setParametrosCarga] = useState<ParametrosCarga | null>(null);
   const [articuloSeleccionado, setArticuloSeleccionado] = useState<string | null>(null);
+  const [articuloSeleccionadoDataRemoto, setArticuloSeleccionadoDataRemoto] =
+    useState<ArticuloOption | null>(null);
   const [articulosStock, setArticulosStock] = useState<ArticuloOption[]>([]);
   const [articulosPrecios, setArticulosPrecios] = useState<ArticuloOption[]>([]);
   const [articulosStockLoading, setArticulosStockLoading] = useState(false);
@@ -232,7 +241,9 @@ function PedidosCargaWebPage() {
     setRenglones((current) => enrichRenglonesEquivalenciaVentas(current, articulosOrdenados));
   }, [articulosOrdenados]);
 
-  const articuloSeleccionadoData = useMemo(() => {
+  const busquedaRemota = parametrosCarga?.articulosCargaBusquedaRemota === true;
+
+  const articuloSeleccionadoDataPrecarga = useMemo(() => {
     if (!articuloSeleccionado) {
       return null;
     }
@@ -240,7 +251,21 @@ function PedidosCargaWebPage() {
     return articulosOrdenados.find((item) => item.codArticulo === articuloSeleccionado) ?? null;
   }, [articuloSeleccionado, articulosOrdenados]);
 
+  const articuloSeleccionadoData = busquedaRemota
+    ? articuloSeleccionadoDataRemoto
+    : articuloSeleccionadoDataPrecarga;
+
   const articulosStockPrecargaPendiente = articulosStockLoading && articulosStock.length === 0;
+
+  const bloqueoClientePorPrecargaStock = shouldBloquearClientePorPrecargaStock(
+    parametrosCarga?.articulosCargaBusquedaRemota,
+    articulosStockPrecargaPendiente,
+  );
+
+  const panelPrecargaStockVisible = shouldMostrarPanelPrecargaStock(
+    parametrosCarga?.articulosCargaBusquedaRemota,
+    articulosStockPrecargaPendiente,
+  );
 
   const listaPreciosArticulosValida = useMemo(() => {
     const codLista = Number(cabecera?.listaPrecios);
@@ -611,14 +636,31 @@ function PedidosCargaWebPage() {
   ]);
 
   useEffect(() => {
+    if (parametrosCarga === null) {
+      return;
+    }
+
+    if (!shouldPrecargarArticulosStockEnMount(parametrosCarga.articulosCargaBusquedaRemota)) {
+      return;
+    }
+
     void loadArticulosStock();
-  }, [loadArticulosStock]);
+  }, [loadArticulosStock, parametrosCarga]);
 
   useEffect(() => {
+    if (parametrosCarga === null) {
+      return;
+    }
+
     const codListaRaw = cabecera?.listaPrecios ?? null;
     const codLista = codListaRaw !== null ? Number(codListaRaw) : null;
 
-    if (codLista === null || Number.isNaN(codLista) || codLista <= 0 || readOnly) {
+    if (
+      codLista === null ||
+      Number.isNaN(codLista) ||
+      codLista <= 0 ||
+      !shouldPrecargarArticulosPreciosPorLista(parametrosCarga.articulosCargaBusquedaRemota, readOnly)
+    ) {
       setArticulosPrecios([]);
       setArticulosPreciosListaCargada(null);
       articulosListaPreciosRef.current = null;
@@ -626,7 +668,7 @@ function PedidosCargaWebPage() {
     }
 
     void loadArticulosPrecios({ listaPrecios: codLista });
-  }, [cabecera?.listaPrecios, loadArticulosPrecios, readOnly]);
+  }, [cabecera?.listaPrecios, loadArticulosPrecios, parametrosCarga, readOnly]);
 
   useEffect(() => {
     if (isImportacionMasivaReadonly) {
@@ -984,7 +1026,19 @@ function PedidosCargaWebPage() {
     setRenglones([...sinVacios, nuevoRenglon]);
     setAutoOpenRenglonId(nuevoRenglon.renglon);
     setArticuloSeleccionado(null);
-  }, [articuloSeleccionado, articuloSeleccionadoData, cabecera, parametrosCarga?.cargaUnidadesVenta, readOnly, renglones, t]);
+    if (busquedaRemota) {
+      setArticuloSeleccionadoDataRemoto(null);
+    }
+  }, [
+    articuloSeleccionado,
+    articuloSeleccionadoData,
+    busquedaRemota,
+    cabecera,
+    parametrosCarga?.cargaUnidadesVenta,
+    readOnly,
+    renglones,
+    t,
+  ]);
 
   const buildAsistenteDraftContext = useCallback(
     () =>
@@ -1483,7 +1537,7 @@ function PedidosCargaWebPage() {
                 valueExpr="value"
                 displayExpr="label"
                 value={clienteSortField}
-                disabled={articulosStockPrecargaPendiente}
+                disabled={bloqueoClientePorPrecargaStock}
                 onValueChanged={(event) => {
                   if (!isDevExtremeUserChange(event)) {
                     return;
@@ -1505,9 +1559,9 @@ function PedidosCargaWebPage() {
                   searchExpr={['codCliente', 'razonSocial', 'nombreFantasia', 'nombre']}
                   value={selectedCliente}
                   readOnly={readOnly}
-                  disabled={articulosStockPrecargaPendiente}
+                  disabled={bloqueoClientePorPrecargaStock}
                   isLoading={clientesLoading}
-                  autoSelectSingleMatch={!readOnly && !articulosStockPrecargaPendiente}
+                  autoSelectSingleMatch={!readOnly && !bloqueoClientePorPrecargaStock}
                   onValueChanged={(event) => {
                     if (isHydratingComprobanteRef.current || !isDevExtremeUserChange(event)) {
                       return;
@@ -1571,51 +1625,35 @@ function PedidosCargaWebPage() {
               <section className="pedidosCargaPage__panel" data-testid="form-articulo-carga">
                 <h3 className="pedidosCargaPage__panelTitle">{t('pedidos.carga.articulosTitle')}</h3>
                 <div className="pedidosCargaPage__articuloRow">
-                  <SelectBoxDx
-                    dataSource={articulosOrdenados}
-                    valueExpr="codArticulo"
-                    displayExpr={(item: ArticuloOption | null) =>
-                      item ? etiquetaArticulo(item, t) : ''
-                    }
-                    value={articuloSeleccionado}
-                    searchEnabled={true}
-                    searchExpr={['codArticulo', 'descripcion']}
-                    searchMode="contains"
-                    isLoading={articulosStockLoading}
-                    autoSelectSingleMatch={articulosPreciosListos}
-                    disabled={
-                      !listaPreciosArticulosValida ||
-                      articulosStockLoading ||
-                      articulosStock.length === 0 ||
-                      !articulosPreciosListos
-                    }
-                    onValueChanged={(event) => {
-                      setArticuloSeleccionado((event.value as string | null) ?? null);
-                    }}
-                    placeholder={t('pedidos.carga.articuloPlaceholder')}
-                    inputAttr={{ 'data-testid': 'articulo-select' }}
-                  />
-                  <div data-testid="articulosRefresh">
-                    <Button
-                      icon="refresh"
-                      stylingMode="outlined"
-                      hint={t('grid.refresh')}
-                      disabled={articulosStockLoading}
-                      onClick={() => {
+                  {busquedaRemota ? (
+                    <PedidosCargaArticuloSelectRemoto
+                      listaPrecios={cabecera?.listaPrecios ?? null}
+                      listaPreciosValida={listaPreciosArticulosValida}
+                      articuloSeleccionado={articuloSeleccionado}
+                      onArticuloSeleccionadoChange={setArticuloSeleccionado}
+                      onArticuloDataChange={setArticuloSeleccionadoDataRemoto}
+                      onAgregar={handleAgregarArticulo}
+                      agregarDisabled={!articuloSeleccionado || !articuloSeleccionadoData}
+                      t={t}
+                    />
+                  ) : (
+                    <PedidosCargaArticuloSelectPrecarga
+                      articulosOrdenados={articulosOrdenados}
+                      articuloSeleccionado={articuloSeleccionado}
+                      onArticuloSeleccionadoChange={setArticuloSeleccionado}
+                      listaPreciosValida={listaPreciosArticulosValida}
+                      articulosStockLoading={articulosStockLoading}
+                      articulosStockEmpty={articulosStock.length === 0}
+                      articulosPreciosListos={articulosPreciosListos}
+                      articulosPreciosLoading={articulosPreciosLoading}
+                      onRefreshStock={() => {
                         void loadArticulosStock({ force: true });
                       }}
+                      onAgregar={handleAgregarArticulo}
+                      agregarDisabled={!articuloSeleccionado || !articuloSeleccionadoData}
+                      t={t}
                     />
-                  </div>
-                  <div data-testid="btn-agregar-articulo">
-                    <Button
-                      text={t('pedidos.carga.agregarArticulo')}
-                      stylingMode="outlined"
-                      disabled={!articuloSeleccionado || !articuloSeleccionadoData || articulosPreciosLoading}
-                      onClick={() => {
-                        handleAgregarArticulo();
-                      }}
-                    />
-                  </div>
+                  )}
                 </div>
               </section>
             ) : null}
@@ -1698,7 +1736,7 @@ function PedidosCargaWebPage() {
 
       </div>
 
-      <PedidosCargaArticulosStockLoadPanel visible={articulosStockPrecargaPendiente} />
+      <PedidosCargaArticulosStockLoadPanel visible={panelPrecargaStockVisible} />
 
       <PedidosCargaConfirmacionDialog
         visible={confirmacionVisible}

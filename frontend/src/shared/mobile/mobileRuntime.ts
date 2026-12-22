@@ -1,4 +1,3 @@
-import { StatusBar } from '@capacitor/status-bar';
 import {
   clearApiBaseUrlOverride,
   getCachedResolvedApiBaseUrl,
@@ -17,6 +16,9 @@ import { normalizeTenant } from './normalizeTenant';
 
 const defaultWebApiBaseUrl = String(import.meta.env.VITE_API_BASE_URL ?? '/api/v1');
 const defaultWebTenant = String(import.meta.env.VITE_TENANT_DEFAULT_CLIENT ?? 'desarrollo');
+
+/** Precarga login native sin historial en Preferences (CC PQ #42-01). */
+export const MOBILE_LOGIN_DEFAULT_TENANT = 'demo';
 const defaultNativeApiBaseUrl = String(
   import.meta.env.VITE_MOBILE_API_BASE_URL ??
     import.meta.env.VITE_API_BASE_URL ??
@@ -79,12 +81,6 @@ export async function bootstrapMobileRuntime(): Promise<void> {
   const snapshot = await readMobilePreferences();
   cachedTenant = snapshot.activeTenant ?? snapshot.lastTenant ?? null;
 
-  try {
-    await StatusBar.setOverlaysWebView({ overlay: false });
-  } catch {
-    // StatusBar no disponible fuera de plataforma nativa
-  }
-
   document.documentElement.classList.add('pedidosWebNativeShell');
 }
 
@@ -97,7 +93,11 @@ export function getApiBaseUrlSync(): string {
 }
 
 export function getActiveTenantSync(): string {
-  return cachedTenant ?? defaultWebTenant;
+  if (cachedTenant !== null) {
+    return cachedTenant;
+  }
+
+  return isNativeApp() ? MOBILE_LOGIN_DEFAULT_TENANT : defaultWebTenant;
 }
 
 /** Web: el badge de login usa `paqCliente` (GEN-19); el header debe coincidir. */
@@ -116,7 +116,16 @@ export function resolveTenantForApiHeaders(): string {
   return getActiveTenantSync();
 }
 
+/** Solo memoria (web GEN-19 / bootstrap). Native: no escribe Preferences — usar commit/ephemeral. */
 export async function setActiveTenant(tenant: string): Promise<void> {
+  setEphemeralTenantForApi(tenant);
+}
+
+export function setEphemeralTenantForApi(tenant: string): void {
+  cachedTenant = normalizeTenant(tenant);
+}
+
+export async function commitTenantAfterSuccessfulLogin(tenant: string): Promise<void> {
   const normalizedTenant = normalizeTenant(tenant);
   cachedTenant = normalizedTenant;
 
@@ -148,7 +157,11 @@ export async function getLastTenantForLogin(): Promise<string> {
   }
 
   const snapshot = await readMobilePreferences();
-  return snapshot.lastTenant ?? snapshot.activeTenant ?? '';
+  return (
+    snapshot.lastTenant ??
+    snapshot.activeTenant ??
+    MOBILE_LOGIN_DEFAULT_TENANT
+  );
 }
 
 export async function setApiBaseUrlOverride(apiBaseUrl: string): Promise<void> {

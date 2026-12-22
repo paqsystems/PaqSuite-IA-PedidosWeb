@@ -27,11 +27,7 @@ export function buildMenuPresentationStorageKey(
   return `${menuAppId}.${userId}.menu.${suffix}`;
 }
 
-export function readMenuPresentationState(userId: number): MenuPresentationState {
-  if (typeof window === 'undefined') {
-    return defaultMenuPresentationState;
-  }
-
+function readWebMenuPresentationState(userId: number): MenuPresentationState {
   const sidebarVisibleRaw = localStorage.getItem(
     buildMenuPresentationStorageKey(userId, 'sidebarVisible'),
   );
@@ -44,34 +40,44 @@ export function readMenuPresentationState(userId: number): MenuPresentationState
   if (localStorage.getItem(CC28_OPERATIONAL_MIGRATION_KEY) !== '1') {
     localStorage.setItem(CC28_OPERATIONAL_MIGRATION_KEY, '1');
     localStorage.setItem(displayModeKey, 'operationalOnly');
-    const sidebarVisible =
-      sidebarVisibleRaw === null ? !isNativeApp() : sidebarVisibleRaw === 'true';
+    const sidebarVisible = sidebarVisibleRaw === null ? true : sidebarVisibleRaw === 'true';
     return {
-      sidebarVisible: isNativeApp() ? false : sidebarVisible,
+      sidebarVisible,
       menuTreeExpanded: menuTreeExpandedRaw === null ? true : menuTreeExpandedRaw === 'true',
       menuDisplayMode: 'operationalOnly',
     };
   }
 
-  const sidebarVisible =
-    sidebarVisibleRaw === null ? !isNativeApp() : sidebarVisibleRaw === 'true';
+  const sidebarVisible = sidebarVisibleRaw === null ? true : sidebarVisibleRaw === 'true';
 
   return {
-    // En Capacitor el menú es drawer (hamburger); el riel colapsado de escritorio tapa el contenido.
-    sidebarVisible: isNativeApp() ? false : sidebarVisible,
+    sidebarVisible,
     menuTreeExpanded: menuTreeExpandedRaw === null ? true : menuTreeExpandedRaw === 'true',
     menuDisplayMode:
-      menuDisplayModeRaw === 'allBranches'
-        ? 'allBranches'
-        : 'operationalOnly',
+      menuDisplayModeRaw === 'allBranches' ? 'allBranches' : 'operationalOnly',
   };
+}
+
+export function readMenuPresentationState(userId: number): MenuPresentationState {
+  if (typeof window === 'undefined') {
+    return defaultMenuPresentationState;
+  }
+
+  if (isNativeApp()) {
+    return {
+      ...defaultMenuPresentationState,
+      sidebarVisible: false,
+    };
+  }
+
+  return readWebMenuPresentationState(userId);
 }
 
 export function writeMenuPresentationState(
   userId: number,
   state: MenuPresentationState,
 ): void {
-  if (typeof window === 'undefined') {
+  if (typeof window === 'undefined' || isNativeApp()) {
     return;
   }
 

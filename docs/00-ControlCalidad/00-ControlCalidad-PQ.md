@@ -47,6 +47,8 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 
 | # | Fecha | Estado | Resumen |
 |---|-------|--------|---------|
+| 43 | 22/12/2026 | **Pendiente** | Carga pedidos web: congelamiento combobox artículos (catálogos grandes); parámetro precarga vs búsqueda remota ≥4 chars · [CC #43](#control-de-calidad-43--carga-pedidos-catálogo-artículos-congelamiento-web) |
+| 42 | 21/12/2026 | **Pendiente** | Capacitor UX: tenant login precargado, persistencia preferencias menú, congelamiento solapa Artículos en carga mobile · [CC #42](#control-de-calidad-42) |
 | 41 | 20/12/2026 | **Pendiente** | Capacitor prod: URL API divergente (host vs SDK Preferences), licencia DevExtreme en WebView, menú lateral vacío · [CC #41](#control-de-calidad-41) |
 | 40 | 15/12/2026 | **Pendiente** | Consultas planas: retirar fork `ConsultaGridPage` + `features/gridLayouts` → `ProcessDataGrid` + `useProcessGridSdkProps` (GEN-11) · [CC #40](#control-de-calidad-40) |
 | 39 | 06/12/2026 | **Pendiente** | Deuda E2E Playwright tras adopción SDK (grillas, export, avatar, pivot, mocks) · [CC #39](#control-de-calidad-39) |
@@ -88,6 +90,123 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 1 | 04/06/2026 | Finalizado (Parte I) | 10 familias HU — CC PQ; updates unificados 09/06/2026 |
 | 2 | 05/06/2026 | Finalizado (Parte I) | GEN-03 layouts/export Excel formateado — CC PQ #2; unificado 09/06/2026 |
 | 3 | 09/06/2026 | Finalizado (Parte I) | Cartel cargando, layouts totales, performance carga, parámetros — unificado 09/06/2026 |
+
+---
+
+## Control de Calidad #43 — Carga pedidos: catálogo artículos (congelamiento web)
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 22/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Cerrado** (CC43-01 — F/I 22/12/2026) |
+| **Tipo** | Web · **SPEC-101-10** (pantalla carga) · **GEN-10** (parámetros) · dominio lookup artículos |
+| **Proyecto de ejecución** | **PedidosWeb** (`PaqSuite-IA-PedidosWeb`) |
+| **Origen** | Pruebas manuales **Lacapol** (`lacapol` / `pedidosweb.paqsystems.com`) — carga de pedidos; catálogo ~8 500 artículos |
+| **Antecedente** | [pantalla-carga-comprobante-ui.md](../02-producto/PedidosWeb/pantalla-carga-comprobante-ui.md) §3; CC PQ #3 ítem artículos (lazy histórico); `useArticulosCargaDataSource.ts` |
+| **Comando G (futuro)** | `Corrige los errores del 22/12/2026 de PQ` (o volcado dedicado CC43) |
+| **Jira** | [PIAPEDWEB-103](https://paqsystems.atlassian.net/browse/PIAPEDWEB-103) (Epic A0 22/12/2026) |
+
+### Alcance solicitado (sin implementación en este registro)
+
+Un hallazgo **web**: combobox **Buscar artículo** inutiliza el navegador en catálogos grandes. Solución acordada con PQ: **parámetro general** para mantener **precarga local** (Quento, Ankas del sur) u optar por **búsqueda remota** (mín. **4 caracteres**, confirmación **Tab / Enter / flechas**, `q` en servidor). Ciclo SDD completo **A0 → … → I**; **prohibido D** antes de **C1**.
+
+### Ítem registrado
+
+| ID | Síntoma observado | Expectativa de producto (PQ) |
+|----|-------------------|------------------------------|
+| **CC43-01** | En **Carga de pedidos** web, al intentar **seleccionar un artículo** con catálogo grande, la **aplicación deja de responder** (congelamiento; miles de ítems en DOM / precarga 10 000). | Modo configurable: **precarga** (default, sin regresión instalaciones actuales) o **búsqueda remota** sin listado masivo al abrir; búsqueda con **≥4 caracteres** y disparo **Tab/Enter/flechas**; resultados vía **`q` en API**, no filtro sobre “solo primera página” en cliente. |
+
+### Criterios de aceptación preliminares
+
+- [x] **CA-43-01** Default precarga: Quento/Ankas (o equivalente pequeño) sin cambio funcional observable (seed/tests; regresión por default **No**).
+- [x] **CA-43-02** Modo remoto activo: demo lab + política remota — UI usable al buscar artículo; sin freeze al abrir combo vacío (PQ 22/12/2026).
+- [x] **CA-43-03** Búsqueda remota respeta umbral 4 caracteres y confirmación por tecla; sin ráfaga de requests por tecla (Vitest + PQ).
+- [x] **CA-43-04** Test automático mínimo (Vitest política / integración API `q`) documentado en TR (E/F1).
+
+### Derivación SDD
+
+| Ítem | Próximo paso | Artefacto |
+|------|----------------|-----------|
+| **CC43-01** | **Finalizado** (F/I 22/12/2026) | [SPEC](../05-open-spec/101-PedidosWeb/SPEC-101-10-update-cc-pq-43-2026-12-22-carga-articulos-catalogo-remoto.md) · [HU](../03-historias-usuario/101-PedidosWeb/HU-101-076-carga-articulos-busqueda-remota-cc43.md) · [TR](../04-tareas/101-PedidosWeb/TR-SPEC-101-10-cc43-carga-articulos-busqueda-remota.md) · [F1](../04-tareas/101-PedidosWeb/F1-VERIFICACION-CC-PQ-43-carga-articulos-busqueda-remota.md) · [F](../04-tareas/101-PedidosWeb/F-CC-PQ-43-cierre-formal.md) |
+
+### Notas
+
+- Relacionado con **CC42-03** (freeze Artículos **mobile**): misma familia técnica; oleadas SDD **independientes** — SPEC **A** deja el parámetro en API para TR mobile futura; implementación native **fuera** de CC43.
+- Evidencia agente 22/12/2026: `articulos` 8 479 ítems ~1,8 MB; ~8 479 opciones en listbox al abrir sin filtrar.
+
+---
+
+## Control de Calidad #42 — Capacitor UX (tenant login, menú, Artículos carga mobile)
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 21/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** |
+| **Tipo** | Mobile Capacitor · **GEN-22** (persistencia dispositivo) · **GEN-04** (login tenant) · **GEN-07** (menú) · dominio **SPEC-101-17** (carga pedidos v3) |
+| **Proyecto de ejecución** | **PedidosWeb** (`PaqSuite-IA-PedidosWeb`) |
+| **Origen** | Pruebas manuales APK / emulador Android tras CC #41 (diciembre 2026) |
+| **Antecedente** | [SPEC-101-17](../05-open-spec/101-PedidosWeb/SPEC-101-17-mobile-capacitor-pedidosweb.md); [CC #41](#control-de-calidad-41); patrón tenant [`04-patron-login-tenant-mobile-mono.md`](../_base/01-mobile/04-patron-login-tenant-mobile-mono.md) §6 (último tenant); menú host [`menuPresentationStorage.ts`](../../frontend/src/features/menu/utils/menuPresentationStorage.ts) |
+| **Comando G (futuro)** | `Corrige los errores del 21/12/2026 de PQ` |
+| **Jira** | *(pendiente Parte G — A0 embebido; no registrar al crear el hito)* |
+
+### Alcance solicitado (sin implementación en este registro)
+
+Tres hallazgos **independientes**. Cada uno se tratará en **oleada SDD propia**, en orden **CC42-01 → CC42-02 → CC42-03**, sin saltear **A0, A, A1, B, B1, C y C1** por ítem. Este bloque solo documenta síntomas y criterios preliminares; **no** autoriza código ni cierra SPEC/HU/TR.
+
+### Ítems registrados (hallazgo PQ)
+
+| ID | Síntoma observado | Expectativa de producto (PQ) |
+|----|-------------------|------------------------------|
+| **CC42-01** | En login native, el campo **empresa / tenant** no llega con el **último tenant utilizado** en el dispositivo (o no coincide con la sesión anterior). | Tras el primer uso, al abrir de nuevo la app o volver al login, el campo `loginTenant` debe mostrar el **último tenant con login exitoso**. **Primera instalación** (sin historial): valor por defecto **`demo`** (o el documentado en runbook smoke) está **OK**. |
+| **CC42-02** | El **menú** (drawer ☰ en Capacitor) no recupera cómo se dejó la última vez: visibilidad del panel, modo **ramas completas** vs **solo opciones operativas**, y árbol **expandido** vs **contraído**. | Persistir en dispositivo (Preferences / almacenamiento acordado en TR) las preferencias equivalentes a web: `sidebarVisible` / drawer abierto-cerrado al reabrir donde aplique, `menuDisplayMode` (`allBranches` \| `operationalOnly`), `menuTreeExpanded`. Debe sobrevivir cierre de app y re-login del **mismo usuario** (`userId`). |
+| **CC42-03** | En **Carga de pedidos** mobile, al entrar a la solapa/paso **«Artículos»**, la UI **se congela por completo**: no permite elegir artículos, volver atrás, abrir menú ni ninguna otra acción (pantalla inutilizable hasta forzar cierre de la app). | El paso Artículos debe permanecer **interactivo** (listado/select, navegación wizard, menú, back). Si hay precarga de stock (`articulosStockPrecargaPendiente`), debe mostrarse feedback y **no** bloquear el hilo/UI de forma indefinida. |
+
+### Evidencia (referencia)
+
+- Repro manual PQ 21/12/2026 en Capacitor (emulador y/o dispositivo): login sin tenant precargado esperado; menú sin restaurar modo/expansión; freeze al activar paso Artículos en `PedidosCargaMobilePage` (`data-testid="carga-mobile-step-articulos"`).
+- Código de referencia (sin diagnóstico cerrado): `LoginPage` + `getLastTenantForLogin` (`mobileRuntime.ts`); `readMenuPresentationState` / `writeMenuPresentationState`; wizard mobile en `frontend/src/features/pedidos/pages/PedidosCargaMobilePage.tsx`.
+
+### Criterios de aceptación preliminares
+
+**CC42-01 — Tenant login**
+
+- [ ] **CA-42-01-01** Instalación limpia (sin Preferences): campo tenant = `demo` (o default documentado en TR).
+- [ ] **CA-42-01-02** Tras login exitoso con tenant `T` y logout o cierre de app: siguiente pantalla login muestra `T` en `loginTenant`.
+- [ ] **CA-42-01-03** Normalización coherente con `normalizeTenant` (minúsculas, trim).
+
+**CC42-02 — Menú**
+
+- [ ] **CA-42-02-01** Usuario cambia modo ramas ↔ operativas en menú avatar/toolbar: al reiniciar app, mismo modo.
+- [ ] **CA-42-02-02** Expandir/contraer árbol: estado restaurado al reabrir menú tras reinicio (mismo `userId`).
+- [ ] **CA-42-02-03** En native, drawer no deja la app en estado inconsistente (riel tapando contenido); preferencias no pierden datos por usar solo `localStorage` volátil en WebView si TR define Preferences.
+
+**CC42-03 — Artículos carga mobile (bloqueante)**
+
+- [ ] **CA-42-03-01** Repro del freeze eliminado: transición al paso Artículos con catálogo típico (cliente elegido) — UI responde en &lt; 3 s o muestra carga cancelable.
+- [ ] **CA-42-03-02** Se puede volver al paso anterior, abrir menú y salir del proceso sin matar la app.
+- [ ] **CA-42-03-03** Test automático mínimo (unit o E2E mobile/web native flag) que cubra montaje del paso Artículos sin deadlock evidente.
+
+### Derivación SDD (plan acordado — **sin volcado aún**)
+
+| Ítem | Orden | Próximo paso SDD | Artefactos `updates/` |
+|------|-------|------------------|------------------------|
+| **CC42-01** | 1.º | **Oleada O1 cerrada** 21/12/2026 — [F](../04-tareas/101-PedidosWeb/F-CC-PQ-42-01-cierre-formal.md) · Parte I opcional | [SPEC](../05-open-spec/101-PedidosWeb/SPEC-101-17-update-cc-pq-42-01-2026-12-21-mobile-login-last-tenant.md) · [F1](../04-tareas/101-PedidosWeb/F1-VERIFICACION-CC-PQ-42-01-mobile-login-last-tenant.md) · [96](https://paqsystems.atlassian.net/browse/PIAPEDWEB-96)/[97](https://paqsystems.atlassian.net/browse/PIAPEDWEB-97)/[98](https://paqsystems.atlassian.net/browse/PIAPEDWEB-98) |
+| **CC42-02** | 2.º | **A0→D1** ✓ — **D** en curso | [SPEC](../05-open-spec/101-PedidosWeb/SPEC-101-17-update-cc-pq-42-02-2026-12-21-mobile-menu-presentation-persist.md) · [D1](../04-tareas/updates/101-PedidosWeb/D1-PLAN-CC-PQ-42-02.md) · [TR](../04-tareas/101-PedidosWeb/TR-SPEC-101-17-cc42-mobile-menu-presentation-persist.md) · [99](https://paqsystems.atlassian.net/browse/PIAPEDWEB-99)/[102](https://paqsystems.atlassian.net/browse/PIAPEDWEB-102) |
+| **CC42-03** | 3.º | Idem, tras cierre C1 del ítem anterior | *(oleada 3 — prioridad severidad por freeze)* |
+
+**Parte G** (`Corrige los errores del 21/12/2026 de PQ`): volcado inicial SPEC-update / HU / TR cuando PQ lo disponga; puede ser **un update por ítem** o updates separados — decidir en **A** de cada oleada. **Prohibido** implementar (**D**) antes de **C1** de la TR correspondiente.
+
+### Notas de producto
+
+- **CC42-03** es **severidad alta** (app inutilizable); en planificación se puede paralelizar documentación, pero el acuerdo PQ es **orden de ciclo SDD** 01 → 02 → 03 salvo replanteo explícito en chat.
+- No extender alcance v1–v3 mobile (kardex, policy) salvo lo estrictamente necesario para estos tres ítems.
+- Si algún ítem exige contrato GEN-22 ampliado en Framework, abrir ítem satélite Framework; el host solo cablea adopción documentada en TR.
 
 ---
 

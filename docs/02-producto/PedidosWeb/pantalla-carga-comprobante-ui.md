@@ -7,7 +7,7 @@
 | **Ruta** | `/pedidos/carga` |
 | **TR** | [TR-SPEC-101-10-pantalla-carga](../../04-tareas/101-PedidosWeb/TR-SPEC-101-10-pantalla-carga.md) |
 | **SPEC** | [SPEC-101-10-pantalla-carga](../../05-open-spec/101-PedidosWeb/SPEC-101-10-pantalla-carga.md) |
-| **Última actualización** | 2026-06-24 (modal precarga stock + bloqueo cliente) |
+| **Última actualización** | 2026-12-22 (CC #43 — modo dual catálogo artículos por parámetro; ver §3.0) |
 
 Este documento es la **fuente de verdad** para comportamiento de UI de la pantalla única de carga/edición de pedidos y presupuestos. Ante conflicto con implementaciones antiguas, prevalece este archivo.
 
@@ -53,6 +53,18 @@ Controles: **DevExtreme** (`SelectBox`, `NumberBox`, `DataGrid`, `Popup`, `Butto
 
 ## 3. Combobox — Artículos
 
+### 3.0 Modo de catálogo (parámetro general)
+
+| Regla | Detalle |
+|-------|---------|
+| Parámetro | **`ArticulosCargaBusquedaRemota`** (`PQ_parametros_gral`, booleano). **Default `false`**. |
+| API runtime | `GET /api/v1/config/parametros-carga` → **`articulosCargaBusquedaRemota`**. |
+| `false` — precarga local | Comportamiento de **§3.1 (tabla siguiente)** — Quento / Ankas del sur y instalaciones actuales. |
+| `true` — búsqueda remota | Catálogos grandes (ej. Lacapol): **sin** precarga `page_size=10000`; combobox con `useArticulosCargaDataSource`; búsqueda servidor con **`q`**, mínimo **4** caracteres, confirmación **Tab / Enter / flechas**; `page_size` **1000**. Sin modal de precarga stock masiva. Ver [SPEC-101-10-update CC #43](../../05-open-spec/101-PedidosWeb/SPEC-101-10-update-cc-pq-43-2026-12-22-carga-articulos-catalogo-remoto.md). |
+| Mobile | CC42-03 — oleada aparte; mismo parámetro reservado para TR futura. |
+
+### 3.1 Precarga local (default) — combobox artículos
+
 | Regla | Detalle |
 |-------|---------|
 | Control | `SelectBoxDx` (`data-testid`: `articulo-select`) |
@@ -68,11 +80,11 @@ Controles: **DevExtreme** (`SelectBox`, `NumberBox`, `DataGrid`, `Popup`, `Butto
 | Estado carga | Modal i18n `pedidos.carga.articulosStockLoadTitulo` / `articulosCargando` / `articulosStockLoadHint` durante precarga inicial de stock; hint `selectBox.loading` en combobox artículos al refrescar stock |
 | Agregar artículo | Deshabilitado hasta que stock esté listo **y** precios de la lista activa hayan terminado de cargar (`articulosPreciosListos`) |
 | Exclusión BASE | No listar artículos con `pq_pedidosweb_articulos.usa_esc = 'B'` (solo lookup/browse; refresh por `codigos` no aplica este filtro) |
-| Formato ítem | Ver §3.1 |
+| Formato ítem | Ver §3.2 |
 | Precio al agregar | Campo `precio` del ítem mergeado en memoria (lista activa en cabecera); **sin** fetch puntual por código al pulsar Agregar |
 | `porc_iva` | Normalizar a escala 0–100 con `normalizarPorcIvaAlmacenado` (0.21 → 21) |
 
-### 3.1 Texto del ítem (disponible en listbox)
+### 3.2 Texto del ítem (disponible en listbox)
 
 Lookup browse (`GET /articulos`) — `ArticuloCargaLookupService::buscar` (implementación alineada con [consulta de stock](./consulta-stock.md) §4–§5):
 
@@ -270,7 +282,7 @@ Persistir `descuento_origen` en detalle cuando exista columna (`cantidad` | `art
 | Clientes visibles | `GET /api/v1/clientes` |
 | Cabecera inicial | `GET /api/v1/clientes/{cod}/cabecera-inicial` |
 | Artículos carga | `GET /api/v1/articulos?lista_precios=` |
-| Stock (lookup artículos) | `ArticuloCargaLookupService` — fórmulas §3.1 (equivalentes a `StockConsultaService` / consulta stock §4–§5) |
+| Stock (lookup artículos) | `ArticuloCargaLookupService` — fórmulas §3.2 (equivalentes a `StockConsultaService` / consulta stock §4–§5) |
 | Grabación | `POST /api/v1/comprobantes/grabar` |
 
 ---

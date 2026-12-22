@@ -97,6 +97,8 @@ function handleArticulosCargaSearchKeyDown(
 export type ArticulosCargaDataSourceState = {
   dataSource: DataSource | null;
   isLoading: boolean;
+  /** Repite la última búsqueda confirmada (refresh de catálogo remoto). */
+  refreshLastSearch: () => void;
   /** Props SelectBox: consulta remota solo al pulsar Tab / Enter / flechas (mín. 4 caracteres). */
   lazySelectBoxOptions: {
     showDataBeforeSearch: false;
@@ -121,6 +123,7 @@ export function useArticulosCargaDataSource(
   const lastTypedSearchRef = useRef('');
   const lastLoadedItemsRef = useRef<ArticuloOption[]>([]);
   const lastLoadedSearchRef = useRef('');
+  const selectBoxComponentRef = useRef<SelectBoxComponentLike | null>(null);
   const fieldKeydownHandlerRef = useRef<((event: KeyboardEvent) => void) | null>(null);
 
   useEffect(() => {
@@ -207,6 +210,8 @@ export function useArticulosCargaDataSource(
       return;
     }
 
+    selectBoxComponentRef.current = component;
+
     const field = resolveArticulosCargaSearchInput(component);
     if (!field) {
       return;
@@ -240,6 +245,26 @@ export function useArticulosCargaDataSource(
       field.removeEventListener('keydown', handler);
     }
     fieldKeydownHandlerRef.current = null;
+    selectBoxComponentRef.current = null;
+  }, []);
+
+  const refreshLastSearch = useCallback(() => {
+    const component = selectBoxComponentRef.current;
+    const lastSearch = lastLoadedSearchRef.current.trim();
+    if (!component || !hasEnoughArticulosSearchText(lastSearch)) {
+      return;
+    }
+
+    lastTypedSearchRef.current = lastSearch;
+    component.option('searchValue', lastSearch);
+
+    void triggerArticulosCargaSearch(
+      component,
+      pendingExplicitSearchRef,
+      lastTypedSearchRef,
+      lastLoadedItemsRef,
+      lastLoadedSearchRef,
+    );
   }, []);
 
   const lazySelectBoxOptions = useMemo(
@@ -258,5 +283,5 @@ export function useArticulosCargaDataSource(
     [onDisposing, onInitialized, onInput, onKeyDown],
   );
 
-  return { dataSource, isLoading, lazySelectBoxOptions };
+  return { dataSource, isLoading, refreshLastSearch, lazySelectBoxOptions };
 }

@@ -29,6 +29,7 @@ final class ParametrosCargaService
             'noModificaPedido' => $this->parameterService->getNoModificaPedido(),
             'cargaRecurrente' => $this->parameterService->getCargaRecurrente(),
             'cargaUnidadesVenta' => $this->parameterService->getCargaUnidadesVenta(),
+            'articulosCargaBusquedaRemota' => $this->parameterService->getArticulosCargaBusquedaRemota(),
         ];
     }
 

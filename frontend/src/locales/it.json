@@ -820,6 +820,7 @@
     "pedidos.carga.articuloDisplayConBase": "{{codigo}} - {{descripcion}} — Disp. {{disponible}} ({{disponibleBase}})",
     "pedidos.carga.articuloDuplicado": "L'articolo è già presente.",
     "pedidos.carga.articuloPlaceholder": "Cerca articolo",
+    "pedidos.carga.articulosBusquedaRemotaHint": "Digita almeno 4 caratteri e premi Invio, Tab o frecce per cercare",
     "pedidos.carga.articulosCargando": "Lettura stock e disponibilità dal catalogo…",
     "pedidos.carga.articulosStockLoadHint": "Attendere il completamento prima di selezionare un cliente.",
     "pedidos.carga.articulosStockLoadTitulo": "Caricamento articoli",

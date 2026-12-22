@@ -71,6 +71,7 @@ export type ParametrosCarga = {
   noModificaPedido: boolean;
   cargaRecurrente: boolean;
   cargaUnidadesVenta: boolean;
+  articulosCargaBusquedaRemota: boolean;
 };
 
 export type ArticuloOption = {
@@ -314,6 +315,7 @@ export async function fetchParametrosCarga(): Promise<ParametrosCarga> {
     clienteLeyenda3: resultado.clienteLeyenda3 ?? true,
     clienteLeyenda4: resultado.clienteLeyenda4 ?? true,
     clienteLeyenda5: resultado.clienteLeyenda5 ?? true,
+    articulosCargaBusquedaRemota: resultado.articulosCargaBusquedaRemota ?? false,
   };
 }
 

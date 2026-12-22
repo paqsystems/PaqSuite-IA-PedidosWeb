@@ -8,8 +8,8 @@ import {
   getApiBaseUrlOverride,
   getBuiltinNativeApiBaseUrl,
   normalizeApiBaseUrl,
-  setActiveTenant,
   setApiBaseUrlOverride,
+  setEphemeralTenantForApi,
 } from '../../shared/mobile/mobileRuntime';
 import { isValidTenantSlug, normalizeTenant } from '../../shared/mobile/normalizeTenant';
 import { healthCheckRequest } from './mobileHealthApi';
@@ -112,7 +112,7 @@ export function MobileConfigPopup({ isOpen, onClose, tenantForHealthCheck }: Mob
           return;
         }
 
-        await setActiveTenant(normalizedTenant);
+        setEphemeralTenantForApi(normalizedTenant);
       }
 
       await persistApiUrlFromField();

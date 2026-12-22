@@ -19,7 +19,6 @@ import {
   bootstrapPedidosWebApiBase,
   installApiAuthFetch,
 } from './features/auth/installApiAuthFetch';
-import { SplashScreen } from '@capacitor/splash-screen';
 import { App } from './app/App';
 import { isNativeApp } from './shared/platform/isNativeApp';
 void applyPedidosWebAppearance(
@@ -37,12 +36,6 @@ async function bootstrapApp() {
   installApiAuthFetch();
 
   ReactDOM.createRoot(document.getElementById('root')!).render(<App />);
-
-  if (isNativeApp()) {
-    await SplashScreen.hide().catch(() => {
-      // Plugin no disponible fuera de dispositivo
-    });
-  }
 }
 
 void bootstrapApp();
