@@ -54,10 +54,19 @@ function normalizeKey(raw) {
 
 const cliKey = readCliKey();
 const envFromProcess = normalizeKey(process.env.VITE_DEVEXPRESS_LICENSE_KEY);
+const envFromLegacyGithub = normalizeKey(process.env.VITE_DEVEXTREME_LICENSE);
 const envFromLoadEnv = normalizeKey(loadEnv(mode, frontendRoot, '').VITE_DEVEXPRESS_LICENSE_KEY);
+const envFromLoadEnvLegacy = normalizeKey(loadEnv(mode, frontendRoot, '').VITE_DEVEXTREME_LICENSE);
 const envFromMobileFile = mode === 'mobile' ? readQuotedMobileKey() : '';
 
-const candidates = [cliKey, envFromProcess, envFromMobileFile, envFromLoadEnv].filter((k) => k.startsWith('LCP'));
+const candidates = [
+  cliKey,
+  envFromProcess,
+  envFromLegacyGithub,
+  envFromMobileFile,
+  envFromLoadEnv,
+  envFromLoadEnvLegacy,
+].filter((k) => k.startsWith('LCP'));
 const key = candidates.sort((a, b) => b.length - a.length)[0] ?? '';
 
 if (!key.startsWith('LCP') || key.length < 340) {
