@@ -91,6 +91,7 @@ import {
   type PedidosCargaErroresDialogContext,
 } from '../utils/resolvePedidosCargaErroresDialogCopy';
 import { CargaAsistenteIaSdkPanel } from '../cargaAsistenteIa/components/CargaAsistenteIaSdkPanel';
+import { PedidosCargaImportBand } from '../components/PedidosCargaImportBand';
 import {
   buildCargaAsistenteDraftContext,
   mapFunctionalProfileToPerfilUsuario,
@@ -473,22 +474,32 @@ function PedidosCargaWebPage() {
   useEffect(() => {
     let mounted = true;
 
-    void fetchPublicConfig()
-      .then((config) => {
-        if (mounted) {
-          setExcelImportEnabled(config.excelImportEnabled);
-        }
-      })
-      .catch(() => {
-        if (mounted) {
-          setExcelImportEnabled(false);
-        }
-      });
+    const loadExcelImportFlag = () => {
+      void fetchPublicConfig()
+        .then((config) => {
+          if (mounted) {
+            setExcelImportEnabled(config.excelImportEnabled);
+          }
+        })
+        .catch(() => {
+          if (mounted) {
+            setExcelImportEnabled(false);
+          }
+        });
+    };
+
+    loadExcelImportFlag();
+
+    const onFocus = () => {
+      loadExcelImportFlag();
+    };
+    window.addEventListener('focus', onFocus);
 
     return () => {
       mounted = false;
+      window.removeEventListener('focus', onFocus);
     };
-  }, []);
+  }, [sessionContext.user.id]);
 
   useEffect(() => {
     let mounted = true;
@@ -1370,47 +1381,41 @@ function PedidosCargaWebPage() {
     [captureLeyendasSnapshot, openErroresDialog, t],
   );
 
-  const cargaHeadActions = (
+  const showPedidosCargaExcelImport =
+    excelImportEnabled && !isImportacionMasivaReadonly && !isNativeApp();
+
+  const cargaAsistentePanel = !isImportacionMasivaReadonly ? (
+    <CargaAsistenteIaSdkPanel
+      consultasHostId="pedidosCargaAsistenteConsultas"
+      buildDraftContext={buildAsistenteDraftContext}
+      readOnly={readOnly}
+      onSelectCliente={async (codCliente) => {
+        await handleClienteChange(codCliente);
+      }}
+      onClearDraft={() => {
+        void handleClienteChange(null);
+      }}
+      onAddRenglon={handleAsistenteAddRenglon}
+      onUpdateRenglon={handleAsistenteUpdateRenglon}
+      onRemoveRenglon={handleAsistenteRemoveRenglon}
+      onUpdateCabeceraField={handleAsistenteUpdateCabeceraField}
+      onPatchCabeceraFields={handleAsistentePatchCabeceraFields}
+      onGrabarPedido={() => {
+        void saveComprobante('pedido');
+      }}
+      onGrabarPresupuesto={() => {
+        void saveComprobante('presupuesto');
+      }}
+      onApplyImageExtract={handleAsistenteApplyImageExtract}
+    />
+  ) : null;
+
+  const cargaHeadActions = showPedidosCargaExcelImport ? null : (
     <div className="pedidosCargaPage__headerEnd">
       <p className="pedidosCargaPage__tipo" data-testid="label-tipo-comprobante">
         {tipoComprobanteLabel}
       </p>
-      {excelImportEnabled && !isImportacionMasivaReadonly && !isNativeApp() ? (
-        <ExcelImportToolbar
-          processCode={EXCEL_PROCESO_PEDIDO_INDIVIDUAL}
-          capabilityEnabled={excelImportEnabled}
-          disabled={excelImportDisabled}
-          t={(key) => t(key)}
-          onComplete={(payload: ExcelImportCompletePayload) => {
-            void handleExcelImportComplete(extractValidRowsFromGenExcelComplete(payload));
-          }}
-        />
-      ) : null}
-      {!isImportacionMasivaReadonly ? (
-        <CargaAsistenteIaSdkPanel
-              consultasHostId="pedidosCargaAsistenteConsultas"
-              buildDraftContext={buildAsistenteDraftContext}
-              readOnly={readOnly}
-              onSelectCliente={async (codCliente) => {
-                await handleClienteChange(codCliente);
-              }}
-              onClearDraft={() => {
-                void handleClienteChange(null);
-              }}
-              onAddRenglon={handleAsistenteAddRenglon}
-              onUpdateRenglon={handleAsistenteUpdateRenglon}
-              onRemoveRenglon={handleAsistenteRemoveRenglon}
-              onUpdateCabeceraField={handleAsistenteUpdateCabeceraField}
-              onPatchCabeceraFields={handleAsistentePatchCabeceraFields}
-              onGrabarPedido={() => {
-                void saveComprobante('pedido');
-              }}
-              onGrabarPresupuesto={() => {
-                void saveComprobante('presupuesto');
-              }}
-              onApplyImageExtract={handleAsistenteApplyImageExtract}
-            />
-      ) : null}
+      {cargaAsistentePanel}
     </div>
   );
 
@@ -1436,10 +1441,27 @@ function PedidosCargaWebPage() {
         </p>
       ) : null}
 
-      {excelImportEnabled && !isImportacionMasivaReadonly && !isNativeApp() ? (
-        <p className="pedidosCargaExcelToolbar__hint" data-testid="pedidos-carga-excel-toolbar">
-          {t('pedidos.carga.excelImport.toolbarHint')}
-        </p>
+      {showPedidosCargaExcelImport ? (
+        <PedidosCargaImportBand
+          excelToolbar={
+            <ExcelImportToolbar
+              processCode={EXCEL_PROCESO_PEDIDO_INDIVIDUAL}
+              capabilityEnabled={excelImportEnabled}
+              disabled={excelImportDisabled}
+              t={(key) => t(key)}
+              onComplete={(payload: ExcelImportCompletePayload) => {
+                void handleExcelImportComplete(extractValidRowsFromGenExcelComplete(payload));
+              }}
+            />
+          }
+          hint={t('pedidos.carga.excelImport.toolbarHint')}
+          tipoComprobante={
+            <p className="pedidosCargaPage__tipo" data-testid="label-tipo-comprobante">
+              {tipoComprobanteLabel}
+            </p>
+          }
+          asistentePanel={cargaAsistentePanel}
+        />
       ) : null}
 
       {isImportacionMasivaReadonly ? (
