@@ -4,8 +4,26 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 
+read_env_var_from_dotenv() {
+  local key="$1"
+  if [ -n "${!key:-}" ]; then
+    return 0
+  fi
+  if [ ! -f .env ]; then
+    return 0
+  fi
+  local val
+  val="$(grep -E "^[[:space:]]*${key}=" .env | tail -n1 | cut -d= -f2- | tr -d '\r' | sed -e 's/^["'\'']//' -e 's/["'\'']$//' -e 's/[[:space:]]*$//')"
+  if [ -n "$val" ]; then
+    export "${key}=${val}"
+  fi
+}
+
+read_env_var_from_dotenv CLOUDSMITH_READ_TOKEN
+read_env_var_from_dotenv PAQSUITE_INSTALL_TENANTS
+
 if [ -z "${CLOUDSMITH_READ_TOKEN:-}" ]; then
-  echo "CLOUDSMITH_READ_TOKEN no definido en Environment Forge" >&2
+  echo "CLOUDSMITH_READ_TOKEN no definido en Environment Forge ni en .env" >&2
   exit 1
 fi
 
