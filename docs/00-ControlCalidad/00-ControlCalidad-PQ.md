@@ -47,6 +47,9 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 
 | # | Fecha | Estado | Resumen |
 |---|-------|--------|---------|
+| 46 | 23/12/2026 | **Pendiente** | Deploy Forge: scripts menú/SP por tenant deben abortar sin escrituras si falla conexión BD; verificar migración LLM `000045` (PR #109 / hotfix #103) · [CC #46](#control-de-calidad-46--deploy-forge-tenant-maintenance-fail-fast-y-migración-llm-000045) |
+| 45 | 23/12/2026 | **Pendiente** | Capacitor carga pedidos: adoptar parámetro `ArticulosCargaBusquedaRemota` (precarga vs búsqueda remota) · [CC #45](#control-de-calidad-45--capacitor-carga-artículos-parámetro-búsqueda-remota) |
+| 44 | 23/12/2026 | **Finalizado** | Carga pedidos web: layout toolbar Excel (izq.) + hint compacto hasta cabecera · [CC #44](#control-de-calidad-44--carga-pedidos-layout-toolbar-excel-e-hint) |
 | 43 | 22/12/2026 | **Pendiente** | Carga pedidos web: congelamiento combobox artículos (catálogos grandes); parámetro precarga vs búsqueda remota ≥4 chars · [CC #43](#control-de-calidad-43--carga-pedidos-catálogo-artículos-congelamiento-web) |
 | 42 | 21/12/2026 | **Pendiente** | Capacitor UX: tenant login precargado, persistencia preferencias menú, congelamiento solapa Artículos en carga mobile · [CC #42](#control-de-calidad-42) |
 | 41 | 20/12/2026 | **Pendiente** | Capacitor prod: URL API divergente (host vs SDK Preferences), licencia DevExtreme en WebView, menú lateral vacío · [CC #41](#control-de-calidad-41) |
@@ -90,6 +93,195 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 1 | 04/06/2026 | Finalizado (Parte I) | 10 familias HU — CC PQ; updates unificados 09/06/2026 |
 | 2 | 05/06/2026 | Finalizado (Parte I) | GEN-03 layouts/export Excel formateado — CC PQ #2; unificado 09/06/2026 |
 | 3 | 09/06/2026 | Finalizado (Parte I) | Cartel cargando, layouts totales, performance carga, parámetros — unificado 09/06/2026 |
+
+---
+
+## Control de Calidad #46 — Deploy Forge: tenant maintenance fail-fast y migración LLM 000045
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 23/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** |
+| **Tipo** | Ops / deploy Forge · **GEN-18** · **GEN-34** · **GEN-16** (migración credenciales LLM) · multi-tenant `PAQSUITE_INSTALL_TENANTS` |
+| **Proyecto de ejecución** | **PedidosWeb** (`PaqSuite-IA-PedidosWeb`) — scripts `backend/scripts/forge/*`, comando `paqsuite:pedidosweb:tenant-maintenance` |
+| **Origen** | Revisión post-deploy **PR #109** (Vercel en verde); hallazgo **Codex** antes de correr mantenimiento en Forge. Riesgo presente en **`main`** y **`develop`**. |
+| **Antecedente** | [CC #24](#control-de-calidad-24) (modelo deploy Partes/Tango); `deploy-pedidosweb-unified.sh`; `bootstrap-maintenance-tenant-connection.php`; hotfix **#103** |
+| **Comando G (futuro)** | `Corrige los errores del 23/12/2026 de PQ` (volcado dedicado CC46 recomendado antes del próximo deploy Forge) |
+| **Jira** | [PIAPEDWEB-109](https://paqsystems.atlassian.net/browse/PIAPEDWEB-109) (Epic A0 23/12/2026) |
+
+### Alcance solicitado (sin implementación en este registro)
+
+Los scripts de mantenimiento por tenant que actualizan **`pq_menus`** (backfill `label_key`) y despliegan **SP de parámetros** no deben continuar ni escribir si la selección/aplicación de la BD del cliente falla. Hoy los subprocesos invocados desde `paqsuite:pedidosweb:tenant-maintenance` pueden ejecutar SQL contra la **conexión por defecto** del `.env` si `bootstrap-maintenance-tenant-connection.php` devuelve `false` (no hay evidencia de incidente en prod, pero el riesgo está en el código). Por separado, verificar si la migración **`2026_12_19_000045_migrate_openai_llm_credentials_to_gpt_6_luna`** efectivamente convirtió datos (hotfix **#103** podría marcarla aplicada sin conversión). Ciclo SDD vía Parte **G**; este registro **no** autoriza deploy ni cambios en Forge sin el fix.
+
+### Ítems registrados
+
+| ID | Síntoma / riesgo | Expectativa (PQ + Codex) |
+|----|------------------|------------------------|
+| **CC46-01** | Si se indica tenant y **no** se puede establecer conexión a su BD, los scripts de mantenimiento (p. ej. `backfill-pq-menus-label-keys.php`, `deploy-pedidosweb-parametros-sp.php`) **siguen** y pueden modificar la BD **por defecto** del host. | Con tenant explícito (`PAQSUITE_MAINTENANCE_CLIENTE` / `--cliente`): si la instalación no se resuelve o `TenantDatabaseSwitcher` falla → **exit ≠ 0**, **sin** `UPDATE`/`CREATE PROCEDURE`/migrate de dominio en esa corrida. Cubrir invocación vía Artisan y subprocesos del deploy unificado. **Prueba:** dos tenants ficticios inexistentes o deshabilitados — el loop Forge debe **fallar** antes de tocar datos reales. Revisar **logs** de deploys ya ejecutados en lugar de repetir mantenimiento ciego. |
+| **CC46-02** | Migración host **`000045`** (modelos OpenAI en `pq_llm_credentials` → `gpt-6-luna-*`): hotfix **#103** podría figurar como migración aplicada **sin** cambiar filas. | Auditoría **solo lectura**: comparar `provider`/`model` (u columnas vigentes) y bitácora `migrations` entre ambientes afectados; **sin** leer API keys. Documentar si hace falta script de reparación idempotente o rerun controlado. |
+
+### Análisis técnico preliminar (orientación TR — no cerrado)
+
+| Artefacto | Observación 23/12/2026 |
+|-----------|-------------------------|
+| `bootstrap-maintenance-tenant-connection.php` | Retorna `false` ante instalación inválida o switch fallido |
+| `backfill-pq-menus-label-keys.php` | Llama bootstrap **sin** comprobar retorno; luego `UPDATE pq_menus` |
+| `deploy-pedidosweb-parametros-sp.php` | Mismo patrón; despliega SP en conexión activa |
+| `PedidosWebTenantMaintenanceCommand` | Valida tenant en el comando padre; sub-scripts **re-bootstrap** y pueden ignorar fallo |
+| `deploy-pedidosweb-unified.sh` | `set -e` + loop `PAQSUITE_INSTALL_TENANTS` → `tenant-maintenance` |
+| `2026_12_19_000045_*.php` | Usa `MigrateOpenAiLlmCredentialModels` (GEN-16) |
+
+**Fuera de alcance CC46-01:** cambiar contrato GEN-34 del Framework; redefinir `EMPRESAS_CONEXION` en diccionario (salvo TR ops).
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-46-01** Tenant inexistente/deshabilitado: `php artisan paqsuite:pedidosweb:tenant-maintenance --cliente=INEXISTENTE` termina con error; **no** aparece `UPDATE`/`DB:` de backfill en BD default.
+- [ ] **CA-46-02** Sub-scripts Forge con `PAQSUITE_MAINTENANCE_CLIENTE` inválido: **exit 1** sin mutaciones.
+- [ ] **CA-46-03** Deploy unificado (dry-run o staging): fallo en un tenant **detiene** el job (`set -e`) sin continuar el resto sobre BD default.
+- [ ] **CA-46-04** Evidencia en TR: fragmento de log Forge/Vercel post **#109** y conclusión de si hubo escritura indebida (esperado: ninguna).
+- [ ] **CA-46-05** Auditoría **`000045`**: informe comparativo modelos/historial sin exponer secretos; acción correctiva si la conversión no corrió.
+
+### Derivación SDD
+
+| Ítem | Próximo paso | Artefacto |
+|------|----------------|-----------|
+| **CC46-01** | Parte **G** → SPEC-update ops **101** (o **001** si impacta patrón GEN host) + HU + TR | Pendiente volcado |
+| **CC46-02** | Misma oleada o TR ops adjunta | Pendiente volcado |
+
+### Notas
+
+- Prioridad **antes** del próximo mantenimiento Forge en prod/preview con lista real de tenants.
+- No cuenta como consentimiento para bootstrap destructivo ni `DROP` en `Ankas_del_sur` u otras BD ERP compartidas.
+
+---
+
+## Control de Calidad #45 — Capacitor carga: parámetro búsqueda remota artículos
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 23/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** |
+| **Tipo** | Mobile Capacitor · **GEN-22** · **GEN-10** (`ArticulosCargaBusquedaRemota`) · **SPEC-101-17** (carga v3) · paridad política **SPEC-101-10** / CC **#43** (web) |
+| **Proyecto de ejecución** | **PedidosWeb** (`PaqSuite-IA-PedidosWeb`) |
+| **Origen** | Gap funcional tras CC **#43**: el parámetro ya existe en ERP/API/seed y la **web** lo respeta; la rama **Capacitor** sigue con **precarga masiva** siempre. |
+| **Antecedente** | [SPEC-101-10-update CC43](../05-open-spec/101-PedidosWeb/SPEC-101-10-update-cc-pq-43-2026-12-22-carga-articulos-catalogo-remota.md); [CC #43](#control-de-calidad-43--carga-pedidos-catálogo-artículos-congelamiento-web); [CC #42](#control-de-calidad-42) ítem **CC42-03** (freeze paso Artículos); `usePedidosCargaMobile.ts`; `useArticulosCargaDataSource.ts` / `pedidosCargaCatalogoMountPolicy.ts` (web) |
+| **Comando G (futuro)** | `Corrige los errores del 23/12/2026 de PQ` (o volcado dedicado CC45) |
+| **Jira** | *(pendiente Parte G — A0 embebido; no registrar al crear el hito)* |
+
+### Alcance solicitado (sin implementación en este registro)
+
+La app **Capacitor** en **Carga de pedidos** debe **honrar el mismo parámetro general** que la web: **`ArticulosCargaBusquedaRemota`** (`articulosCargaBusquedaRemota` en `GET /api/v1/config/parametros-carga`). Hoy el hook mobile carga `fetchParametrosCarga` pero **no** ramifica el catálogo de artículos; en montaje ejecuta siempre `fetchArticulosStockCatalogoCarga()` (~10 000 ítems) y el paso **Artículos** usa `SelectBox` con `articulosOrdenados` completos — escenario que en web provoca freeze (CC42-03 / Lacapol). Ciclo SDD **A0 → … → I** vía Parte G; este registro **no** autoriza código.
+
+### Ítem registrado
+
+| ID | Síntoma observado | Expectativa de producto (PQ) |
+|----|-------------------|------------------------------|
+| **CC45-01** | En **Capacitor**, con instalación que tiene **`ArticulosCargaBusquedaRemota = true`** (ej. Lacapol), la carga mobile **ignora** el parámetro: precarga stock al iniciar, panel bloqueante `PedidosCargaArticulosStockLoadPanel` y listado masivo en el paso Artículos — riesgo de **congelamiento** y desalineación con web/ERP. | Leer **`articulosCargaBusquedaRemota`** desde `parametros-carga` (default **`false`** si API ausente). **`false`**: comportamiento actual mobile (precarga stock + precios por lista, sin regresión Quento/Ankas). **`true`**: **no** precargar catálogo masivo al montar; **no** bloquear wizard con modal de precarga 10 000; búsqueda de artículos con **misma política** que web (≥4 caracteres, confirmación Tab/Enter/flechas, `q` en servidor) reutilizando **`useArticulosCargaDataSource`** / `articulosCargaLoadPolicy` y helpers ya usados en `PedidosCargaPage` — presentación mobile (SelectBox o variante acordada en TR) sin duplicar motor. |
+
+### Análisis técnico preliminar (orientación TR — no cerrado)
+
+| Artefacto | Estado 23/12/2026 |
+|-----------|-------------------|
+| `usePedidosCargaMobile.ts` | `fetchParametrosCarga` ✓; `useEffect` incondicional `loadArticulosStock()` ✗ respecto parámetro |
+| `PedidosCargaMobilePage.tsx` | `SelectBox` `dataSource={carga.articulosOrdenados}`; `articulosStockPrecargaPendiente` bloquea pasos |
+| Web (referencia) | `pedidosCargaCatalogoMountPolicy.ts`, `PedidosCargaArticuloSelectRemoto` / `PedidosCargaArticuloSelectPrecarga`, `busquedaRemota` en `PedidosCargaPage.tsx` |
+| Backend | **Sin** cambio de contrato esperado (parámetro y `ArticuloCargaLookupService` ya entregados en CC43) |
+
+**Fuera de alcance CC45-01:** nuevo parámetro ERP, cambios SP, pivot/Excel/admin mobile; sustituir el wizard completo por kardex de consultas (solo paso **Artículos** de carga).
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-45-01** `ArticulosCargaBusquedaRemota = false`: smoke mobile (catálogo chico) — precarga, selección y agregar renglón sin regresión.
+- [ ] **CA-45-02** `ArticulosCargaBusquedaRemota = true`: al abrir carga native **no** dispara descarga masiva stock 10 000 al montar; paso Artículos **usable** (sin freeze prolongado ni app inutilizable — alinea CC42-03).
+- [ ] **CA-45-03** Modo remoto: umbral **4** caracteres y disparo Tab/Enter/flechas; requests con `q` servidor; sin catálogo completo en memoria/DOM al abrir combo vacío.
+- [ ] **CA-45-04** Lista de precios en cabecera: mismas reglas de habilitación que web (`shouldEnableAgregarRenglonArticulos` / equivalente mobile documentado en TR).
+- [ ] **CA-45-05** Tests Vitest: política mount mobile (mock `parametrosCarga`) + reutilización de tests existentes `articulosCargaLoadPolicy` donde aplique.
+- [ ] **CA-45-06** `npm run build:mobile` + smoke emulador/dispositivo en al menos un tenant con parámetro **true** y uno **false** (o fixture documentado).
+
+### Derivación SDD
+
+| Ítem | Próximo paso | Artefacto |
+|------|----------------|-----------|
+| **CC45-01** | Parte **G** → SPEC-update **101-17** (y/o extensión SPEC-101-10 §3 mobile) + HU + TR | Pendiente volcado |
+
+### Notas
+
+- CC **#43** acotó la implementación a **web**; CC45 cierra la deuda **native** explícita en notas CC43 / HU-101-076.
+- En Parte **G**, evaluar **una sola TR** con **CC42-03** si el freeze mobile se resuelve íntegramente con este parámetro; si queda causa distinta, mantener oleadas separadas.
+- Regla **80-mobile**: controles DevExtreme; `data-testid` `carga-mobile-step-articulos` y familias `pedidos.carga.*` / mobile existentes.
+
+---
+
+## Control de Calidad #44 — Carga pedidos: layout toolbar Excel e hint
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 23/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** |
+| **Tipo** | Web · **SPEC-101-10** (pantalla carga) · **GEN-14** (`ExcelImportToolbar`) · **GEN-03** (Captura IA / asistente carga) · UI profesional (regla **47**) |
+| **Proyecto de ejecución** | **PedidosWeb** (`PaqSuite-IA-PedidosWeb`) |
+| **Origen** | Pruebas manuales PQ — pantalla **Carga de Pedidos** (`/pedidos/carga`) con importación Excel individual habilitada |
+| **Antecedente** | [pantalla-carga-comprobante-ui.md](../02-producto/PedidosWeb/pantalla-carga-comprobante-ui.md); CC PQ **#38** (GEN-14 en carga); CC PQ **#7** (layout carga histórico); TR [SPEC-101-16 importación Excel pantalla carga](../04-tareas/101-PedidosWeb/TR-SPEC-101-16-importacion-excel-pantalla-carga.md) |
+| **Comando G (futuro)** | `Corrige los errores del 23/12/2026 de PQ` (o volcado dedicado CC44) |
+| **Jira** | [PIAPEDWEB-106](https://paqsystems.atlassian.net/browse/PIAPEDWEB-106) (Epic A0 23/12/2026) |
+
+### Alcance solicitado (sin implementación en este registro)
+
+Un hallazgo **web** de **presentación** en la zona superior de carga: la barra GEN-14 de planilla Excel y el texto guía quedan desalineados respecto al botón **Captura IA**, y hay **demasiado espacio vertical** entre el hint y el bloque **Cabecera** / datos de ingreso. Ciclo SDD completo **A0 → … → I** cuando se ejecute Parte G; este bloque **no** autoriza código.
+
+### Evidencia (referencia)
+
+![Layout actual Carga de Pedidos — toolbar Excel a la derecha, hint abajo a la izquierda, hueco hasta cabecera](evidencia/CC44-2026-12-23-carga-layout-excel-hint.png)
+
+- Repro PQ 23/12/2026: botones **Descargar planilla** e **Importar** en el extremo **derecho** de la cabecera de proceso (`headActions` / `pedidosCargaPage__headerEnd` con `justify-content: flex-end`).
+- Texto *«Importe una planilla Excel para precargar cabecera y renglones.»* (`pedidos.carga.excelImport.toolbarHint`, `data-testid="pedidos-carga-excel-toolbar"`) renderizado **debajo** del título de proceso, alineado a la **izquierda**, **separado** de los botones.
+- Botón **Captura IA** (panel asistente / Smart Capture en la misma franja `headActions`) queda a la derecha, **no** en la misma columna visual que los botones Excel.
+- Hueco amplio entre el párrafo hint y la sección **Cabecera** (cliente, lista, etc.) — en parte por `gap` de `pedidosCargaPage` y por toolbar Grabar/Cancelar intermedio sin compactar la franja Excel.
+
+### Ítem registrado
+
+| ID | Síntoma observado | Expectativa de producto (PQ) |
+|----|-------------------|------------------------------|
+| **CC44-01** | Zona Excel + hint + Captura IA **desordenada**: controles de planilla a la **derecha**, hint a la **izquierda** en otra fila; mucho **espacio en blanco** entre hint y formulario de cabecera. | **(1)** Botones **Descargar planilla** e **Importar** (`ExcelImportToolbar` GEN-14) en el **margen izquierdo** del contenido, **inmediatamente encima** del texto *«Importe una planilla Excel…»*, formando un **bloque vertical** izquierdo coherente. **(2)** Esa franja (bloque Excel + hint) debe compartir **la misma altura de banda** que el botón **Captura IA** (misma fila lógica del encabezado de proceso o grid de dos columnas: izquierda Excel+hint, derecha Captura IA + acciones existentes). **(3)** Reducir el **espaciado vertical** entre el hint y el inicio de los datos de ingreso (cabecera) hasta un margen **proporcional** al resto de procesos (`--ps-pad` / densidad activa), sin truncar toolbar Grabar/Cancelar/Pedido. |
+
+### Análisis técnico preliminar (orientación para TR — no cerrado)
+
+| Artefacto | Observación |
+|-----------|-------------|
+| `PedidosCargaPage.tsx` | `ExcelImportToolbar` dentro de `cargaHeadActions` → `PedidosWebProcessPageShell` `headActions`; hint como `<p>` **hermano** posterior en el body. |
+| `PedidosCargaPage.css` | Estilos `pedidosCargaExcelToolbar*` previstos para fila hint+botones, pero el markup actual **no** agrupa toolbar + hint; `pedidosCargaPage__headerEnd` empuja acciones a la **derecha**. |
+| `PedidosWebProcessPageHead` / `HostProcessPageHead` | Slot `actions` del SDK — la TR debe definir si el host **reestructura** acciones (columna izq./der.) sin fork de `ExcelImportToolbar`. |
+
+**Fuera de alcance CC44-01:** cambiar reglas de importación Excel, plantilla, API o parámetro `excelImportEnabled`; mobile native (Excel excluido por política **80**).
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-44-01** Con importación habilitada: **Descargar** e **Importar** visibles a la **izquierda**, **encima** del hint (orden visual: botones → texto guía).
+- [ ] **CA-44-02** **Captura IA** en la **misma banda horizontal** que el bloque Excel (alineación vertical perceptible al usuario; no quedar Excel arriba-derecha e IA abajo-derecha desfasados).
+- [ ] **CA-44-03** Distancia hint → inicio **Cabecera** reducida frente al estado 23/12/2026; sin solapar toolbar Grabar/Cancelar/Presupuesto/Pedido.
+- [ ] **CA-44-04** Conservar `data-testid` públicos (`pedidos-carga-excel-toolbar`, toolbar GEN-14, asistente IA); i18n `pedidos.carga.excelImport.*`; sin HTML nativo sustituto de controles DX.
+- [ ] **CA-44-05** Viewport ≥1280px y ancho medio: bloque izquierdo legible; Captura IA sigue accesible sin scroll adicional solo por esta franja.
+- [ ] **CA-44-06** Regresión: flujo importar planilla y Captura IA sin cambio funcional (solo layout).
+
+### Derivación SDD
+
+| Ítem | Próximo paso | Artefacto |
+|------|----------------|-----------|
+| **CC44-01** | **F/I** ✓ 23/12/2026 | [SPEC](../05-open-spec/101-PedidosWeb/SPEC-101-10-update-cc-pq-44-2026-12-23-carga-layout-excel-toolbar.md) · [HU](../03-historias-usuario/101-PedidosWeb/HU-101-077-carga-layout-excel-toolbar-cc44.md) · [TR](../04-tareas/101-PedidosWeb/TR-SPEC-101-10-cc44-carga-layout-excel-toolbar.md) · [F1](../04-tareas/101-PedidosWeb/F1-VERIFICACION-CC-PQ-44-carga-layout-excel-toolbar.md) · [F](../04-tareas/101-PedidosWeb/F-CC-PQ-44-cierre-formal.md) · [106](https://paqsystems.atlassian.net/browse/PIAPEDWEB-106)/[107](https://paqsystems.atlassian.net/browse/PIAPEDWEB-107)/[108](https://paqsystems.atlassian.net/browse/PIAPEDWEB-108) |
+
+### Notas
+
+- Relacionado con CC **#38** (motor importación) y documento producto § toolbar carga: la corrección es **layout host**, no GEN Framework salvo que A1 detecte límite del slot `actions` del SDK.
+- Actualizar [pantalla-carga-comprobante-ui.md](../02-producto/PedidosWeb/pantalla-carga-comprobante-ui.md) § zona Excel si la TR fija diagrama definitivo.
 
 ---
 
