@@ -18,6 +18,57 @@
   color: var(--dx-color-text-secondary, #5f6368);
 }
 
+.pedidosCargaImportBand {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: flex-start;
+  gap: var(--ps-pad, 0.75rem);
+  margin-bottom: calc(var(--ps-pad, 0.75rem) - 1.25rem);
+  font-family: var(--ps-font-body);
+  font-size: var(--ps-font, 0.8125rem);
+  line-height: 1.45;
+  color: var(--ps-text, inherit);
+}
+
+.pedidosCargaImportBand__left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--ps-pad, 0.75rem) * 0.5);
+  min-width: 0;
+}
+
+.pedidosCargaImportBand__left .excelImportHostToolbar,
+.pedidosCargaImportBand__left .excel-import-toolbar {
+  width: auto !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+}
+
+.pedidosCargaImportBand__left .pedidosCargaExcelToolbar__hint {
+  flex: none;
+  max-width: 42rem;
+}
+
+.pedidosCargaImportBand__right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1024px) {
+  .pedidosCargaImportBand {
+    grid-template-columns: 1fr;
+  }
+
+  .pedidosCargaImportBand__right {
+    align-items: flex-start;
+    width: 100%;
+  }
+}
+
 .pedidosCargaExcelToolbar .excelImportHostToolbar {
   flex: 0 0 auto;
   margin-left: auto;
