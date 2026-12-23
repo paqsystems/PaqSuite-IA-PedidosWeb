@@ -37,11 +37,10 @@ IFS=',' read -ra TENANT_LIST <<< "${TENANTS_RAW}"
 for TENANT in "${TENANT_LIST[@]}"; do
   TENANT_TRIM="$(echo "$TENANT" | xargs)"
   [ -z "$TENANT_TRIM" ] && continue
-  echo "==> installation:update ${TENANT_TRIM}|pedidosweb"
-  php artisan paqsuite:installation:update \
+  echo "==> tenant maintenance + GEN-34 ${TENANT_TRIM}|pedidosweb"
+  php artisan paqsuite:pedidosweb:tenant-maintenance \
     --cliente="${TENANT_TRIM}" \
-    --proyecto=pedidosweb \
-    --non-interactive
+    --proyecto=pedidosweb
 done
 
 if php artisan list 2>/dev/null | grep -q 'paqsuite:seed-deploy'; then
