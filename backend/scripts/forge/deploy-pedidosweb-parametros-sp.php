@@ -11,6 +11,9 @@ require dirname(__DIR__, 2) . '/vendor/autoload.php';
 $app = require dirname(__DIR__, 2) . '/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
+$bootstrapTenant = require __DIR__.'/bootstrap-maintenance-tenant-connection.php';
+$bootstrapTenant($app);
+
 use App\Support\Installation\PedidosWebSdkSqlDeployer;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
