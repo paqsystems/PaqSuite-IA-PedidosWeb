@@ -95,16 +95,31 @@ final class PedidosWebTenantMaintenanceCommand extends Command
             }
         }
 
+        putenv('PAQSUITE_MAINTENANCE_CLIENTE='.$cliente);
+        putenv('PAQSUITE_MAINTENANCE_PROYECTO='.$proyecto);
+
         $backfillScript = base_path('scripts/forge/backfill-pq-menus-label-keys.php');
         if (is_file($backfillScript)) {
             $this->line('→ backfill pq_menus');
-            passthru(PHP_BINARY.' '.escapeshellarg($backfillScript));
+            $backfillCode = 0;
+            passthru(PHP_BINARY.' '.escapeshellarg($backfillScript), $backfillCode);
+            if ($backfillCode !== 0) {
+                $this->error('backfill pq_menus falló');
+
+                return self::FAILURE;
+            }
         }
 
         $parametrosScript = base_path('scripts/forge/deploy-pedidosweb-parametros-sp.php');
         if (is_file($parametrosScript)) {
             $this->line('→ deploy SP parametros');
-            passthru(PHP_BINARY.' '.escapeshellarg($parametrosScript));
+            $parametrosCode = 0;
+            passthru(PHP_BINARY.' '.escapeshellarg($parametrosScript), $parametrosCode);
+            if ($parametrosCode !== 0) {
+                $this->error('deploy SP parametros falló');
+
+                return self::FAILURE;
+            }
         }
 
         if ($this->option('skip-installation-update')) {
