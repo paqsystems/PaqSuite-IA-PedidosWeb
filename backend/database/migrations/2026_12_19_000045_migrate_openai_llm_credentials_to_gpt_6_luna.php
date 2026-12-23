@@ -1,13 +1,17 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use PaqSuite\LaravelCore\Llm\MigrateOpenAiLlmCredentialModels;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        MigrateOpenAiLlmCredentialModels::run();
+        $runner = \PaqSuite\LaravelCore\Llm\MigrateOpenAiLlmCredentialModels::class;
+        if (!class_exists($runner)) {
+            return;
+        }
+
+        $runner::run();
     }
 
     public function down(): void
