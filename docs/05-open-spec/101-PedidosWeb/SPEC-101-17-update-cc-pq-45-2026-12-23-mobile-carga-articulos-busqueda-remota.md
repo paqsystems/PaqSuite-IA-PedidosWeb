@@ -157,7 +157,9 @@ Paso Artículos
 | C | [TR-SPEC-101-17-cc45](../../04-tareas/101-PedidosWeb/TR-SPEC-101-17-cc45-mobile-carga-articulos-busqueda-remota.md) | **Cerrado** 23/12/2026 · [PIAPEDWEB-112](https://paqsystems.atlassian.net/browse/PIAPEDWEB-112) |
 | C1 | Revisión TR | **Cerrado** 23/12/2026 — apto para D |
 | D1 | [D1-PLAN-CC-PQ-45](../../04-tareas/updates/101-PedidosWeb/D1-PLAN-CC-PQ-45.md) | **Cerrado** 23/12/2026 |
-| D…I | Implementación / cierre | Pendiente |
+| D | TR §12 implementación FE | **Cerrado** 23/12/2026 |
+| E | Vitest §13 | **Cerrado** 23/12/2026 |
+| F1…I | Verificación / cierre | Pendiente |
 
 ## Historial
 

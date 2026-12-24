@@ -13,7 +13,7 @@ Jira: [PIAPEDWEB-112](https://paqsystems.atlassian.net/browse/PIAPEDWEB-112)
 | **GEN** | GEN-22, GEN-10, GEN-11 |
 | **Superficie** | **mobile** (`isNativeApp()` — `usePedidosCargaMobile`, `PedidosCargaMobilePage`); web sin cambio |
 | **Prioridad** | Must |
-| **Estado** | **Especificado** (Parte C 23/12/2026) — pendiente C1 / D |
+| **Estado** | **Pendiente de revisión** (23/12/2026) — D/E cerrados en rama |
 | **CC** | [CC #45](../../00-ControlCalidad/00-ControlCalidad-PQ.md#control-de-calidad-45--capacitor-carga-parámetro-búsqueda-remota-artículos) |
 | **Plan D1** | [D1-PLAN-CC-PQ-45.md](../updates/101-PedidosWeb/D1-PLAN-CC-PQ-45.md) |
 
@@ -256,3 +256,23 @@ i18n: reutilizar `pedidos.carga.articulosBusquedaRemotaHint` (CC43, 5 locales).
 |-------|-------|------|
 | 23/12/2026 | **C** | TR CC45 mobile |
 | 23/12/2026 | **C1** | Apto con observaciones |
+| 23/12/2026 | **D** | Hook mobile + página + Remoto testids |
+| 23/12/2026 | **E** | Vitest catalogoMount + policy |
+
+---
+
+## 12) Cierre D (23/12/2026)
+
+| Ítem | Entregable |
+|------|------------|
+| T1–T3 | `usePedidosCargaMobile.ts`: `parametrosCargaReady`, policies, `busquedaRemota`, data remoto |
+| T4 | `PedidosCargaMobilePage.tsx`: rama `PedidosCargaArticuloSelectRemoto` |
+| T5 | `PedidosCargaArticuloSelectRemoto.tsx`: props testid opcionales |
+| T6 | `usePedidosCargaMobile.catalogoMount.test.ts` |
+
+## 13) Cierre E (23/12/2026)
+
+| Prueba | Comando | Resultado |
+|--------|---------|-----------|
+| Vitest CC45 | `npm test -- usePedidosCargaMobile.catalogoMount pedidosCargaCatalogoMountPolicy` | **6/6 OK** |
+| build:mobile | Pendiente F1 / CI local | — |
