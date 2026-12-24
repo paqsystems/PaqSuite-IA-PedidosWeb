@@ -208,7 +208,7 @@ La app **Capacitor** en **Carga de pedidos** debe **honrar el mismo parámetro g
 
 | Ítem | Próximo paso | Artefacto |
 |------|----------------|-----------|
-| **CC45-01** | Parte **G** → SPEC-update **101-17** (y/o extensión SPEC-101-10 §3 mobile) + HU + TR | Pendiente volcado |
+| **CC45-01** | **A** ✓ → B (HU) / C (TR) | [SPEC-101-17-update CC45](../05-open-spec/101-PedidosWeb/SPEC-101-17-update-cc-pq-45-2026-12-23-mobile-carga-articulos-busqueda-remota.md) · [PIAPEDWEB-110](https://paqsystems.atlassian.net/browse/PIAPEDWEB-110) |
 
 ### Notas
 
