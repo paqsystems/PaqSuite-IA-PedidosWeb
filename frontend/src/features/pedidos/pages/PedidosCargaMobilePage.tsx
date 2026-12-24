@@ -12,6 +12,7 @@ import {
 import type { CargaAsistenteAddRenglonPayload } from '../cargaAsistenteIa/utils/applyCargaAsistenteActions';
 import { resolveAsistenteCantidadPair } from '../cargaAsistenteIa/utils/resolveAsistenteCantidadPair';
 import { patchAsistenteCabecera } from '../cargaAsistenteIa/utils/patchAsistenteCabecera';
+import { PedidosCargaArticuloSelectRemoto } from '../components/PedidosCargaArticuloSelectRemoto';
 import { PedidosCargaArticulosStockLoadPanel } from '../components/PedidosCargaArticulosStockLoadPanel';
 import { PedidosCargaMobileCabeceraStep } from '../components/mobile/PedidosCargaMobileCabeceraStep';
 import { PedidosCargaConfirmacionDialog } from '../components/PedidosCargaConfirmacionDialog';
@@ -292,7 +293,7 @@ export function PedidosCargaMobilePage() {
         })}
       </div>
 
-      {carga.articulosStockPrecargaPendiente ? <PedidosCargaArticulosStockLoadPanel visible /> : null}
+      {carga.panelPrecargaStockVisible ? <PedidosCargaArticulosStockLoadPanel visible /> : null}
 
       {carga.step === 'cliente' ? (
         <div className="pedidosCargaMobilePage__panel" data-testid="carga-mobile-step-cliente">
@@ -312,7 +313,9 @@ export function PedidosCargaMobilePage() {
               valueExpr="codCliente"
               displayExpr={(item) => (item ? `${item.codCliente} — ${item.razonSocial ?? item.nombre}` : '')}
               searchEnabled
-              disabled={carga.readOnly || carga.clientesLoading || carga.articulosStockPrecargaPendiente}
+              disabled={
+                carga.readOnly || carga.clientesLoading || carga.bloqueoClientePorPrecargaStock
+              }
               inputAttr={{ 'data-testid': 'carga-mobile-cliente' }}
               onValueChanged={(event) => {
                 if (!isDevExtremeUserChange(event)) {
@@ -335,30 +338,56 @@ export function PedidosCargaMobilePage() {
 
           {!carga.readOnly ? (
             <div className="pedidosCargaMobilePage__articuloRow">
-              <SelectBox
-                label={t('pedidos.carga.articuloPlaceholder')}
-                dataSource={carga.articulosOrdenados}
-                value={carga.articuloSeleccionado}
-                valueExpr="codArticulo"
-                displayExpr={carga.articuloDisplayExpr}
-                searchEnabled
-                disabled={carga.articulosPreciosLoading || !carga.cabecera}
-                inputAttr={{ 'data-testid': 'carga-mobile-articulo' }}
-                onValueChanged={(event) => {
-                  if (!isDevExtremeUserChange(event)) {
-                    return;
-                  }
+              {carga.busquedaRemota ? (
+                <PedidosCargaArticuloSelectRemoto
+                  listaPrecios={carga.cabecera?.listaPrecios ?? null}
+                  listaPreciosValida={carga.listaPreciosArticulosValida}
+                  articuloSeleccionado={carga.articuloSeleccionado}
+                  onArticuloSeleccionadoChange={carga.setArticuloSeleccionado}
+                  onArticuloDataChange={carga.setArticuloSeleccionadoDataRemoto}
+                  onAgregar={carga.handleAgregarArticulo}
+                  agregarDisabled={!carga.articuloSeleccionado || !carga.articuloSeleccionadoData}
+                  articuloSelectTestId="carga-mobile-articulo"
+                  agregarTestId="carga-mobile-agregar-articulo"
+                  refreshTestId="carga-mobile-articulos-refresh"
+                  t={t}
+                />
+              ) : (
+                <>
+                  <SelectBox
+                    label={t('pedidos.carga.articuloPlaceholder')}
+                    dataSource={carga.articulosOrdenados}
+                    value={carga.articuloSeleccionado}
+                    valueExpr="codArticulo"
+                    displayExpr={carga.articuloDisplayExpr}
+                    searchEnabled
+                    disabled={
+                      carga.articulosPreciosLoading ||
+                      !carga.cabecera ||
+                      !carga.listaPreciosArticulosValida
+                    }
+                    inputAttr={{ 'data-testid': 'carga-mobile-articulo' }}
+                    onValueChanged={(event) => {
+                      if (!isDevExtremeUserChange(event)) {
+                        return;
+                      }
 
-                  carga.setArticuloSeleccionado(event.value ? String(event.value) : null);
-                }}
-              />
-              <Button
-                text={t('pedidos.carga.agregarArticulo')}
-                type="default"
-                disabled={!carga.articuloSeleccionado || carga.isLoading}
-                elementAttr={{ 'data-testid': 'carga-mobile-agregar-articulo' }}
-                onClick={carga.handleAgregarArticulo}
-              />
+                      carga.setArticuloSeleccionado(event.value ? String(event.value) : null);
+                    }}
+                  />
+                  <Button
+                    text={t('pedidos.carga.agregarArticulo')}
+                    type="default"
+                    disabled={
+                      !carga.articuloSeleccionado ||
+                      !carga.articuloSeleccionadoData ||
+                      carga.isLoading
+                    }
+                    elementAttr={{ 'data-testid': 'carga-mobile-agregar-articulo' }}
+                    onClick={carga.handleAgregarArticulo}
+                  />
+                </>
+              )}
             </div>
           ) : null}
 

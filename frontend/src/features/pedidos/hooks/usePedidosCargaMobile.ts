@@ -53,6 +53,12 @@ import {
   resolvePedidosCargaErroresDialogCopy,
   type PedidosCargaErroresDialogContext,
 } from '../utils/resolvePedidosCargaErroresDialogCopy';
+import {
+  shouldBloquearClientePorPrecargaStock,
+  shouldMostrarPanelPrecargaStock,
+  shouldPrecargarArticulosPreciosPorLista,
+  shouldPrecargarArticulosStockEnMount,
+} from '../utils/pedidosCargaCatalogoMountPolicy';
 
 const emptyCatalogos: CabeceraCatalogos = {
   condicionesVenta: [],
@@ -91,7 +97,10 @@ export function usePedidosCargaMobile() {
   const leyendasSnapshotRef = useRef<LeyendasSnapshot | null>(null);
   const [catalogos, setCatalogos] = useState<CabeceraCatalogos>(emptyCatalogos);
   const [parametrosCarga, setParametrosCarga] = useState<ParametrosCarga | null>(null);
+  const [parametrosCargaReady, setParametrosCargaReady] = useState(false);
   const [articuloSeleccionado, setArticuloSeleccionado] = useState<string | null>(null);
+  const [articuloSeleccionadoDataRemoto, setArticuloSeleccionadoDataRemoto] =
+    useState<ArticuloOption | null>(null);
   const [articulosStock, setArticulosStock] = useState<ArticuloOption[]>([]);
   const [articulosPrecios, setArticulosPrecios] = useState<ArticuloOption[]>([]);
   const [articulosStockLoading, setArticulosStockLoading] = useState(false);
@@ -139,7 +148,9 @@ export function usePedidosCargaMobile() {
     setRenglones((current) => enrichRenglonesEquivalenciaVentas(current, articulosOrdenados));
   }, [articulosOrdenados]);
 
-  const articuloSeleccionadoData = useMemo(() => {
+  const busquedaRemota = parametrosCarga?.articulosCargaBusquedaRemota === true;
+
+  const articuloSeleccionadoDataPrecarga = useMemo(() => {
     if (!articuloSeleccionado) {
       return null;
     }
@@ -147,7 +158,31 @@ export function usePedidosCargaMobile() {
     return articulosOrdenados.find((item) => item.codArticulo === articuloSeleccionado) ?? null;
   }, [articuloSeleccionado, articulosOrdenados]);
 
+  const articuloSeleccionadoData = busquedaRemota
+    ? articuloSeleccionadoDataRemoto
+    : articuloSeleccionadoDataPrecarga;
+
   const articulosStockPrecargaPendiente = articulosStockLoading && articulosStock.length === 0;
+
+  const bloqueoClientePorPrecargaStock = shouldBloquearClientePorPrecargaStock(
+    parametrosCarga?.articulosCargaBusquedaRemota,
+    articulosStockPrecargaPendiente,
+  );
+
+  const panelPrecargaStockVisible = shouldMostrarPanelPrecargaStock(
+    parametrosCarga?.articulosCargaBusquedaRemota,
+    articulosStockPrecargaPendiente,
+  );
+
+  const listaPreciosArticulosValida = useMemo(() => {
+    const codLista = Number(cabecera?.listaPrecios);
+    return (
+      cabecera?.listaPrecios !== null &&
+      cabecera?.listaPrecios !== undefined &&
+      !Number.isNaN(codLista) &&
+      codLista > 0
+    );
+  }, [cabecera?.listaPrecios]);
 
   const bonificacionNetaCabecera = useMemo(() => {
     if (!cabecera) {
@@ -318,6 +353,11 @@ export function usePedidosCargaMobile() {
         if (mounted) {
           setParametrosCarga(null);
         }
+      })
+      .finally(() => {
+        if (mounted) {
+          setParametrosCargaReady(true);
+        }
       });
 
     return () => {
@@ -365,8 +405,21 @@ export function usePedidosCargaMobile() {
   }, [comprobanteId, isClienteProfile, loadCabeceraForCliente, modo, openErroresDialog, sessionContext.codCliente, sessionContext.user.id, t]);
 
   useEffect(() => {
+    if (
+      !resolveMobileLoadArticulosStockOnMount(
+        parametrosCargaReady,
+        parametrosCarga?.articulosCargaBusquedaRemota,
+      )
+    ) {
+      return;
+    }
+
     void loadArticulosStock();
-  }, [loadArticulosStock]);
+  }, [
+    loadArticulosStock,
+    parametrosCarga?.articulosCargaBusquedaRemota,
+    parametrosCargaReady,
+  ]);
 
   useEffect(() => {
     const codListaRaw = cabecera?.listaPrecios ?? null;
@@ -379,8 +432,24 @@ export function usePedidosCargaMobile() {
       return;
     }
 
+    if (
+      !resolveMobileLoadArticulosPreciosPorLista(
+        parametrosCargaReady,
+        parametrosCarga?.articulosCargaBusquedaRemota,
+        readOnly,
+      )
+    ) {
+      return;
+    }
+
     void loadArticulosPrecios(codLista);
-  }, [cabecera?.listaPrecios, loadArticulosPrecios, readOnly]);
+  }, [
+    cabecera?.listaPrecios,
+    loadArticulosPrecios,
+    parametrosCarga?.articulosCargaBusquedaRemota,
+    parametrosCargaReady,
+    readOnly,
+  ]);
 
   useEffect(() => {
     if (!comprobanteId) {
@@ -591,6 +660,7 @@ export function usePedidosCargaMobile() {
     setRenglones([...renglonesVisibles, nuevoRenglon]);
     setAutoOpenRenglonId(nuevoRenglon.renglon);
     setArticuloSeleccionado(null);
+    setArticuloSeleccionadoDataRemoto(null);
   }, [
     articuloSeleccionado,
     articuloSeleccionadoData,
@@ -833,7 +903,9 @@ export function usePedidosCargaMobile() {
   const canAdvanceFromStep = useCallback(
     (currentStep: PedidosCargaMobileStep): boolean => {
       if (currentStep === 'cliente') {
-        return selectedCliente !== null && !articulosStockPrecargaPendiente;
+        return (
+          parametrosCargaReady && selectedCliente !== null && !bloqueoClientePorPrecargaStock
+        );
       }
 
       if (currentStep === 'cabecera') {
@@ -847,9 +919,10 @@ export function usePedidosCargaMobile() {
       return true;
     },
     [
-      articulosStockPrecargaPendiente,
+      bloqueoClientePorPrecargaStock,
       cabecera,
       cabeceraLoading,
+      parametrosCargaReady,
       renglonesVisibles.length,
       selectedCliente,
     ],
@@ -934,12 +1007,18 @@ export function usePedidosCargaMobile() {
     setRenglones,
     renglonesVisibles,
     articulosOrdenados,
+    busquedaRemota,
     articuloSeleccionado,
     setArticuloSeleccionado,
+    setArticuloSeleccionadoDataRemoto,
     articuloSeleccionadoData,
     articuloDisplayExpr,
+    listaPreciosArticulosValida,
+    panelPrecargaStockVisible,
+    bloqueoClientePorPrecargaStock,
     articulosStockPrecargaPendiente,
     articulosPreciosLoading,
+    parametrosCargaReady,
     handleAgregarArticulo,
     handleEliminarRenglon,
     handleGuardarRenglon,
@@ -951,4 +1030,28 @@ export function usePedidosCargaMobile() {
     handlePostGrabacion,
     saveComprobante,
   };
+}
+
+/** CC45 — gating testeable sin montar el hook completo. */
+export function resolveMobileLoadArticulosStockOnMount(
+  parametrosCargaReady: boolean,
+  articulosCargaBusquedaRemota: boolean | undefined,
+): boolean {
+  if (!parametrosCargaReady) {
+    return false;
+  }
+
+  return shouldPrecargarArticulosStockEnMount(articulosCargaBusquedaRemota);
+}
+
+export function resolveMobileLoadArticulosPreciosPorLista(
+  parametrosCargaReady: boolean,
+  articulosCargaBusquedaRemota: boolean | undefined,
+  readOnly: boolean,
+): boolean {
+  if (!parametrosCargaReady || readOnly) {
+    return false;
+  }
+
+  return shouldPrecargarArticulosPreciosPorLista(articulosCargaBusquedaRemota, readOnly);
 }

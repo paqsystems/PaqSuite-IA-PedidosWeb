@@ -16,6 +16,9 @@ export type PedidosCargaArticuloSelectRemotoProps = {
   onAgregar: () => void;
   agregarDisabled: boolean;
   t: TFunction;
+  articuloSelectTestId?: string;
+  refreshTestId?: string;
+  agregarTestId?: string;
 };
 
 export function PedidosCargaArticuloSelectRemoto({
@@ -27,6 +30,9 @@ export function PedidosCargaArticuloSelectRemoto({
   onAgregar,
   agregarDisabled,
   t,
+  articuloSelectTestId = 'articulo-select',
+  refreshTestId = 'articulosRefresh',
+  agregarTestId = 'btn-agregar-articulo',
 }: PedidosCargaArticuloSelectRemotoProps) {
   const { dataSource, isLoading, refreshLastSearch, lazySelectBoxOptions } =
     useArticulosCargaDataSource(listaPrecios);
@@ -63,9 +69,9 @@ export function PedidosCargaArticuloSelectRemoto({
         searchExpr={[...lazySelectBoxOptions.searchExpr]}
         onValueChanged={handleValueChanged}
         placeholder={t('pedidos.carga.articulosBusquedaRemotaHint')}
-        inputAttr={{ 'data-testid': 'articulo-select' }}
+        inputAttr={{ 'data-testid': articuloSelectTestId }}
       />
-      <div data-testid="articulosRefresh">
+      <div data-testid={refreshTestId}>
         <Button
           icon="refresh"
           stylingMode="outlined"
@@ -76,7 +82,7 @@ export function PedidosCargaArticuloSelectRemoto({
           }}
         />
       </div>
-      <div data-testid="btn-agregar-articulo">
+      <div data-testid={agregarTestId}>
         <Button
           text={t('pedidos.carga.agregarArticulo')}
           stylingMode="outlined"
