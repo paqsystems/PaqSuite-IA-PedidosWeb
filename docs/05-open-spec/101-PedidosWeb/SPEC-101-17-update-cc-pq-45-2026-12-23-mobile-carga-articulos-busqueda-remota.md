@@ -11,6 +11,7 @@
 | **Revisión A1** | **Apto con observaciones** (23/12/2026) |
 | **Jira** | [PIAPEDWEB-110](https://paqsystems.atlassian.net/browse/PIAPEDWEB-110) |
 | **HU** | [HU-101-078](../../03-historias-usuario/101-PedidosWeb/HU-101-078-mobile-carga-articulos-busqueda-remota-cc45.md) · [PIAPEDWEB-111](https://paqsystems.atlassian.net/browse/PIAPEDWEB-111) |
+| **TR** | [TR-SPEC-101-17-cc45](../../04-tareas/101-PedidosWeb/TR-SPEC-101-17-cc45-mobile-carga-articulos-busqueda-remota.md) · [PIAPEDWEB-112](https://paqsystems.atlassian.net/browse/PIAPEDWEB-112) |
 
 ## Enunciado canónico (host)
 
@@ -153,7 +154,9 @@ Paso Artículos
 | A1 | Revisión ambigüedad | **Cerrado** 23/12/2026 — apto con observaciones |
 | B | [HU-101-078](../../03-historias-usuario/101-PedidosWeb/HU-101-078-mobile-carga-articulos-busqueda-remota-cc45.md) | **Cerrado** 23/12/2026 · [PIAPEDWEB-111](https://paqsystems.atlassian.net/browse/PIAPEDWEB-111) |
 | B1 | HU enriquecida | **Cerrado** 23/12/2026 — lista para TR |
-| C | TR | Pendiente |
+| C | [TR-SPEC-101-17-cc45](../../04-tareas/101-PedidosWeb/TR-SPEC-101-17-cc45-mobile-carga-articulos-busqueda-remota.md) | **Cerrado** 23/12/2026 · [PIAPEDWEB-112](https://paqsystems.atlassian.net/browse/PIAPEDWEB-112) |
+| C1 | Revisión TR | **Cerrado** 23/12/2026 — apto para D |
+| D1 | [D1-PLAN-CC-PQ-45](../../04-tareas/updates/101-PedidosWeb/D1-PLAN-CC-PQ-45.md) | **Cerrado** 23/12/2026 |
 | D…I | Implementación / cierre | Pendiente |
 
 ## Historial
@@ -165,6 +168,8 @@ Paso Artículos
 | 23/12/2026 | **A1** | Revisión ambigüedad — apto con observaciones |
 | 23/12/2026 | **B** | HU-101-078 · PIAPEDWEB-111 |
 | 23/12/2026 | **B1** | HU enriquecida — lista para C |
+| 23/12/2026 | **C** | TR-SPEC-101-17-cc45 + D1 · PIAPEDWEB-112 |
+| 23/12/2026 | **C1** | TR apta para D; Epic → Especificado |
 
 ---
 

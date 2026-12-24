@@ -12,6 +12,7 @@ Jira: [PIAPEDWEB-111](https://paqsystems.atlassian.net/browse/PIAPEDWEB-111)
 | **Superficie** | **mobile** (`isNativeApp()` — wizard `PedidosCargaMobilePage` / `usePedidosCargaMobile`) |
 | **Prioridad** | Must (Lacapol / CC42-03 freeze) |
 | **Estado** | **Pendiente** |
+| **TR relacionada** | [TR-SPEC-101-17-cc45](../../04-tareas/101-PedidosWeb/TR-SPEC-101-17-cc45-mobile-carga-articulos-busqueda-remota.md) · [PIAPEDWEB-112](https://paqsystems.atlassian.net/browse/PIAPEDWEB-112) |
 | **CC** | [CC #45](../../00-ControlCalidad/00-ControlCalidad-PQ.md#control-de-calidad-45--capacitor-carga-parámetro-búsqueda-remota-artículos) — CC45-01 |
 
 ## Trazabilidad SPEC → HU
@@ -177,3 +178,4 @@ Feature: Catálogo artículos en carga mobile (CC 45)
 |-------|--------|
 | 23/12/2026 | **Parte B** — HU desde SPEC CC45 |
 | 23/12/2026 | **Parte B1** — enriquecida; lista para C |
+| 23/12/2026 | **Parte C** — TR-SPEC-101-17-cc45 · PIAPEDWEB-112 |
