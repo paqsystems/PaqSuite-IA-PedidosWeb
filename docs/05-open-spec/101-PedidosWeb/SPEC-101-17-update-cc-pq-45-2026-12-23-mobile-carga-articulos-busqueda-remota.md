@@ -10,6 +10,7 @@
 | **Estado** | **Especificado** (Parte A 23/12/2026) — pendiente B/HU |
 | **Revisión A1** | **Apto con observaciones** (23/12/2026) |
 | **Jira** | [PIAPEDWEB-110](https://paqsystems.atlassian.net/browse/PIAPEDWEB-110) |
+| **HU** | [HU-101-078](../../03-historias-usuario/101-PedidosWeb/HU-101-078-mobile-carga-articulos-busqueda-remota-cc45.md) · [PIAPEDWEB-111](https://paqsystems.atlassian.net/browse/PIAPEDWEB-111) |
 
 ## Enunciado canónico (host)
 
@@ -150,7 +151,8 @@ Paso Artículos
 | A0 | [PIAPEDWEB-110](https://paqsystems.atlassian.net/browse/PIAPEDWEB-110) | **Cerrado** 23/12/2026 |
 | **A** | Este SPEC-update | **Cerrado** 23/12/2026 |
 | A1 | Revisión ambigüedad | **Cerrado** 23/12/2026 — apto con observaciones |
-| B | HU | Pendiente |
+| B | [HU-101-078](../../03-historias-usuario/101-PedidosWeb/HU-101-078-mobile-carga-articulos-busqueda-remota-cc45.md) | **Cerrado** 23/12/2026 · [PIAPEDWEB-111](https://paqsystems.atlassian.net/browse/PIAPEDWEB-111) |
+| B1 | HU enriquecida | **Cerrado** 23/12/2026 — lista para TR |
 | C | TR | Pendiente |
 | D…I | Implementación / cierre | Pendiente |
 
@@ -161,6 +163,8 @@ Paso Artículos
 | 23/12/2026 | **A0** | Epic PIAPEDWEB-110 |
 | 23/12/2026 | **A** | SPEC-update CC45 mobile + parámetro CC43 |
 | 23/12/2026 | **A1** | Revisión ambigüedad — apto con observaciones |
+| 23/12/2026 | **B** | HU-101-078 · PIAPEDWEB-111 |
+| 23/12/2026 | **B1** | HU enriquecida — lista para C |
 
 ---
 
