@@ -8,7 +8,7 @@
 | **SoT UI** | [pantalla-carga-comprobante-ui.md](../../02-producto/PedidosWeb/pantalla-carga-comprobante-ui.md) §3 (política catálogo; mobile wizard) |
 | **GEN** | **GEN-22** (Capacitor / `isNativeApp()`), **GEN-10** (`articulosCargaBusquedaRemota` en `parametros-carga`), **GEN-11** (SelectBox / política búsqueda) |
 | **Estado** | **Especificado** (Parte A 23/12/2026) — pendiente B/HU |
-| **Revisión A1** | Pendiente |
+| **Revisión A1** | **Apto con observaciones** (23/12/2026) |
 | **Jira** | [PIAPEDWEB-110](https://paqsystems.atlassian.net/browse/PIAPEDWEB-110) |
 
 ## Enunciado canónico (host)
@@ -78,6 +78,11 @@ Instalaciones grandes (Lacapol) repiten el escenario de freeze web (CC **#43** /
 | **UI** | DevExtreme **SelectBox** (o variante TR) con CustomStore; i18n `pedidos.carga.*` existente; `data-testid` **`carga-mobile-step-articulos`** y familia mobile estable. |
 | **CC42-03** | Esta oleada **apunta** a cerrar freeze por catálogo masivo si F1 lo confirma; si queda otra causa, TR documenta residual sin bloquear CC45-01. |
 | **Backend / OpenAPI** | **Sin** cambios salvo gap documentado en A1. |
+| **Orden efectos** | **Cerrado A1:** resolver `fetchParametrosCarga` **antes** de decidir precarga stock; si falla API → `articulosCargaBusquedaRemota` efectivo **`false`** (mismo default CC43). |
+| **Gates wizard** | **Cerrado A1:** precarga bloqueante y panel solo vía `shouldBloquearClientePorPrecargaStock` / `shouldMostrarPanelPrecargaStock` con el flag; modo remoto **nunca** bloquea por `articulosStockPrecargaPendiente`. |
+| **Parámetro en caliente** | **Cerrado A1:** flag leído al **montar** el wizard (como web CC43); sin hot-reload al guardar parámetros — reentrar a carga. |
+| **Componente combo remoto** | **Cerrado A1:** TR **prefiere** montar `PedidosCargaArticuloSelectRemoto` (o extracción compartida mínima); **prohibido** segundo CustomStore / fork de `articulosCargaLoadPolicy`. |
+| **Hint remoto** | **Cerrado A1:** paso Artículos en remoto muestra hint i18n equivalente a web **CA-43-09** (`pedidos.carga.*` existentes). |
 
 ## Alcance
 
@@ -144,7 +149,7 @@ Paso Artículos
 | CC | CC #45 — CC45-01 | Registrado 23/12/2026 |
 | A0 | [PIAPEDWEB-110](https://paqsystems.atlassian.net/browse/PIAPEDWEB-110) | **Cerrado** 23/12/2026 |
 | **A** | Este SPEC-update | **Cerrado** 23/12/2026 |
-| A1 | Revisión ambigüedad | Pendiente |
+| A1 | Revisión ambigüedad | **Cerrado** 23/12/2026 — apto con observaciones |
 | B | HU | Pendiente |
 | C | TR | Pendiente |
 | D…I | Implementación / cierre | Pendiente |
@@ -155,3 +160,66 @@ Paso Artículos
 |-------|-------|------|
 | 23/12/2026 | **A0** | Epic PIAPEDWEB-110 |
 | 23/12/2026 | **A** | SPEC-update CC45 mobile + parámetro CC43 |
+| 23/12/2026 | **A1** | Revisión ambigüedad — apto con observaciones |
+
+---
+
+## Revisión A1 — cierre (23/12/2026)
+
+### Resultado general
+
+| Campo | Valor |
+|-------|--------|
+| **Veredicto** | **Apto con observaciones** |
+| **Puede pasar a Parte B (HU)** | **Sí** |
+| **Puede pasar a Parte D sin B/C** | **No** |
+| **Bloqueantes documentales** | Ninguno |
+| **Método** | Skill `spec-ambiguity-review` |
+
+### Checklist A1 (10 ejes)
+
+| # | Eje | Estado | Notas |
+|---|-----|--------|-------|
+| 1 | Alcance | OK | Solo native wizard carga; web CC43 cerrado; sin SP/API nuevos |
+| 2 | Actores | OK | Usuario carga mobile; flag vía GEN-10 instalación; sin permiso nuevo |
+| 3 | Flujo | OK | Rama por flag; remoto = tipeo → confirmar tecla → API → renglón; precarga = flujo actual |
+| 4 | Reglas | OK | Default `false`; umbral 4 y teclas acotados; policies compartidas |
+| 5 | Datos | OK | Booleano ya en API; sin entidad nueva |
+| 6 | UI | Obs. | CA-45-02 «usable / sin freeze prolongado» — smoke cualitativo F1 |
+| 7 | APIs | OK | Sin delta contrato; reutilizar `parametros-carga` y `GET /articulos` |
+| 8 | Especiales | OK | Fallo API→false; `readOnly`; edición/copia heredan ramas web en TR |
+| 9 | CA | OK | CA-45-01…06 testeables; CA-45-04 remite helper web en TR |
+| 10 | Trazabilidad | OK | CC45-01, PIAPEDWEB-110, SPEC-101-17 + CC43 |
+
+### Ambigüedades críticas
+
+| ID | Tema | Resolución A1 |
+|----|------|---------------|
+| — | Ninguna | — |
+
+### Ambigüedades menores (cerradas en SPEC / remiten a TR)
+
+| ID | Tema | Resolución A1 |
+|----|------|---------------|
+| **AMB-M-45-01** | ¿`PedidosCargaArticuloSelectRemoto` vs SelectBox custom en mobile? | **Cerrado:** preferir componente/hook web compartido; TR documenta markup wizard. |
+| **AMB-M-45-02** | Race `parametrosCarga` vs `loadArticulosStock` al montar | **Cerrado:** no precargar stock hasta conocer flag (§ Decisiones orden efectos). |
+| **AMB-M-45-03** | ¿Bloqueo pasos cliente/cabecera en remoto? | **Cerrado:** solo policies mount; remoto no usa `articulosStockPrecargaPendiente` para gates. |
+| **AMB-M-45-04** | Parámetro cambiado con wizard abierto | **Cerrado:** lectura al montar; reentrar proceso. |
+| **AMB-M-45-05** | `shouldEnableAgregarRenglonArticulos` en mobile | **Remite TR:** importar o portar helper web; CA-45-04. |
+| **AMB-M-45-06** | `articulosOrdenados` / merge precios en remoto | **Cerrado:** combo remoto no usa catálogo mergeado en memoria; renglones ya agregados siguen flujo actual. |
+| **AMB-M-45-07** | Relación CC42-03 | **Cerrado:** CC45 apunta a cerrar freeze por catálogo masivo; residual CC42-03 documentado en F1 si persiste. |
+| **AMB-M-45-08** | Hint y lista vacía antes de buscar | **Cerrado:** paridad CA-43-09; `showDataBeforeSearch` del hook. |
+
+### Supuestos detectados
+
+- `isNativeApp()` del host (SDK + override E2E) identifica correctamente Capacitor en smoke.
+- Tenants con `true` (ej. Lacapol) ya tienen fila ERP/SQL del parámetro CC43.
+- Rendimiento `q` en servidor aceptable en dispositivo; tuning SP fuera de oleada salvo F1.
+
+### Preguntas para decisión humana
+
+- Ninguna pendiente para **B**.
+
+### Veredicto
+
+- **Puede pasar a HU:** **Sí**
