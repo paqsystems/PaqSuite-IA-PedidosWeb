@@ -5,6 +5,7 @@ import {
 } from '@paqsuite/react-core';
 import { normalizeTenant } from '../mobile/normalizeTenant';
 import { setActiveTenant } from '../mobile/mobileRuntime';
+import { isNativeApp } from '../platform/isNativeApp';
 
 const pedidosWebTenantHostPatterns = [
   /^([a-z0-9][a-z0-9_-]*)\.pedidosweb2026\.paqsystems\.com$/i,
@@ -57,6 +58,11 @@ function clienteFromSubdomainPedidosWeb2026(hostname: string): string {
  * GEN-19 — tenant antes del Router. Subdominio pedidosweb2026 gana sobre query en ese host.
  */
 export function bootstrapPedidosWebCliente(): string {
+  // Mobile: tenant en login (`loginTenant`); no puente GEN-19 ni persistir DEMO en WebView.
+  if (isNativeApp()) {
+    return '';
+  }
+
   const hostname =
     typeof window !== 'undefined' ? window.location.hostname : 'localhost';
   const search = typeof window !== 'undefined' ? window.location.search : '';

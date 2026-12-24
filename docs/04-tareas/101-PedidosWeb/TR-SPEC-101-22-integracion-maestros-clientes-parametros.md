@@ -79,7 +79,7 @@ Clave `(codClient, codContacto)`. Delta: **no** DELETE contactos no enviados.
 ```json
 {
   "clave": "CodPerfilPedidos",
-  "valorInt": 0
+  "valorString": ""
 }
 ```
 

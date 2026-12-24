@@ -23,12 +23,13 @@ $booleanas = [
 ];
 
 $enteros = [
-    'CodClasifArticulos', 'CodMotivoCierreExitoso', 'CodPerfilPedidos',
+    'CodClasifArticulos', 'CodMotivoCierreExitoso',
     'CodTransporte', 'DiasResumenCuenta', 'DiasVentasDetalladas',
     'ListaPrecios', 'MinutosAviso', 'MinutosBloqueo', 'MinutosWeb',
 ];
 
 $strings = [
+    'CodPerfilPedidos',
     'Mail_DireccionRemitente', 'MailDestinatariosAdicionales', 'mailCCO',
     'MonedaCodigo', 'MonedaSimbolo', 'TalonarioFacturaA', 'TalonarioFacturaB',
     'TalonarioFacturaE',

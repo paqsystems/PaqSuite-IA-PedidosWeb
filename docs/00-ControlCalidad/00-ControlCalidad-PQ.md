@@ -172,7 +172,7 @@ Los scripts de mantenimiento por tenant que actualizan **`pq_menus`** (backfill 
 | **Origen** | Gap funcional tras CC **#43**: el parámetro ya existe en ERP/API/seed y la **web** lo respeta; la rama **Capacitor** sigue con **precarga masiva** siempre. |
 | **Antecedente** | [SPEC-101-10-update CC43](../05-open-spec/101-PedidosWeb/SPEC-101-10-update-cc-pq-43-2026-12-22-carga-articulos-catalogo-remota.md); [CC #43](#control-de-calidad-43--carga-pedidos-catálogo-artículos-congelamiento-web); [CC #42](#control-de-calidad-42) ítem **CC42-03** (freeze paso Artículos); `usePedidosCargaMobile.ts`; `useArticulosCargaDataSource.ts` / `pedidosCargaCatalogoMountPolicy.ts` (web) |
 | **Comando G (futuro)** | `Corrige los errores del 23/12/2026 de PQ` (o volcado dedicado CC45) |
-| **Jira** | *(pendiente Parte G — A0 embebido; no registrar al crear el hito)* |
+| **Jira** | [PIAPEDWEB-110](https://paqsystems.atlassian.net/browse/PIAPEDWEB-110) |
 
 ### Alcance solicitado (sin implementación en este registro)
 

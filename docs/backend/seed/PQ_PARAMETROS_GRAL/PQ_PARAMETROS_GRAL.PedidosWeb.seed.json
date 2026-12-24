@@ -199,10 +199,10 @@
     "clave": "CodPerfilPedidos",
     "caption": "Perfil de pedidos por defecto",
     "tooltip": "Código del perfil comercial que se asigna por defecto al inicializar la cabecera de un pedido o presupuesto cuando el cliente no aporta otro perfil.",
-    "tipoValor": "I",
-    "valorString": null,
+    "tipoValor": "S",
+    "valorString": "",
     "valorText": null,
-    "valorInt": 0,
+    "valorInt": null,
     "valorDateTime": null,
     "valorBool": null,
     "valorDecimal": null

@@ -171,7 +171,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
       badge="PaqSystems® · Primero el problema. Después la herramienta."
       cardTitle={t('login.welcome')}
       contextNote={
-        loginCliente ? (
+        loginCliente && !nativeApp ? (
           <span className="loginCompany" data-testid="loginCompany">
             <svg className="loginCompany__icon" viewBox="0 0 24 24" aria-hidden="true">
               <path

@@ -85,6 +85,25 @@ final class PqParametrosGralPedidosWebSeedTest extends TestCase
     }
 
     #[Test]
+    public function seedCodPerfilPedidosEsString(): void
+    {
+        $entries = json_decode((string) file_get_contents($this->seedPath()), true, 512, JSON_THROW_ON_ERROR);
+        $parametro = null;
+
+        foreach ($entries as $entry) {
+            if (($entry['clave'] ?? '') === 'CodPerfilPedidos') {
+                $parametro = $entry;
+                break;
+            }
+        }
+
+        $this->assertIsArray($parametro);
+        $this->assertSame('S', $parametro['tipoValor']);
+        $this->assertSame('', $parametro['valorString']);
+        $this->assertNull($parametro['valorInt']);
+    }
+
+    #[Test]
     public function seedIncluyeCargaUnidadesVentaBooleano(): void
     {
         $seedPath = $this->seedPath();
