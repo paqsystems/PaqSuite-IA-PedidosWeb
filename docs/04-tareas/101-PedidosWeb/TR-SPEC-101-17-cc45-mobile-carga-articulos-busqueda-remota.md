@@ -275,4 +275,5 @@ i18n: reutilizar `pedidos.carga.articulosBusquedaRemotaHint` (CC43, 5 locales).
 | Prueba | Comando | Resultado |
 |--------|---------|-----------|
 | Vitest CC45 | `npm test -- usePedidosCargaMobile.catalogoMount pedidosCargaCatalogoMountPolicy` | **6/6 OK** |
+| E2E profundo CC45 | `npm run test:e2e:cc45` (Vite en `3010` o `PLAYWRIGHT_SKIP_WEBSERVER=1`) | **2/2 OK** (precarga + remoto) |
 | build:mobile | Pendiente F1 / CI local | — |

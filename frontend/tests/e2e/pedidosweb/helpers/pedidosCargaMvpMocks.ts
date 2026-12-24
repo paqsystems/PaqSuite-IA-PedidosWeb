@@ -1,6 +1,67 @@
 import { expect, type Page } from '@playwright/test';
 import { menuEnvelope } from '../../helpers/menuMock';
 
+export type MockPedidosWebApiOptions = {
+  articulosCargaBusquedaRemota?: boolean;
+};
+
+export type ArticulosRequestKind = 'stock' | 'precios' | 'busqueda' | 'byCodigo' | 'otro';
+
+export type PedidosCargaApiJournal = {
+  articulosGetUrls: string[];
+  parametrosCargaCount: number;
+};
+
+const demoArticulo = {
+  codArticulo: 'ART-001',
+  descripcion: 'Artículo demo',
+  precio: 100,
+  porcIva: 21,
+  bonificacion: 0,
+  disponibleNeto: 150,
+  disponibleNetoBase: null,
+  especial: true,
+  equivalenciaVentas: 1,
+};
+
+let activeJournal: PedidosCargaApiJournal | null = null;
+
+export function getPedidosCargaApiJournal(): PedidosCargaApiJournal {
+  if (!activeJournal) {
+    throw new Error('mockPedidosWebApi no inicializado en esta página');
+  }
+
+  return activeJournal;
+}
+
+export function classifyArticulosRequest(url: string): ArticulosRequestKind {
+  const parsed = new URL(url);
+  if (parsed.searchParams.get('codigos')) {
+    return 'byCodigo';
+  }
+
+  if ((parsed.searchParams.get('q') ?? '').trim() !== '') {
+    return 'busqueda';
+  }
+
+  if (parsed.searchParams.get('solo_catalogo') === '1') {
+    return 'precios';
+  }
+
+  if (!parsed.searchParams.has('lista_precios')) {
+    return 'stock';
+  }
+
+  return 'otro';
+}
+
+export function articulosRequestsOfKind(
+  journal: PedidosCargaApiJournal,
+  kind: ArticulosRequestKind,
+): string[] {
+  return journal.articulosGetUrls.filter((url) => classifyArticulosRequest(url) === kind);
+}
+
 const menuFixture = [
   {
     id: 1,
@@ -76,7 +137,12 @@ const dashboardResumenMensual = {
   fechaCalculo: '2026-06-04T10:00:00Z',
 };
 
-export async function mockPedidosWebApi(page: Page) {
+export async function mockPedidosWebApi(page: Page, options?: MockPedidosWebApiOptions) {
+  const articulosCargaBusquedaRemota = options?.articulosCargaBusquedaRemota ?? false;
+  activeJournal = {
+    articulosGetUrls: [],
+    parametrosCargaCount: 0,
+  };
   // Fallback: evita que requests no mockeados pasen al backend real (401 → sesión expirada).
   await page.route('**/api/v1/**', async (route) => {
     await route.fulfill({
@@ -220,6 +286,10 @@ export async function mockPedidosWebApi(page: Page) {
   });
 
   await page.route('**/api/v1/config/parametros-carga', async (route) => {
+    if (activeJournal) {
+      activeJournal.parametrosCargaCount += 1;
+    }
+
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -244,32 +314,44 @@ export async function mockPedidosWebApi(page: Page) {
           noEliminaPedido: false,
           noModificaPedido: false,
           cargaRecurrente: true,
+          articulosCargaBusquedaRemota,
         },
       }),
     });
   });
 
   await page.route('**/api/v1/articulos**', async (route) => {
+    if (activeJournal) {
+      activeJournal.articulosGetUrls.push(route.request().url());
+    }
+
+    const parsed = new URL(route.request().url());
+    const q = (parsed.searchParams.get('q') ?? '').trim().toUpperCase();
+    const codigos = (parsed.searchParams.get('codigos') ?? '')
+      .split(',')
+      .map((codigo) => codigo.trim().toUpperCase())
+      .filter(Boolean);
+
+    let items = [demoArticulo];
+    if (q !== '') {
+      items = items.filter(
+        (item) =>
+          item.codArticulo.toUpperCase().includes(q) ||
+          item.descripcion.toUpperCase().includes(q),
+      );
+    }
+
+    if (codigos.length > 0) {
+      items = items.filter((item) => codigos.includes(item.codArticulo.toUpperCase()));
+    }
+
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
         error: 0,
         respuesta: 'ok',
-        resultado: {
-          items: [
-            {
-              codArticulo: 'ART-001',
-              descripcion: 'Artículo demo',
-              precio: 100,
-              porcIva: 21,
-              bonificacion: 0,
-              disponibleNeto: 150,
-              disponibleNetoBase: null,
-              especial: true,
-            },
-          ],
-        },
+        resultado: { items },
       }),
     });
   });
@@ -352,13 +434,20 @@ export async function login(page: Page) {
   await expect(page).toHaveURL(/\/dashboard/);
 }
 
-export async function seleccionarClienteDemo(page: Page) {
+export async function seleccionarClienteDemo(
+  page: Page,
+  options?: { waitArticulosCatalogAfterCliente?: boolean },
+) {
+  const waitArticulos = options?.waitArticulosCatalogAfterCliente ?? true;
+
   const cabeceraInicialResponse = page.waitForResponse(
     (response) => response.url().includes('/cabecera-inicial') && response.status() === 200,
   );
-  const articulosResponse = page.waitForResponse(
-    (response) => response.url().includes('/api/v1/articulos') && response.status() === 200,
-  );
+  const articulosResponse = waitArticulos
+    ? page.waitForResponse(
+        (response) => response.url().includes('/api/v1/articulos') && response.status() === 200,
+      )
+    : null;
 
   const clienteInput = page.getByTestId('cliente-select');
   await expect(clienteInput).toBeVisible({ timeout: 15_000 });
@@ -370,10 +459,87 @@ export async function seleccionarClienteDemo(page: Page) {
   });
   await clienteOverlay.locator('.dx-list-item').filter({ hasText: 'Cliente Demo SA' }).click();
   await cabeceraInicialResponse;
-  await articulosResponse;
+  if (articulosResponse) {
+    await articulosResponse;
+  }
 
   await expect(page.getByTestId('cliente-cargado')).toBeAttached({ timeout: 15_000 });
   await expect(page.getByTestId('cabecera-perfil')).toBeVisible({ timeout: 15_000 });
+}
+
+export async function abrirCargaPedidosDesdeMenu(page: Page) {
+  const parametrosCargaResponse = page.waitForResponse(
+    (response) =>
+      response.url().includes('/config/parametros-carga') && response.status() === 200,
+  );
+
+  const { clickMenuProcess } = await import('../../helpers/menuSidebar');
+  await clickMenuProcess(page, 'cargaPedidosPresupuestos');
+
+  await expect(page).toHaveURL(/\/pedidos\/carga/, { timeout: 20_000 });
+  await expect(page.getByTestId('page-pedidos-carga')).toBeVisible({ timeout: 30_000 });
+
+  const parametrosResponse = await parametrosCargaResponse;
+  const parametrosBody = (await parametrosResponse.json()) as {
+    resultado: { articulosCargaBusquedaRemota?: boolean };
+  };
+
+  return parametrosBody.resultado;
+}
+
+export async function navegarCargaPedidosDesdeLogin(page: Page) {
+  await login(page);
+  await expect(page.getByTestId('page-dashboard')).toBeVisible({ timeout: 15_000 });
+  return abrirCargaPedidosDesdeMenu(page);
+}
+
+export async function agregarArticuloRemotoDemo(page: Page) {
+  await expect(page.getByTestId('form-articulo-carga')).toBeVisible();
+  await expect(page.getByTestId('articulosRefresh')).toBeVisible();
+
+  const articuloInput = page.getByTestId('articulo-select');
+  await expect(articuloInput).toBeEnabled({ timeout: 15_000 });
+
+  await articuloInput.click();
+  await articuloInput.pressSequentially('ART-001', { delay: 40 });
+
+  const busquedaResponse = page.waitForResponse((response) => {
+    const url = response.url();
+    return url.includes('/api/v1/articulos') && url.includes('q=') && response.status() === 200;
+  });
+  await articuloInput.press('Tab');
+  await busquedaResponse;
+
+  const agregarArticuloBtn = page.getByTestId('btn-agregar-articulo').getByRole('button');
+  const articuloOverlay = page.locator('.dx-dropdowneditor-overlay').last();
+
+  if (!(await agregarArticuloBtn.isEnabled().catch(() => false))) {
+    const listItem = articuloOverlay.locator('.dx-list-item').filter({ hasText: 'ART-001' });
+    if (await listItem.isVisible().catch(() => false)) {
+      await listItem.click();
+    } else {
+      await page.getByTestId('articulosRefresh').getByRole('button').click();
+      await expect(articuloOverlay.locator('.dx-list-item').filter({ hasText: 'ART-001' })).toBeVisible({
+        timeout: 15_000,
+      });
+      await articuloOverlay.locator('.dx-list-item').filter({ hasText: 'ART-001' }).click();
+    }
+  }
+
+  await expect(agregarArticuloBtn).toBeEnabled({ timeout: 25_000 });
+  await agregarArticuloBtn.click();
+
+  await expect(page.getByRole('gridcell', { name: 'ART-001' })).toBeVisible({ timeout: 15_000 });
+
+  await cerrarDialogoRenglonSiAbierto(page);
+}
+
+async function cerrarDialogoRenglonSiAbierto(page: Page) {
+  const editOverlay = page.locator('.dx-overlay-shader');
+  if (await editOverlay.isVisible().catch(() => false)) {
+    await page.getByRole('button', { name: 'Aplicar cambios' }).click();
+    await expect(editOverlay).toBeHidden({ timeout: 15_000 });
+  }
 }
 
 export async function agregarArticuloDemo(page: Page) {
@@ -387,10 +553,6 @@ export async function agregarArticuloDemo(page: Page) {
   await page.getByTestId('btn-agregar-articulo').getByRole('button').click();
   await expect(page.getByRole('gridcell', { name: 'ART-001' })).toBeVisible({ timeout: 15_000 });
 
-  const editOverlay = page.locator('.dx-overlay-shader');
-  if (await editOverlay.isVisible().catch(() => false)) {
-    await page.getByRole('button', { name: 'Aplicar cambios' }).click();
-    await expect(editOverlay).toBeHidden({ timeout: 15_000 });
-  }
+  await cerrarDialogoRenglonSiAbierto(page);
 }
 

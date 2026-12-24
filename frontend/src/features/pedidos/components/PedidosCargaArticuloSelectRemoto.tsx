@@ -3,7 +3,7 @@ import type { ValueChangedEvent } from 'devextreme/ui/select_box';
 import type { TFunction } from 'i18next';
 import { useCallback } from 'react';
 import { SelectBoxDx } from '../../../shared/ui/controls/SelectBoxDx';
-import type { ArticuloOption } from '../api/comprobanteApi';
+import { fetchArticuloCargaByCodigo, type ArticuloOption } from '../api/comprobanteApi';
 import { useArticulosCargaDataSource } from '../hooks/useArticulosCargaDataSource';
 import { etiquetaArticulo } from '../utils/cargaCatalogos';
 
@@ -48,9 +48,26 @@ export function PedidosCargaArticuloSelectRemoto({
         return;
       }
 
-      onArticuloDataChange(null);
+      if (!cod || !listaPreciosValida) {
+        onArticuloDataChange(null);
+        return;
+      }
+
+      const codLista = Number(listaPrecios);
+      if (Number.isNaN(codLista) || codLista <= 0) {
+        onArticuloDataChange(null);
+        return;
+      }
+
+      void fetchArticuloCargaByCodigo(cod, codLista)
+        .then((articulo) => {
+          onArticuloDataChange(articulo);
+        })
+        .catch(() => {
+          onArticuloDataChange(null);
+        });
     },
-    [onArticuloDataChange, onArticuloSeleccionadoChange],
+    [listaPrecios, listaPreciosValida, onArticuloDataChange, onArticuloSeleccionadoChange],
   );
 
   return (

@@ -17,6 +17,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:cc41": "playwright test tests/e2e/pedidosweb/cc41-apk-forge-pedido-grabar.spec.ts",
+    "test:e2e:cc45": "playwright test tests/e2e/pedidosweb/cc45-carga-cliente-articulo-e2e.spec.ts",
     "test:e2e:cc42-01": "playwright test tests/e2e/pedidosweb/cc42-01-mobile-login-last-tenant.spec.ts",
     "test:all": "npm run test && npm run test:e2e",
     "postinstall": "patch-package"
